@@ -97,12 +97,19 @@ button:disabled{opacity:.55;cursor:wait}
 .premiumFilters .filterActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.premiumFilters button{margin:0;padding:12px 8px}
 .lockedLikes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.lockedLike{aspect-ratio:1/1;border-radius:16px;background:radial-gradient(circle at 50% 35%,#666,#29292f 70%);display:grid;place-items:center;font-size:42px;filter:blur(1px);opacity:.75}
 .premiumBanner{width:100%;text-align:left;background:linear-gradient(90deg,#5a3500,#8a1c12);border:1px solid #ffb30088}
+.noProstitutionRule{background:linear-gradient(160deg,#4a1116,#241016 62%,#17171b);border:2px solid #ff2a2a;border-radius:20px;padding:18px;margin:0 0 16px;box-shadow:0 0 28px #ff2a2a33,0 18px 45px #0009;text-align:center}
+.noProstitutionRule h2{margin:0 0 8px;font-size:28px;color:#fff}.noProstitutionRule p{margin:0;color:#f3d9d9;font-size:16px;line-height:1.5}
 </style>
 </head>
 <body>
 <main>
 <h1>Envies <span>secrètes</span></h1>
 <p class="slogan">Tes fantasmes, entre mecs consentants</p>
+
+<section class="noProstitutionRule" aria-label="Règle importante : aucune prostitution">
+<h2>🚫 Aucune prostitution</h2>
+<p>Aucune offre ou demande de services sexuels payants, d’escorte ou de prostitution. Les comptes qui le font peuvent être refusés ou suspendus.</p>
+</section>
 
 <section id="installCard" class="card">
 <h2>📱 Installer l’application</h2>
@@ -122,11 +129,11 @@ button:disabled{opacity:.55;cursor:wait}
 <input id="email" type="email" autocomplete="email" required>
 <label for="password">Mot de passe</label>
 <input id="password" type="password" autocomplete="current-password" minlength="8" required>
-<label class="check" id="ageWrap"><input id="ageConfirm" type="checkbox"> Je confirme que j’ai 18 ans ou plus et que je respecte le consentement et les limites des autres.</label>
+<label class="check" id="ageWrap"><input id="ageConfirm" type="checkbox"> Je confirme que j’ai 18 ans ou plus, que je respecte le consentement et les limites des autres, et qu’aucune prostitution ni aucun service sexuel payant n’est permis.</label>
 <button id="authSubmit" type="submit">Créer mon compte</button>
 <div id="authMsg" class="msg"></div>
 </form>
-<p class="small">Aucune adresse exacte. Photo publique : visage clairement visible obligatoire, aucune nudité. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
+<p class="small">Aucune adresse exacte. Aucune prostitution, escorte ou service sexuel payant. Photo publique : visage clairement visible obligatoire, aucune nudité. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
 </section>
 
 
@@ -219,6 +226,7 @@ button:disabled{opacity:.55;cursor:wait}
 <option value="apres-match">Seulement après un match</option>
 <option value="profil">Sur mon profil</option>
 </select>
+<p class="rules">🚫 <strong>Aucune prostitution :</strong> n’écris aucune offre ou demande de services sexuels payants, d’escorte ou de prostitution dans ton profil. Un compte qui le fait peut être refusé ou suspendu.</p>
 <button type="submit">Enregistrer mon profil</button>
 <div id="profileMsg" class="msg"></div>
 </form>
@@ -267,7 +275,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="adminMsg" class="msg"></div>
 <div id="adminContent">
   <div class="subSection"><h3>📊 Tableau de bord</h3><div id="adminDashboard"></div></div>
-  <div class="subSection"><h3>👤 Profils en attente</h3><div id="adminPendingProfiles"></div></div>
+  <div class="subSection"><h3>👤 Profils en attente</h3><div class="consentBox">🚫 <strong>Aucune prostitution :</strong> refuse tout profil qui offre ou demande des services sexuels payants, de l’escorte ou de la prostitution. Suspends un membre approuvé qui le fait.</div><div id="adminPendingProfiles"></div></div>
   <div class="subSection"><h3>👥 Membres</h3>
     <div class="adminToolbar">
       <input id="adminMemberSearch" type="search" placeholder="Rechercher un pseudo">
@@ -295,6 +303,7 @@ button:disabled{opacity:.55;cursor:wait}
   <div class="modalCard">
     <h2 id="reportTitle">🚨 Signaler ce membre</h2>
     <p class="small" id="reportTargetText"></p>
+    <p class="small">🚫 Pour de la prostitution, de l’escorte ou des services sexuels payants, choisis <strong>Spam/arnaque</strong> et précise-le dans le détail.</p>
     <label for="reportReason">Raison</label>
     <select id="reportReason">
       <option value="faux-profil">Faux profil</option>
