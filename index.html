@@ -106,9 +106,9 @@ button:disabled{opacity:.55;cursor:wait}
 <h1>Envies <span>secrètes</span></h1>
 <p class="slogan">Tes fantasmes, entre mecs consentants</p>
 
-<section class="noProstitutionRule" aria-label="Règle importante : aucune prostitution">
-<h2>🚫 Aucune prostitution</h2>
-<p>Aucune offre ou demande de services sexuels payants, d’escorte ou de prostitution. Les comptes qui le font peuvent être refusés ou suspendus.</p>
+<section class="noProstitutionRule" aria-label="Règle importante : aucune prostitution ne sera acceptée">
+<h2>🚫 Aucune prostitution ne sera acceptée</h2>
+<p>Tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement.</p>
 </section>
 
 <section id="installCard" class="card">
@@ -129,11 +129,11 @@ button:disabled{opacity:.55;cursor:wait}
 <input id="email" type="email" autocomplete="email" required>
 <label for="password">Mot de passe</label>
 <input id="password" type="password" autocomplete="current-password" minlength="8" required>
-<label class="check" id="ageWrap"><input id="ageConfirm" type="checkbox"> Je confirme que j’ai 18 ans ou plus, que je respecte le consentement et les limites des autres, et qu’aucune prostitution ni aucun service sexuel payant n’est permis.</label>
+<label class="check" id="ageWrap"><input id="ageConfirm" type="checkbox"> Je confirme que j’ai 18 ans ou plus, que je respecte le consentement et les limites des autres, et qu’aucune prostitution ne sera acceptée : tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement.</label>
 <button id="authSubmit" type="submit">Créer mon compte</button>
 <div id="authMsg" class="msg"></div>
 </form>
-<p class="small">Aucune adresse exacte. Aucune prostitution, escorte ou service sexuel payant. Photo publique : visage clairement visible obligatoire, aucune nudité. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
+<p class="small">Aucune adresse exacte. Aucune prostitution ne sera acceptée : tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement. Photo publique : visage clairement visible obligatoire, aucune nudité. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
 </section>
 
 
@@ -226,7 +226,7 @@ button:disabled{opacity:.55;cursor:wait}
 <option value="apres-match">Seulement après un match</option>
 <option value="profil">Sur mon profil</option>
 </select>
-<p class="rules">🚫 <strong>Aucune prostitution :</strong> n’écris aucune offre ou demande de services sexuels payants, d’escorte ou de prostitution dans ton profil. Un compte qui le fait peut être refusé ou suspendu.</p>
+<p class="rules">🚫 <strong>Aucune prostitution ne sera acceptée :</strong> n’écris aucune offre ou demande de services sexuels payants ou d’escorte dans ton profil. Tout compte qui le fait sera exclu automatiquement.</p>
 <button type="submit">Enregistrer mon profil</button>
 <div id="profileMsg" class="msg"></div>
 </form>
@@ -275,7 +275,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="adminMsg" class="msg"></div>
 <div id="adminContent">
   <div class="subSection"><h3>📊 Tableau de bord</h3><div id="adminDashboard"></div></div>
-  <div class="subSection"><h3>👤 Profils en attente</h3><div class="consentBox">🚫 <strong>Aucune prostitution :</strong> refuse tout profil qui offre ou demande des services sexuels payants, de l’escorte ou de la prostitution. Suspends un membre approuvé qui le fait.</div><div id="adminPendingProfiles"></div></div>
+  <div class="subSection"><h3>👤 Profils en attente</h3><div class="consentBox">🚫 <strong>Aucune prostitution ne sera acceptée :</strong> refuse tout profil qui offre ou demande des services sexuels payants ou d’escorte, et suspends tout membre approuvé qui le fait. Ces comptes sont exclus automatiquement selon la règle affichée aux membres.</div><div id="adminPendingProfiles"></div></div>
   <div class="subSection"><h3>👥 Membres</h3>
     <div class="adminToolbar">
       <input id="adminMemberSearch" type="search" placeholder="Rechercher un pseudo">

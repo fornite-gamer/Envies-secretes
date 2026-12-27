@@ -5,7 +5,7 @@ Tes fantasmes, entre mecs consentants.
 Application mobile française de rencontres entre hommes adultes (18 ans et plus), avec profils modérés avant publication, envies, limites, discrétion et visibilité seulement après un match si le membre le choisit.
 
 - Aucune adresse exacte
-- Aucune prostitution : aucune offre ou demande de services sexuels payants, d’escorte ou de prostitution; les comptes qui le font peuvent être refusés ou suspendus. La règle est affichée clairement sur la première page, avant connexion ou inscription
+- Aucune prostitution ne sera acceptée : tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement. La règle est affichée clairement sur la première page, avant connexion ou inscription, puis reprise à l’inscription, dans le profil et dans les rappels de modération Admin. L’application ne détecte pas automatiquement ces offres : l’exclusion se fait par modération, signalement, refus du profil ou suspension du membre
 - Photo publique : visage du membre clairement visible obligatoire et aucune nudité, vérifiés par la modération humaine avant approbation (aucune détection automatique)
 - Consentement et respect des limites obligatoires
 - Comptes et profils dans un projet Supabase séparé
