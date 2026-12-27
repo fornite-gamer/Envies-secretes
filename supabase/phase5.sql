@@ -401,7 +401,8 @@ end;
 $$;
 
 -- Limites médias augmentées pour Premium, toujours raisonnables et modérées :
--- gratuit 6/6/3, Premium 12 photos publiques, 12 privées, 6 vidéos privées.
+-- gratuit 1 photo publique, 3 privées, 3 vidéos privées;
+-- Premium 12 photos publiques, 12 privées, 6 vidéos privées.
 create or replace function public.can_upload_member_media(p_storage_path text)
 returns boolean
 language sql
@@ -416,7 +417,7 @@ as $$
     and (
       (
         p_storage_path ~ (
-          '^' || auth.uid()::text || '/(public|private)/[0-9a-fA-F-]{36}\\.jpg$'
+          '^' || auth.uid()::text || '/(public|private)/[0-9a-fA-F-]{36}\.jpg$'
         )
         and (
           select count(*)
@@ -424,11 +425,15 @@ as $$
           where media.owner_id = auth.uid()
             and media.media_type = 'photo'
             and media.visibility = split_part(p_storage_path, '/', 2)
-        ) < case when public.is_premium_member(auth.uid()) then 12 else 6 end
+        ) < case
+          when public.is_premium_member(auth.uid()) then 12
+          when split_part(p_storage_path, '/', 2) = 'public' then 1
+          else 3
+        end
       )
       or (
         p_storage_path ~ (
-          '^' || auth.uid()::text || '/private/[0-9a-fA-F-]{36}\\.(mp4|webm|mov)$'
+          '^' || auth.uid()::text || '/private/[0-9a-fA-F-]{36}\.(mp4|webm|mov)$'
         )
         and (
           select count(*)

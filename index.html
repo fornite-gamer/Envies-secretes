@@ -126,7 +126,7 @@ button:disabled{opacity:.55;cursor:wait}
 <button id="authSubmit" type="submit">Créer mon compte</button>
 <div id="authMsg" class="msg"></div>
 </form>
-<p class="small">Aucune adresse exacte. Aucune photo explicite publique. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
+<p class="small">Aucune adresse exacte. Photo publique : visage clairement visible obligatoire, aucune nudité. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
 </section>
 
 
@@ -238,19 +238,20 @@ button:disabled{opacity:.55;cursor:wait}
 </div>
 <div class="photoSection">
 <h3>📸 Photos publiques</h3>
-<p class="small">Visibles seulement aux membres approuvés dans Découverte, après modération de chaque photo. Aucune photo explicite publique. <span id="publicPhotoLimitText">Maximum 6 photos publiques.</span> La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
+<p class="rules">👤 <strong>Visage obligatoire, aucun nu :</strong> chaque photo publique doit montrer clairement ton visage et ne contenir aucune nudité. La modération vérifie chaque photo avant approbation; une photo sans visage clair ou avec nudité sera refusée.</p>
+<p class="small">Visibles seulement aux membres approuvés dans Découverte, après modération de chaque photo. <span id="publicPhotoLimitText">Maximum 1 photo publique (gratuit).</span> La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
 <div id="publicPhotos"></div>
 <label class="fileButton mediaUploadButton">📸 Ajouter une photo publique<input id="publicPhotoInput" type="file" accept="image/*"></label>
 </div>
 <div class="photoSection">
 <h3>🔒 Photos privées</h3>
-<p class="small">Jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque photo. <span id="privatePhotoLimitText">Maximum 6 photos privées.</span> La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
+<p class="small">Jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque photo. <span id="privatePhotoLimitText">Maximum 3 photos privées (gratuit).</span> La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
 <div id="privatePhotos"></div>
 <label class="fileButton mediaUploadButton">🔒 Ajouter une photo privée<input id="privatePhotoInput" type="file" accept="image/*"></label>
 </div>
 <div class="photoSection">
 <h3>🎥 Vidéos privées</h3>
-<p class="small">Jamais publiques et jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et <span id="privateVideoLimitText">3 vidéos privées</span>.</p>
+<p class="small">Jamais publiques et jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et <span id="privateVideoLimitText">3 vidéos privées (gratuit)</span>.</p>
 <p class="rules">Adultes de 18 ans et plus seulement. Toutes les personnes filmées doivent être adultes et consentantes. Aucun mineur, aucune vidéo volée ou non consentie. Attention : la vidéo n’est pas ré-encodée par le navigateur, donc ses métadonnées peuvent rester dans le fichier. Le nom original du fichier n’est pas conservé dans le chemin de stockage.</p>
 <div id="privateVideos"></div>
 <label class="fileButton mediaUploadButton">🎥 Ajouter une vidéo privée<input id="privateVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
@@ -282,7 +283,7 @@ button:disabled{opacity:.55;cursor:wait}
     <div id="adminMembers"></div>
   </div>
   <div class="subSection"><h3>📸 Médias en attente</h3>
-    <div class="consentBox">⚠️ Avant d’approuver : aucune photo explicite publique, aucun mineur, aucune personne non consentante, aucune vidéo volée. En cas de doute, refuse le média.</div>
+    <div class="consentBox">⚠️ Avant d’approuver : pour une photo publique, le visage du membre doit être clairement visible et il ne doit y avoir aucune nudité; refuse-la sinon. Aucun mineur, aucune personne non consentante, aucune vidéo volée. En cas de doute, refuse le média.</div>
     <div id="adminPendingMedia"></div>
   </div>
   <div class="subSection"><h3>🚨 Signalements ouverts</h3><p class="small">Le membre signalé ne voit jamais qui l’a signalé ni le contenu du signalement.</p><div id="adminReports"></div></div>
@@ -424,13 +425,14 @@ function premiumBadge(profile){
 function mediaLimits(){
   return isPremiumMember()
     ? {publicPhotos:12,privatePhotos:12,privateVideos:6}
-    : {publicPhotos:6,privatePhotos:6,privateVideos:3};
+    : {publicPhotos:1,privatePhotos:3,privateVideos:3};
 }
 function updateMediaLimitTexts(){
   const limits=mediaLimits();
-  if($('publicPhotoLimitText')) $('publicPhotoLimitText').textContent=`Maximum ${limits.publicPhotos} photos publiques${isPremiumMember()?' avec Premium':''}.`;
-  if($('privatePhotoLimitText')) $('privatePhotoLimitText').textContent=`Maximum ${limits.privatePhotos} photos privées${isPremiumMember()?' avec Premium':''}.`;
-  if($('privateVideoLimitText')) $('privateVideoLimitText').textContent=`${limits.privateVideos} vidéos privées${isPremiumMember()?' avec Premium':''}`;
+  const plan=isPremiumMember()?'avec Premium':'(gratuit)';
+  if($('publicPhotoLimitText')) $('publicPhotoLimitText').textContent=`Maximum ${limits.publicPhotos} photo${limits.publicPhotos>1?'s':''} publique${limits.publicPhotos>1?'s':''} ${plan}. Tu en as ${ownMediaCounts.publicPhotos}.`;
+  if($('privatePhotoLimitText')) $('privatePhotoLimitText').textContent=`Maximum ${limits.privatePhotos} photos privées ${plan}. Tu en as ${ownMediaCounts.privatePhotos}.`;
+  if($('privateVideoLimitText')) $('privateVideoLimitText').textContent=`${limits.privateVideos} vidéos privées ${plan} (tu en as ${ownMediaCounts.privateVideos})`;
 }
 function renderPremium(){
   const box=$('premiumContent'); if(!box) return;
@@ -438,7 +440,7 @@ function renderPremium(){
     <div class="planCard"><h4>Gratuit</h4><div class="premiumPrice">0 $</div><ul>
       <li>Profil modéré et Découverte</li><li>20 J’aime par 24 heures</li>
       <li>Matchs et chat privé 1-à-1</li><li>Blocage et signalement</li>
-      <li>6 photos publiques, 6 privées, 3 vidéos privées</li></ul></div>
+      <li>1 photo publique, 3 privées, 3 vidéos privées</li></ul></div>
     <div class="planCard premiumPlan"><h4>⭐ Premium</h4><div class="premiumPrice">14,99 $/mois</div><ul>
       <li><strong>J’aime illimités</strong></li><li>Voir qui t’a aimé</li>
       <li>Filtres avancés par ville approximative et envie affichée</li>
@@ -1772,10 +1774,10 @@ async function uploadPhoto(file,visibility){
   const photoLimit=visibility==='public'?mediaLimits().publicPhotos:mediaLimits().privatePhotos;
   const photoCount=visibility==='public'?ownMediaCounts.publicPhotos:ownMediaCounts.privatePhotos;
   if(photoCount>=photoLimit){
-    showMsg('photoMsg',`Tu as atteint la limite de ${photoLimit} photos ${label}s${isPremiumMember()?' avec Premium':' gratuite'}. ${isPremiumMember()?'Supprime une photo pour en ajouter une autre.':'Premium permet 12 photos publiques et 12 photos privées.'}`,false);
+    showMsg('photoMsg',`Tu as atteint la limite de ${photoLimit} photo${photoLimit>1?'s':''} ${label}${photoLimit>1?'s':''}${isPremiumMember()?' avec Premium':' gratuite'}. ${isPremiumMember()?'Supprime une photo pour en ajouter une autre.':'Premium permet 12 photos publiques et 12 photos privées.'}`,false);
     return;
   }
-  if(!confirm(`Ajouter cette photo ${label}? Elle restera en attente de modération et ne sera visible à personne d’autre avant approbation. Aucune photo explicite publique.`)) return;
+  if(!confirm(`Ajouter cette photo ${label}? Elle restera en attente de modération et ne sera visible à personne d’autre avant approbation.${visibility==='public'?' Rappel : ton visage doit être clairement visible et aucune nudité n’est permise sur une photo publique.':''}`)) return;
   btnBusy(true);
   let storagePath='';
   try{
