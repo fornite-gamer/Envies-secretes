@@ -370,7 +370,7 @@ const intentionLabels={discuter:'Discuter',rencontre:'Une rencontre',fantasme:'E
 const discretionLabels={discret:'Discret','tres-discret':'Très discret',ouvert:'Ouvert'};
 const mediaStatusLabels={pending:'⏳ En attente de modération',approved:'✅ Approuvée',rejected:'❌ Refusée'};
 const profileStatusLabels={pending:'⏳ En attente',approved:'✅ Approuvé',rejected:'❌ Refusé',suspended:'🚫 Suspendu'};
-const roleLabels={member:'Membre',moderator:'🛡️ Modérateur',admin:'👑 Administrateur'};
+const roleLabels={member:'Membre',moderator:'🛡️ Modérateur',admin:'👑 Administrateur',system:'Système'};
 const reportReasonLabels={'faux-profil':'Faux profil',harcelement:'Harcèlement','media-interdit':'Photo/vidéo interdite','mineur-soupconne':'Mineur soupçonné','prostitution-escorte':'🚫 Prostitution / escorte / services payants','spam-arnaque':'Spam/arnaque',autre:'Autre'};
 $('desires').innerHTML=desireOptions.map(d=>`<label class="chip"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
 $('premiumDesireFilter').innerHTML='<option value="">Toutes les envies affichées</option>'+desireOptions.map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
@@ -1394,8 +1394,8 @@ function openReport(profile,messageId,reason='faux-profil'){
   $('reportTitle').textContent=isEscortReport?'🚨 Signaler escorte / prostitution':'🚨 Signaler ce membre';
   $('reportTargetText').textContent=`Tu signales ${profile.pseudo}. La modération verra ton signalement, mais ${profile.pseudo} ne saura pas que ça vient de toi.`;
   $('reportHelp').innerHTML=isEscortReport
-    ? '🚫 <strong>Aucune prostitution ne sera acceptée.</strong> La raison escorte / prostitution est déjà choisie. Le détail est optionnel : tu peux simplement envoyer le signalement.'
-    : '🚫 Pour de la prostitution, de l’escorte ou des services sexuels payants, choisis <strong>Escorte / prostitution / services payants</strong>. Le détail est optionnel.';
+    ? '🚫 <strong>Aucune prostitution ne sera acceptée.</strong> La raison escorte / prostitution est déjà choisie. 🔇 Dès l’envoi, ce profil sera mis en sourdine immédiatement en attendant l’évaluation de l’équipe. Le détail est optionnel.'
+    : '🚫 Pour de la prostitution, de l’escorte ou des services sexuels payants, choisis <strong>Escorte / prostitution / services payants</strong> : le profil sera mis en sourdine immédiatement en attendant l’évaluation. Le détail est optionnel.';
   $('reportReason').value=reason;
   $('reportDetail').value='';
   hideMsg('reportMsg');
@@ -1411,6 +1411,8 @@ $('reportModal').addEventListener('click',event=>{
 });
 $('reportSubmit').onclick=async()=>{
   if(!reportTarget) return;
+  if($('reportReason').value==='prostitution-escorte'
+    && !confirm(`Signaler ${reportTarget.pseudo} pour escorte / prostitution? Dès l’envoi, son profil sera mis en sourdine immédiatement en attendant l’évaluation de l’équipe.`)) return;
   const button=$('reportSubmit');
   button.disabled=true;
   try{
@@ -1418,15 +1420,24 @@ $('reportSubmit').onclick=async()=>{
       showMsg('reportMsg','Les signalements ne sont pas encore activés. L’administration doit d’abord exécuter le script phase3.sql dans Supabase.',false);
       return;
     }
-    const {error}=await client.rpc('report_member',{
+    const reason=$('reportReason').value;
+    const {data,error}=await client.rpc('report_member',{
       p_target_id:reportTarget.profile_id,
-      p_reason:$('reportReason').value,
+      p_reason:reason,
       p_detail:$('reportDetail').value.trim()
     });
     if(error) throw error;
     const pseudo=reportTarget.pseudo;
+    const profileMuted=Array.isArray(data)&&data[0]?.profile_muted===true;
+    const messageId=reportMessageId;
     closeReport();
-    showMsg(reportMessageId,`🚨 Signalement envoyé pour ${pseudo}. Merci, la modération va vérifier.`,true);
+    discoveryLoaded=false;matchesLoaded=false;conversationsLoaded=false;adminLoaded=false;
+    if(messageId==='discoveryMsg') await refreshDiscovery();
+    else if(messageId==='matchesMsg') await loadMatches();
+    else if(messageId==='chatMsg'){activeConversation=null;chatMessages=[];chatSignature='';showConversationList();await loadConversations();}
+    showMsg(messageId,reason==='prostitution-escorte'&&profileMuted
+      ? `🔇 Signalement envoyé pour ${pseudo}. Son profil a été mis en sourdine en attendant l’évaluation de l’équipe. Merci.`
+      : `🚨 Signalement envoyé pour ${pseudo}. Merci, la modération va vérifier.`,true);
   }catch(err){
     const errorText=`${err?.code||''} ${err?.message||''} ${err?.details||''}`.toLowerCase();
     const escortReasonNotActive=$('reportReason').value==='prostitution-escorte'
@@ -1655,14 +1666,20 @@ function renderAdminReports(result){
     <article class="adminCard${report.reason==='prostitution-escorte'?' escortReportCard':''}">
       <h3>🚨 ${escapeHtml(reportReasonLabels[report.reason]||report.reason)}</h3>
       ${report.reason==='prostitution-escorte'?'<span class="escortReportBadge">🚫 Aucune prostitution acceptée — exclusion automatique selon la règle</span>':''}
+      ${report.reason==='prostitution-escorte'&&report.reported_auto_muted?'<span class="escortReportBadge">🔇 Profil en sourdine — en attente d’évaluation</span>':''}
+      ${report.reason==='prostitution-escorte'&&Number(report.open_escorte_reports||0)>1?`<p class="small">⚠️ ${Number(report.open_escorte_reports)} signalements escorte ouverts visent ce profil : il restera en sourdine jusqu’à l’évaluation de tous.</p>`:''}
       <p class="small">Signalé : <strong>${escapeHtml(report.reported_pseudo)}</strong> · ${escapeHtml(profileStatusLabels[report.reported_status]||report.reported_status)} · ${escapeHtml(roleLabels[report.reported_role]||report.reported_role)}<br>
       Signaleur : ${escapeHtml(report.reporter_pseudo)}<br>
       Reçu le ${escapeHtml(formatDate(report.created_at))}</p>
       ${report.detail?`<p class="bio">${escapeHtml(report.detail)}</p>`:''}
       <div class="adminActions">
+        ${report.reason==='prostitution-escorte'&&report.reported_auto_muted?`
+        <button type="button" class="dangerGhost" data-admin-report-action="suspend" data-report-id="${escapeHtml(report.report_id)}">🚫 Confirmer l’exclusion</button>
+        <button type="button" class="secondary" data-admin-report-action="dismissed" data-report-id="${escapeHtml(report.report_id)}">${Number(report.open_escorte_reports||0)>1?'Rejeter ce signalement':'✅ Rejeter et réactiver'}</button>`
+        :`
         <button type="button" data-admin-report-action="resolved" data-report-id="${escapeHtml(report.report_id)}">✅ Marquer traité</button>
         <button type="button" class="secondary" data-admin-report-action="dismissed" data-report-id="${escapeHtml(report.report_id)}">Rejeter le signalement</button>
-        <button type="button" class="dangerGhost wide" data-admin-report-action="suspend" data-report-id="${escapeHtml(report.report_id)}">🚫 Suspendre le membre signalé</button>
+        <button type="button" class="dangerGhost wide" data-admin-report-action="suspend" data-report-id="${escapeHtml(report.report_id)}">🚫 Suspendre le membre signalé</button>`}
       </div>
     </article>`).join('');
   box.querySelectorAll('[data-admin-report-action]').forEach(btn=>{
@@ -1673,14 +1690,22 @@ function renderAdminReports(result){
   });
 }
 async function adminReviewReport(report,action){
-  if(action==='suspend'&&!confirm(`Suspendre ${report.reported_pseudo} et marquer ce signalement comme traité?`)) return;
-  if(action==='dismissed'&&!confirm('Rejeter ce signalement sans action contre le membre signalé?')) return;
-  const {error}=await client.rpc('admin_review_report',{
+  const isEscort=report.reason==='prostitution-escorte';
+  if(action==='suspend'&&!confirm(isEscort&&report.reported_auto_muted
+    ? `Confirmer l’exclusion de ${report.reported_pseudo}? Son profil restera suspendu et ce signalement sera marqué traité.`
+    : `Suspendre ${report.reported_pseudo} et marquer ce signalement comme traité?`)) return;
+  if(action==='dismissed'&&!confirm(isEscort&&report.reported_auto_muted
+    ? (Number(report.open_escorte_reports||0)>1
+      ? `Rejeter ce signalement? ${report.reported_pseudo} restera en sourdine, car d’autres signalements escorte ouverts doivent encore être évalués.`
+      : `Rejeter ce signalement et réactiver le profil de ${report.reported_pseudo}?`)
+    : 'Rejeter ce signalement sans action contre le membre signalé?')) return;
+  const {data,error}=await client.rpc('admin_review_report',{
     p_report_id:report.report_id,p_action:action,p_note:''
   });
   if(error){showMsg('adminMsg',friendlyError(error),false);return;}
   discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
-  const messages={resolved:'✅ Signalement marqué traité.',dismissed:'Signalement rejeté.',suspend:`🚫 ${report.reported_pseudo} est suspendu et le signalement est traité.`};
+  const reactivated=Array.isArray(data)&&data[0]?.profile_reactivated===true;
+  const messages={resolved:'✅ Signalement marqué traité.',dismissed:reactivated?`✅ Signalement rejeté et profil de ${report.reported_pseudo} réactivé.`:(isEscort&&report.reported_auto_muted?`Signalement rejeté. ${report.reported_pseudo} reste en sourdine en attendant l’évaluation des autres signalements escorte.`:'Signalement rejeté.'),suspend:isEscort?`🚫 Exclusion confirmée : ${report.reported_pseudo} reste suspendu et le signalement est traité.`:`🚫 ${report.reported_pseudo} est suspendu et le signalement est traité.`};
   showMsg('adminMsg',messages[action]||'Signalement mis à jour.',true);
   await loadAdmin();
 }

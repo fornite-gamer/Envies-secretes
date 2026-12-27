@@ -74,7 +74,7 @@ alter table public.member_reports
 create table if not exists public.moderation_log (
   id uuid primary key default gen_random_uuid(),
   actor_id uuid references public.member_profiles(id) on delete set null,
-  actor_role text not null check (actor_role in ('admin', 'moderator')),
+  actor_role text not null check (actor_role in ('admin', 'moderator', 'system')),
   action text not null check (char_length(action) between 2 and 80),
   target_type text not null check (target_type in ('profile', 'media', 'report', 'role')),
   target_id uuid,
@@ -86,12 +86,50 @@ create table if not exists public.moderation_log (
 create index if not exists moderation_log_created_idx
   on public.moderation_log (created_at desc);
 
+-- Suivi serveur des profils mis en sourdine automatiquement après un
+-- signalement escorte/prostitution. Il distingue cette sourdine temporaire
+-- d'une suspension manuelle, pour ne jamais réactiver la mauvaise suspension.
+create table if not exists public.member_auto_mutes (
+  profile_id uuid primary key references public.member_profiles(id) on delete cascade,
+  report_id uuid references public.member_reports(id) on delete set null,
+  reason text not null default 'prostitution-escorte'
+    check (reason = 'prostitution-escorte'),
+  created_at timestamptz not null default now()
+);
+
+-- Si le journal existait déjà, autorise aussi l'acteur « system » pour
+-- l'action automatique de mise en sourdine.
+do $$
+declare
+  v_constraint record;
+begin
+  for v_constraint in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.moderation_log'::regclass
+      and contype = 'c'
+      and pg_get_constraintdef(oid) like '%actor_role%'
+  loop
+    execute format(
+      'alter table public.moderation_log drop constraint %I',
+      v_constraint.conname
+    );
+  end loop;
+end;
+$$;
+
+alter table public.moderation_log
+  add constraint moderation_log_actor_role_check
+  check (actor_role in ('admin', 'moderator', 'system'));
+
 alter table public.member_reports enable row level security;
 alter table public.moderation_log enable row level security;
+alter table public.member_auto_mutes enable row level security;
 
 -- Aucun accès direct depuis le navigateur : tout passe par les RPC ci-dessous.
 revoke all on public.member_reports from public, anon, authenticated;
 revoke all on public.moderation_log from public, anon, authenticated;
+revoke all on public.member_auto_mutes from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Helpers internes de rôle et de journal
@@ -334,12 +372,13 @@ as $$
   select auth.uid() is not null;
 $$;
 
-create or replace function public.report_member(
+drop function if exists public.report_member(uuid, text, text);
+create function public.report_member(
   p_target_id uuid,
   p_reason text,
   p_detail text default ''
 )
-returns table (report_id uuid, report_status text)
+returns table (report_id uuid, report_status text, profile_muted boolean)
 language plpgsql
 security definer
 set search_path = ''
@@ -348,6 +387,8 @@ declare
   v_reporter_id uuid := auth.uid();
   v_existing public.member_reports%rowtype;
   v_report public.member_reports%rowtype;
+  v_target public.member_profiles%rowtype;
+  v_profile_muted boolean := false;
 begin
   if v_reporter_id is null then
     raise exception 'Connexion requise' using errcode = '42501';
@@ -373,9 +414,12 @@ begin
     raise exception 'Ton profil doit être approuvé pour signaler un membre'
       using errcode = '42501';
   end if;
-  if not exists (
-    select 1 from public.member_profiles where id = p_target_id
-  ) then
+
+  select * into v_target
+  from public.member_profiles
+  where id = p_target_id
+  for update;
+  if not found then
     raise exception 'Profil introuvable' using errcode = '22023';
   end if;
 
@@ -388,7 +432,14 @@ begin
     and status = 'open'
   limit 1;
   if found then
-    return query select v_existing.id, v_existing.status;
+    v_profile_muted := p_reason = 'prostitution-escorte' and (
+      v_target.status = 'suspended'
+      or exists (
+        select 1 from public.member_auto_mutes
+        where profile_id = v_target.id
+      )
+    );
+    return query select v_existing.id, v_existing.status, v_profile_muted;
     return;
   end if;
 
@@ -406,7 +457,35 @@ begin
   values (v_reporter_id, p_target_id, p_reason, trim(coalesce(p_detail, '')))
   returning * into v_report;
 
-  return query select v_report.id, v_report.status;
+  -- Signalement escorte/prostitution : un membre ordinaire approuvé est mis
+  -- en sourdine immédiatement (statut suspended, qui coupe Découverte,
+  -- matchs, albums privés et chat) en attendant l'évaluation de l'équipe.
+  -- Un admin/modérateur n'est jamais mis en sourdine automatiquement.
+  if p_reason = 'prostitution-escorte' then
+    if v_target.role = 'member' and v_target.status = 'approved' then
+      perform set_config('envies.admin_rpc', '1', true);
+      update public.member_profiles
+      set status = 'suspended'
+      where id = v_target.id;
+      insert into public.member_auto_mutes (profile_id, report_id, reason)
+      values (v_target.id, v_report.id, 'prostitution-escorte')
+      on conflict (profile_id) do nothing;
+      insert into public.moderation_log (
+        actor_id, actor_role, action, target_type, target_id, target_pseudo, note
+      ) values (
+        null, 'system', 'profil mis en sourdine automatiquement',
+        'profile', v_target.id, left(v_target.pseudo, 30),
+        'Signalement escorte/prostitution en attente d’évaluation'
+      );
+      v_profile_muted := true;
+    elsif v_target.status = 'suspended' or exists (
+      select 1 from public.member_auto_mutes where profile_id = v_target.id
+    ) then
+      v_profile_muted := true;
+    end if;
+  end if;
+
+  return query select v_report.id, v_report.status, v_profile_muted;
 end;
 $$;
 
@@ -565,7 +644,9 @@ returns table (
   detail text,
   status text,
   created_at timestamptz,
-  reviewed_at timestamptz
+  reviewed_at timestamptz,
+  reported_auto_muted boolean,
+  open_escorte_reports bigint
 )
 language plpgsql
 stable
@@ -593,7 +674,17 @@ begin
     report.detail,
     report.status,
     report.created_at,
-    report.reviewed_at
+    report.reviewed_at,
+    exists (
+      select 1 from public.member_auto_mutes as auto_mute
+      where auto_mute.profile_id = reported.id
+    ),
+    (
+      select count(*) from public.member_reports as escorte_report
+      where escorte_report.reported_id = reported.id
+        and escorte_report.reason = 'prostitution-escorte'
+        and escorte_report.status = 'open'
+    )
   from public.member_reports as report
   join public.member_profiles as reporter on reporter.id = report.reporter_id
   join public.member_profiles as reported on reported.id = report.reported_id
@@ -632,7 +723,7 @@ begin
   select
     log.id,
     log.actor_id,
-    coalesce(actor.pseudo, 'Compte supprimé'),
+    case when log.actor_role = 'system' then 'Système' else coalesce(actor.pseudo, 'Compte supprimé') end,
     log.actor_role,
     log.action,
     log.target_type,
@@ -697,6 +788,9 @@ begin
   end if;
 
   if v_target.status = p_status then
+    -- Une décision manuelle de l'équipe remplace la sourdine automatique :
+    -- le rejet ultérieur d'un signalement ne réactivera pas ce profil.
+    delete from public.member_auto_mutes where profile_id = v_target.id;
     return query select v_target.id, v_target.status;
     return;
   end if;
@@ -706,6 +800,7 @@ begin
   set status = p_status
   where id = v_target.id
   returning * into v_target;
+  delete from public.member_auto_mutes where profile_id = v_target.id;
 
   v_action := case p_status
     when 'approved' then 'profil approuvé'
@@ -841,12 +936,18 @@ begin
 end;
 $$;
 
-create or replace function public.admin_review_report(
+drop function if exists public.admin_review_report(uuid, text, text);
+create function public.admin_review_report(
   p_report_id uuid,
   p_action text,
   p_note text default ''
 )
-returns table (report_id uuid, status text)
+returns table (
+  report_id uuid,
+  status text,
+  profile_status text,
+  profile_reactivated boolean
+)
 language plpgsql
 security definer
 set search_path = ''
@@ -857,6 +958,9 @@ declare
   v_reported public.member_profiles%rowtype;
   v_new_status text;
   v_log_action text;
+  v_auto_muted boolean := false;
+  v_other_open_escorte bigint := 0;
+  v_reactivated boolean := false;
 begin
   if p_action not in ('resolved', 'dismissed', 'suspend') then
     raise exception 'Action de signalement inconnue' using errcode = '22023';
@@ -881,6 +985,11 @@ begin
     raise exception 'Membre signalé introuvable' using errcode = '22023';
   end if;
 
+  select exists (
+    select 1 from public.member_auto_mutes
+    where profile_id = v_reported.id
+  ) into v_auto_muted;
+
   if p_action = 'suspend' then
     if v_reported.id = auth.uid() then
       raise exception 'Tu ne peux pas te suspendre toi-même'
@@ -903,19 +1012,70 @@ begin
     perform set_config('envies.admin_rpc', '1', true);
     update public.member_profiles
     set status = 'suspended'
-    where id = v_reported.id;
+    where id = v_reported.id
+    returning * into v_reported;
+    delete from public.member_auto_mutes where profile_id = v_reported.id;
     perform public.write_moderation_log(
-      v_actor_role, 'profil suspendu après signalement', 'profile',
-      v_reported.id, v_reported.pseudo, coalesce(p_note, '')
+      v_actor_role,
+      case when v_report.reason = 'prostitution-escorte'
+        then 'exclusion confirmée après signalement escorte'
+        else 'profil suspendu après signalement' end,
+      'profile', v_reported.id, v_reported.pseudo, coalesce(p_note, '')
     );
     v_new_status := 'resolved';
-    v_log_action := 'signalement traité avec suspension';
+    v_log_action := case when v_report.reason = 'prostitution-escorte'
+      then 'signalement escorte traité avec exclusion'
+      else 'signalement traité avec suspension' end;
   elsif p_action = 'resolved' then
+    -- Marquer traité un signalement escorte qui a mis le profil en sourdine
+    -- confirme l'exclusion : le profil reste suspendu.
+    if v_report.reason = 'prostitution-escorte' and v_auto_muted then
+      perform set_config('envies.admin_rpc', '1', true);
+      update public.member_profiles
+      set status = 'suspended'
+      where id = v_reported.id
+      returning * into v_reported;
+      delete from public.member_auto_mutes where profile_id = v_reported.id;
+      perform public.write_moderation_log(
+        v_actor_role, 'exclusion confirmée après signalement escorte',
+        'profile', v_reported.id, v_reported.pseudo, coalesce(p_note, '')
+      );
+      v_log_action := 'signalement escorte traité avec exclusion';
+    else
+      v_log_action := 'signalement marqué traité';
+    end if;
     v_new_status := 'resolved';
-    v_log_action := 'signalement marqué traité';
   else
     v_new_status := 'dismissed';
     v_log_action := 'signalement rejeté';
+    if v_report.reason = 'prostitution-escorte' and v_auto_muted then
+      select count(*) into v_other_open_escorte
+      from public.member_reports
+      where reported_id = v_reported.id
+        and reason = 'prostitution-escorte'
+        and status = 'open'
+        and id <> v_report.id;
+      if v_other_open_escorte = 0
+         and v_reported.role = 'member'
+         and v_reported.status = 'suspended' then
+        perform set_config('envies.admin_rpc', '1', true);
+        update public.member_profiles
+        set status = 'approved'
+        where id = v_reported.id
+        returning * into v_reported;
+        delete from public.member_auto_mutes where profile_id = v_reported.id;
+        v_reactivated := true;
+        perform public.write_moderation_log(
+          v_actor_role, 'profil réactivé après rejet du signalement escorte',
+          'profile', v_reported.id, v_reported.pseudo, coalesce(p_note, '')
+        );
+        v_log_action := 'signalement escorte rejeté et profil réactivé';
+      elsif v_other_open_escorte > 0 then
+        v_log_action := 'signalement escorte rejeté, profil encore en sourdine';
+      else
+        delete from public.member_auto_mutes where profile_id = v_reported.id;
+      end if;
+    end if;
   end if;
 
   update public.member_reports
@@ -931,7 +1091,8 @@ begin
     v_reported.pseudo, coalesce(p_note, '')
   );
 
-  return query select v_report.id, v_report.status;
+  return query select
+    v_report.id, v_report.status, v_reported.status, v_reactivated;
 end;
 $$;
 
