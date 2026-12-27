@@ -48,21 +48,18 @@ Le test fermé de 14 jours est le plus gros bloc : il faut donc recruter les
 - [ ] Compléter la vérification d'identité demandée par Google
   (pièce d'identité, adresse, téléphone). Ces informations sont pour Google;
   certaines (nom du développeur, courriel de soutien) deviennent publiques.
-- [ ] Choisir le **nom du développeur affiché** sur Google Play : il sera
-  **public** sur la fiche de l'application. Ne pas y mettre le prénom réel
-  si on veut le garder privé — choisir un nom de studio/marque.
-  **[À COMPLÉTER PAR LE RESPONSABLE : nom du développeur affiché]**
-- [ ] Fournir un **courriel de soutien public** : il sera affiché sur la fiche
-  et dans les pages légales. Idéalement une adresse dédiée du domaine
-  (ex. soutien@enviessecretes.app), pas un courriel personnel.
-  **[À COMPLÉTER PAR LE RESPONSABLE : courriel de soutien public]**
+- [x] Nom du développeur affiché sur Google Play, choisi par le responsable :
+  **Envies secrètes**. Il sera **public** sur la fiche de l'application.
+- [x] Courriel de soutien public créé par redirection gratuite du domaine :
+  **soutien@enviessecretes.app**. Il sera affiché sur la fiche et dans les
+  pages légales. L'adresse de destination personnelle ne doit jamais être publiée.
 - [ ] Accepter les conditions du programme développeur Google Play.
 
 ## 3. Pages légales à publier avant la soumission
 
 Google exige des URL publiques et fonctionnelles. Les brouillons sont prêts
-dans le dossier `site/`; ils doivent être complétés (courriel de soutien,
-responsable), relus, puis publiés :
+dans le dossier `site/`; ils doivent être complétés (responsable légal et autres champs restants),
+relus, puis publiés. Le courriel de soutien public y est maintenant indiqué :
 
 - [ ] Politique de confidentialité : `https://enviessecretes.app/confidentialite.html`
 - [ ] Conditions d'utilisation : `https://enviessecretes.app/conditions.html`
@@ -105,7 +102,7 @@ responsable), relus, puis publiés :
       Utiliser des profils de test fictifs, **aucune vraie photo de membre,
       aucune nudité, aucun contenu explicite** dans les captures.
 - [ ] Catégorie : **Rencontres (Dating)**.
-- [ ] Coordonnées publiques : courriel de soutien (obligatoire), site web
+- [ ] Coordonnées publiques : courriel de soutien **soutien@enviessecretes.app**, site web
       https://enviessecretes.app/ .
 - [ ] **Pays/régions de diffusion** : commencer petit (ex. Canada seulement,
       ou Québec + reste du Canada) pour limiter la modération au lancement,
@@ -232,8 +229,9 @@ attendant.
 ### Le responsable (seul lui peut le faire)
 - [ ] Créer le compte développeur et payer les 25 $ US.
 - [ ] Vérification d'identité Google (pièce d'identité, adresse, téléphone).
-- [ ] Choisir : type de compte (personnel/organisation), nom du développeur
-      affiché, courriel de soutien public, pays de diffusion, décision Premium.
+- [ ] Choisir : type de compte (personnel/organisation), pays de diffusion,
+      décision Premium. Nom du développeur affiché et courriel de soutien
+      public sont déjà choisis (voir section 2).
 - [ ] Recruter les 12+ testeurs et leur faire accepter l'invitation.
 - [ ] Approuver les profils de test et des testeurs dans l'Admin.
 - [ ] Relire et valider les pages légales (idéalement avec un avis juridique).
@@ -250,8 +248,6 @@ attendant.
 
 ## 12. Informations manquantes (à fournir avant de commencer)
 
-- [ ] Courriel de soutien public (affiché sur Google Play et dans les pages légales)
-- [ ] Nom du développeur affiché publiquement
 - [ ] Nom légal du responsable pour les pages légales
 - [ ] Type de compte : personnel ou organisation
 - [ ] Pays/régions de diffusion au lancement

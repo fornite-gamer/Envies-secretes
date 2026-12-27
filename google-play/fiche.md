@@ -1,8 +1,9 @@
 # Envies secrètes — fiche Google Play (brouillon)
 
 > Brouillon de travail seulement. Rien n'est publié, aucun compte Google n'est créé et aucun paiement n'est fait avec ce document.
-> À compléter avant tout envoi : **[À COMPLÉTER : nom du développeur affiché]**, **[À COMPLÉTER : courriel de soutien]**, **URL de la politique : https://enviessecretes.app/confidentialite.html (champs à compléter avant déclaration)**, **[À COMPLÉTER : pays/régions de diffusion]**.
-> Ne pas inventer ces informations. Le courriel de soutien sera public sur la fiche.
+> Nom du développeur affiché : **Envies secrètes**. Courriel de soutien public : **soutien@enviessecretes.app**.
+> À compléter avant tout envoi : **URL de la politique : https://enviessecretes.app/confidentialite.html (champs légaux restants à compléter avant déclaration)**, **[À COMPLÉTER : pays/régions de diffusion]**.
+> Ne pas inventer les informations restantes. Le courriel de soutien sera public sur la fiche; ne jamais publier son adresse de destination personnelle.
 
 ## 1. Nom de l'application (30 caractères max.)
 
@@ -187,8 +188,8 @@ Notes pour l'équipe (ne pas coller dans Play Console) :
 
 ## 14. Informations manquantes avant envoi
 
-- [ ] Nom du développeur affiché sur Google Play.
-- [ ] Courriel de soutien public.
+- [x] Nom du développeur affiché sur Google Play : **Envies secrètes**.
+- [x] Courriel de soutien public : **soutien@enviessecretes.app**.
 - [ ] URL publique de la politique de confidentialité.
 - [ ] Moyen/URL de demande de suppression des données exigé par Google.
 - [ ] Pays/régions de diffusion.
