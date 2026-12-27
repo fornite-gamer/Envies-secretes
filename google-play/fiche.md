@@ -2,7 +2,7 @@
 
 > Brouillon de travail seulement. Rien n'est publié, aucun compte Google n'est créé et aucun paiement n'est fait avec ce document.
 > Nom du développeur affiché : **Envies secrètes**. Courriel de soutien public : **soutien@enviessecretes.app**.
-> À compléter avant tout envoi : **URL de la politique : https://enviessecretes.app/confidentialite.html (champs légaux restants à compléter avant déclaration)**, **[À COMPLÉTER : pays/régions de diffusion]**.
+> À compléter avant tout envoi : **URL de la politique : https://enviessecretes.app/confidentialite.html (champs légaux restants à compléter avant déclaration)**, **pays/régions : tous les pays permis par Google (décision du 27 décembre 2026)**.
 > Ne pas inventer les informations restantes. Le courriel de soutien sera public sur la fiche; ne jamais publier son adresse de destination personnelle.
 
 ## 1. Nom de l'application (30 caractères max.)
@@ -175,7 +175,7 @@ Notes pour l'équipe (ne pas coller dans Play Console) :
 
 ## 12. Pays et régions
 
-- **[À DÉCIDER : pays/régions de diffusion]** avant l'envoi.
+- **Décision : tous les pays permis par Google**, fiche traduite en français, anglais, espagnol, portugais, allemand et italien (section 15).
 - Points à vérifier avant de choisir : langue de la fiche (français canadien d'abord), lois locales sur les applications de rencontres et la vérification d'âge, disponibilité de la catégorie Rencontres, et capacité de modération dans les fuseaux horaires visés.
 - Commencer par un nombre limité de régions où l'équipe peut modérer correctement vaut mieux qu'un lancement mondial sans modération suffisante.
 - La classification du contenu et les exigences légales peuvent changer selon la région; relire la fiche pour chaque région ajoutée.
@@ -192,7 +192,111 @@ Notes pour l'équipe (ne pas coller dans Play Console) :
 - [x] Courriel de soutien public : **soutien@enviessecretes.app**.
 - [ ] URL publique de la politique de confidentialité.
 - [ ] Moyen/URL de demande de suppression des données exigé par Google.
-- [ ] Pays/régions de diffusion.
+- [x] Pays/régions de diffusion : tous les pays permis par Google.
 - [ ] Compte test réviseurs créé, approuvé, avec profils fictifs de démonstration.
 - [ ] Décision Premium au lancement : achat caché/désactivé dans l'application Android (recommandé), aucun paiement externe.
 - [ ] Captures finales avec profils fictifs, image de présentation 1024 × 500 et icône 512 × 512 produites et relues.
+
+## 15. Traductions de la fiche (en, es, pt, de, it)
+
+> Diffusion choisie : tous les pays permis par Google. Nom du développeur : **Envies secrètes**. Soutien : **soutien@enviessecretes.app**. L'application offre français, anglais, espagnol, portugais, allemand et italien. Les textes des membres ne sont pas traduits automatiquement.
+
+### English (en)
+
+**Short description:** 18+ dating for consenting men. Moderated profiles, matches, private chat.
+
+**Long description:**
+
+Envies secrètes is a dating app for adult men aged 18 and over who want consensual connections while respecting everyone's limits.
+
+Create your profile, share your desires and limits, then discover profiles approved by the moderation team. Filter discovery by orientation or identity, preferred age range and approximate distance. No exact address is requested or shown, and your email is never shown to other members.
+
+When two members choose each other, a match is created and you can talk in a private one-to-one chat. There is no public chat and no group chat.
+
+Public photos must clearly show your face and contain no nudity. They are reviewed before becoming visible. Private photos and videos are also moderated and become visible only after a match or after the owner accepts a private-access request.
+
+Safety is built in: reporting, blocking and unmatching are available directly in the app. Prostitution and paid sexual services are not accepted; accounts offering them may be excluded. An escort or prostitution report hides the profile while the team reviews it.
+
+Envies secrètes is for adults who want honest, discreet and respectful connections. Read other members' desires and limits, state yours clearly, and stop any conversation that does not feel right.
+
+For ages 18 and over only. An account and an approved profile are required for discovery, matches and chat.
+
+### Español (es)
+
+**Descripción corta:** Citas 18+ entre hombres que consienten. Perfiles moderados y chat privado.
+
+**Descripción larga:**
+
+Envies secrètes es una aplicación de citas para hombres adultos de 18 años o más que buscan encuentros consentidos respetando los límites de cada persona.
+
+Crea tu perfil, indica tus deseos y límites y descubre perfiles aprobados por el equipo de moderación. Filtra por orientación o identidad, rango de edad buscado y distancia aproximada. Nunca se pide ni se muestra una dirección exacta, y tu correo nunca se muestra a otros miembros.
+
+Cuando dos miembros se eligen mutuamente, se crea una coincidencia y pueden hablar en un chat privado individual. No hay chat público ni grupos.
+
+Las fotos públicas deben mostrar claramente tu rostro y no contener desnudez. Se revisan antes de ser visibles. Las fotos y videos privados también se moderan y solo se ven después de una coincidencia o cuando la persona propietaria acepta una solicitud de acceso privado.
+
+La seguridad está integrada: puedes denunciar, bloquear y eliminar una coincidencia directamente en la aplicación. No se aceptan la prostitución ni los servicios sexuales pagados; las cuentas que los ofrezcan pueden ser excluidas. Una denuncia por escort o prostitución oculta el perfil mientras el equipo la evalúa.
+
+Envies secrètes es para adultos que desean encuentros honestos, discretos y respetuosos. Lee los deseos y límites de los demás, expresa claramente los tuyos y detén cualquier conversación que no te convenga.
+
+Solo para mayores de 18 años. Se requieren una cuenta y un perfil aprobado para descubrir, coincidir y chatear.
+
+### Português (pt)
+
+**Descrição curta:** Encontros 18+ entre homens consentindo. Perfis moderados e chat privado.
+
+**Descrição longa:**
+
+Envies secrètes é um aplicativo de encontros para homens adultos com 18 anos ou mais que procuram encontros consentidos, respeitando os limites de cada pessoa.
+
+Crie seu perfil, indique seus desejos e limites e descubra perfis aprovados pela equipe de moderação. Filtre por orientação ou identidade, faixa etária procurada e distância aproximada. Nenhum endereço exato é pedido ou exibido, e seu e-mail nunca é mostrado a outros membros.
+
+Quando dois membros se escolhem mutuamente, um match é criado e vocês podem conversar em um chat privado individual. Não há chat público nem grupos.
+
+As fotos públicas devem mostrar claramente seu rosto e não conter nudez. Elas são verificadas antes de ficarem visíveis. Fotos e vídeos privados também são moderados e só ficam visíveis após um match ou depois que o proprietário aceita um pedido de acesso privado.
+
+A segurança faz parte do aplicativo: denunciar, bloquear e desfazer um match estão disponíveis diretamente no app. Prostituição e serviços sexuais pagos não são aceitos; contas que os oferecerem podem ser excluídas. Uma denúncia de acompanhante ou prostituição oculta o perfil enquanto a equipe avalia.
+
+Envies secrètes é para adultos que querem encontros honestos, discretos e respeitosos. Leia os desejos e limites dos outros, diga claramente os seus e interrompa qualquer conversa que não seja boa para você.
+
+Somente para maiores de 18 anos. Uma conta e um perfil aprovado são necessários para descoberta, matches e chat.
+
+### Deutsch (de)
+
+**Kurzbeschreibung:** 18+ Dating für einvernehmliche Männer. Moderierte Profile, privater Chat.
+
+**Lange Beschreibung:**
+
+Envies secrètes ist eine Dating-App für erwachsene Männer ab 18 Jahren, die einvernehmliche Begegnungen suchen und die Grenzen aller respektieren.
+
+Erstelle dein Profil, nenne deine Wünsche und Grenzen und entdecke Profile, die vom Moderationsteam freigegeben wurden. Filtere nach Orientierung oder Identität, gewünschter Altersspanne und ungefährer Entfernung. Keine genaue Adresse wird verlangt oder angezeigt, und deine E-Mail wird anderen Mitgliedern niemals gezeigt.
+
+Wenn zwei Mitglieder sich gegenseitig auswählen, entsteht ein Match und ihr könnt in einem privaten Einzelchat schreiben. Es gibt keinen öffentlichen Chat und keine Gruppen.
+
+Öffentliche Fotos müssen dein Gesicht klar zeigen und dürfen keine Nacktheit enthalten. Sie werden vor der Veröffentlichung geprüft. Private Fotos und Videos werden ebenfalls moderiert und erst nach einem Match oder nach Annahme einer Anfrage auf privaten Zugriff sichtbar.
+
+Sicherheit ist eingebaut: Melden, Blockieren und Match aufheben sind direkt in der App möglich. Prostitution und bezahlte sexuelle Dienstleistungen werden nicht akzeptiert; Konten, die sie anbieten, können ausgeschlossen werden. Eine Meldung wegen Escort oder Prostitution verbirgt das Profil, während das Team sie prüft.
+
+Envies secrètes ist für Erwachsene, die ehrliche, diskrete und respektvolle Begegnungen möchten. Lies die Wünsche und Grenzen anderer, nenne deine eigenen klar und beende jedes Gespräch, das sich nicht richtig anfühlt.
+
+Nur ab 18 Jahren. Für Entdeckung, Matches und Chat sind ein Konto und ein freigegebenes Profil erforderlich.
+
+### Italiano (it)
+
+**Descrizione breve:** Incontri 18+ tra uomini consenzienti. Profili moderati e chat privata.
+
+**Descrizione lunga:**
+
+Envies secrètes è un'app di incontri per uomini adulti dai 18 anni in su che cercano incontri consensuali rispettando i limiti di ciascuno.
+
+Crea il tuo profilo, indica desideri e limiti e scopri profili approvati dal team di moderazione. Filtra per orientamento o identità, fascia d'età cercata e distanza approssimativa. Nessun indirizzo esatto viene chiesto o mostrato e la tua email non viene mai mostrata agli altri membri.
+
+Quando due membri si scelgono a vicenda, nasce un match e potete parlare in una chat privata uno a uno. Non c'è chat pubblica né gruppi.
+
+Le foto pubbliche devono mostrare chiaramente il volto e non contenere nudità. Vengono controllate prima di diventare visibili. Anche foto e video privati sono moderati e diventano visibili solo dopo un match o dopo che il proprietario accetta una richiesta di accesso privato.
+
+La sicurezza è integrata: segnalazione, blocco e rimozione del match sono disponibili direttamente nell'app. Prostituzione e servizi sessuali a pagamento non sono accettati; gli account che li offrono possono essere esclusi. Una segnalazione per escort o prostituzione nasconde il profilo mentre il team la valuta.
+
+Envies secrètes è per adulti che desiderano incontri onesti, discreti e rispettosi. Leggi desideri e limiti degli altri, dichiara chiaramente i tuoi e interrompi qualsiasi conversazione che non ti convince.
+
+Solo per maggiorenni. Per scoperta, match e chat servono un account e un profilo approvato.

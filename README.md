@@ -77,3 +77,7 @@ Sur une installation existante, exécuter aussi `correction-jaime.sql` : dans `s
 ## Préparation Google Play
 
 Décisions du responsable : nom du développeur affiché **Envies secrètes** et courriel de soutien public **soutien@enviessecretes.app** (redirection gratuite du domaine; l'adresse de destination personnelle ne doit jamais être publiée). Les pages `confidentialite.html`, `conditions.html` et `suppression-compte.html` ainsi que `google-play/preparation.md` et `google-play/fiche.md` utilisent ces informations. Les pages légales restent des brouillons à faire relire : le nom légal du responsable, l'adresse si requise, les durées de conservation et le délai cible de suppression restent à confirmer.
+
+## Multilingue
+
+L'interface est disponible en français (défaut), anglais, espagnol, portugais, allemand et italien. Le sélecteur 🌐 est visible avant et après connexion, aussi sur les pages de confidentialité, conditions et suppression de compte. La langue du navigateur est détectée au premier passage, le choix est sauvegardé localement et peut être forcé avec `?lang=en` (ou `fr`, `es`, `pt`, `de`, `it`). Les dates suivent la langue choisie. Le dictionnaire local est dans `i18n.js`; aucun service de traduction externe n'est appelé. Les valeurs envoyées à Supabase restent inchangées : seule l'affichage est traduit. Les textes écrits par les membres (présentation, limites, messages) ne sont pas traduits automatiquement.
