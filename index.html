@@ -95,6 +95,12 @@ button:disabled{opacity:.55;cursor:wait}
 .planCard h4{margin:0 0 8px;font-size:20px}.planCard ul{margin:8px 0;padding-left:20px;line-height:1.55;color:#eee}
 .premiumFilters{display:grid;gap:10px;background:#29292f;border:1px solid #ffb30077;border-radius:14px;padding:13px;margin:14px 0}
 .premiumFilters .filterActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.premiumFilters button{margin:0;padding:12px 8px}
+.searchBox{display:grid;gap:12px;background:#29292f;border:1px solid #ff2a2a77;border-radius:14px;padding:13px;margin:14px 0}
+.searchBox h3{margin:0;font-size:20px}.searchBox label{margin:4px 0 0}.rangeRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.rangeRow output{font-weight:900;color:#ff8a5c;white-space:nowrap}input[type=range]{padding:0;accent-color:#ff2a2a}
+.searchActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.searchActions button{margin:0;padding:12px 8px}
+.profileSearchSection{border:1px solid #ff2a2a66;background:#17171b;border-radius:16px;padding:15px;margin:18px 0}
+.profileSearchSection h3{margin:0 0 6px}.locationActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.locationActions button{margin:8px 0 0;padding:12px 8px;font-size:15px}
 .lockedLikes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.lockedLike{aspect-ratio:1/1;border-radius:16px;background:radial-gradient(circle at 50% 35%,#666,#29292f 70%);display:grid;place-items:center;font-size:42px;filter:blur(1px);opacity:.75}
 .premiumBanner{width:100%;text-align:left;background:linear-gradient(90deg,#5a3500,#8a1c12);border:1px solid #ffb30088}
 .noProstitutionRule{background:linear-gradient(160deg,#4a1116,#241016 62%,#17171b);border:2px solid #ff2a2a;border-radius:20px;padding:18px;margin:0 0 16px;box-shadow:0 0 28px #ff2a2a33,0 18px 45px #0009;text-align:center}
@@ -134,13 +140,27 @@ button:disabled{opacity:.55;cursor:wait}
 <button id="authSubmit" type="submit">Créer mon compte</button>
 <div id="authMsg" class="msg"></div>
 </form>
-<p class="small">Aucune adresse exacte. Aucune prostitution ne sera acceptée : tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement. Photo publique : visage clairement visible obligatoire, aucune nudité. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
+<p class="small">🔒 Ton courriel n’est jamais montré aux autres membres, même en privé ou après un match. Aucune adresse exacte. Aucune prostitution ne sera acceptée : tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement. Photo publique : visage clairement visible obligatoire, aucune nudité. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
 </section>
 
 
 <section id="discoveryCard" class="card hidden">
 <div class="sectionHead"><h2>🔥 Découverte</h2><button id="refreshDiscovery" class="secondary" type="button">Actualiser</button></div>
 <label class="filterBox"><input id="sameDesiresFilter" type="checkbox"><span><strong>🔥 Mêmes envies</strong><span class="small">Montre seulement les profils qui affichent leurs envies et en partagent au moins une avec toi, pour protéger les envies privées.</span></span></label>
+<div class="searchBox" id="memberSearchBox">
+<strong>🔎 Recherche des membres</strong>
+<span class="small">Pour tous les membres approuvés. L’orientation masquée n’est jamais révélée par un filtre. Ton courriel n’est jamais montré aux autres membres, même en privé ou après un match.</span>
+<label>Orientation / identité recherchée</label>
+<div class="grid" id="searchIdentity"></div>
+<label for="searchAgeMin">Tranche d’âge recherchée</label>
+<div class="rangeRow"><input id="searchAgeMin" type="range" min="18" max="99" step="1" value="18"><output id="searchAgeMinValue">18 ans</output></div>
+<div class="rangeRow"><input id="searchAgeMax" type="range" min="18" max="99" step="1" value="99"><output id="searchAgeMaxValue">99 ans</output></div>
+<label for="searchDistance">Distance maximale</label>
+<div class="rangeRow"><input id="searchDistance" type="range" min="5" max="500" step="5" value="50"><output id="searchDistanceValue">50 km</output></div>
+<label class="check"><input id="searchDistanceUnlimited" type="checkbox" checked> Distance illimitée</label>
+<p class="small" id="searchPhaseNote">La distance est approximative et calculée sans adresse exacte, à partir de la ville approximative, du secteur postal de 3 caractères ou d’une position de téléphone fortement arrondie, selon ce que chaque membre choisit.</p>
+<div class="searchActions"><button id="applyMemberSearch" type="button">🔎 Rechercher</button><button id="resetMemberSearch" type="button" class="secondary">Réinitialiser</button></div>
+</div>
 <div class="premiumFilters">
 <strong>⭐ Filtres avancés Premium</strong>
 <span class="small" id="premiumFilterNote">Filtre par ville approximative et par envie affichée sur le profil. Les envies privées restent cachées.</span>
@@ -175,7 +195,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="conversationThreadView" class="hidden">
 <button id="backToConversations" class="secondary" type="button">← Retour aux conversations</button>
 <div id="chatHeader" class="chatHeader" style="margin-top:16px"></div>
-<div class="consentBox"><strong>🔒 Conversation privée entre vous deux seulement.</strong><br>🤝 Consentement d’abord : respecte ses limites et accepte un non sans insister. Ne partage pas ton adresse exacte, ton mot de passe ou d’argent.</div>
+<div class="consentBox"><strong>🔒 Conversation privée entre vous deux seulement.</strong><br>🤝 Consentement d’abord : respecte ses limites et accepte un non sans insister. Ne partage pas ton adresse exacte, ton mot de passe ou d’argent. Ton courriel n’est jamais montré aux autres membres, même en privé ou après un match.</div>
 <div id="chatLimits"></div>
 <div id="chatMsg" class="msg"></div>
 <div id="chatMessages" class="chatMessages" aria-live="polite"></div>
@@ -204,6 +224,32 @@ button:disabled{opacity:.55;cursor:wait}
 <input id="age" type="number" min="18" max="99" required>
 <label for="city">Ville approximative</label>
 <input id="city" maxlength="60" placeholder="Ex. Montréal" required>
+<div class="profileSearchSection">
+<h3>🔎 Recherche et distance</h3>
+<p class="small">🔒 Ton courriel n’est jamais montré aux autres membres, même en privé ou après un match. Aucune adresse exacte, aucun code postal complet et aucune coordonnée ne sont montrés aux autres membres.</p>
+<label>Je suis</label>
+<div class="grid" id="identityTags"></div>
+<label class="check"><input id="identityVisible" type="checkbox"> Afficher mon orientation / identité sur ma carte Découverte</label>
+<p class="small">Si tu ne coches pas cette case, ton orientation reste masquée et un filtre d’orientation restreint ne te montrera pas, pour ne rien révéler.</p>
+<label>Je recherche</label>
+<div class="grid" id="soughtIdentityTags"></div>
+<label for="soughtAgeMin">Tranche d’âge que je recherche</label>
+<div class="rangeRow"><input id="soughtAgeMin" type="range" min="18" max="99" step="1" value="18"><output id="soughtAgeMinValue">18 ans</output></div>
+<div class="rangeRow"><input id="soughtAgeMax" type="range" min="18" max="99" step="1" value="99"><output id="soughtAgeMaxValue">99 ans</output></div>
+<label for="travelRadius">Distance maximale que je veux parcourir depuis ma résidence</label>
+<div class="rangeRow"><input id="travelRadius" type="range" min="5" max="500" step="5" value="50"><output id="travelRadiusValue">50 km</output></div>
+<label class="check"><input id="travelRadiusUnlimited" type="checkbox"> Je peux me déplacer sans limite de distance</label>
+<h3 style="margin-top:18px">📍 Ma localisation approximative</h3>
+<p class="small">Les 3 méthodes sont optionnelles et combinables : ta ville approximative ci-dessus, les 3 premiers caractères de ton code postal, et/ou la position de ton téléphone fortement arrondie. La position du téléphone est demandée seulement si tu touches le bouton, arrondie à 1 décimale avant l’enregistrement, et jamais montrée aux autres membres.</p>
+<label for="postalPrefix">3 premiers caractères du code postal (optionnel)</label>
+<input id="postalPrefix" maxlength="3" autocomplete="postal-code" placeholder="Ex. H2X" pattern="[A-Za-z][0-9][A-Za-z]">
+<p class="small">N’écris jamais ton code postal complet : seulement les 3 premiers caractères, par exemple H2X. Ils ne sont pas montrés aux autres membres.</p>
+<div class="locationActions">
+<button id="usePhoneLocation" class="secondary" type="button">📱 Utiliser la position approximative de mon téléphone</button>
+<button id="removePhoneLocation" class="secondary" type="button">Retirer ma position de téléphone</button>
+</div>
+<p class="small" id="phoneLocationStatus">Aucune position de téléphone enregistrée.</p>
+</div>
 <label for="bio">Présentation</label>
 <textarea id="bio" maxlength="500" placeholder="Présente-toi simplement, sans adresse exacte."></textarea>
 <label for="intention">Je recherche</label>
@@ -349,6 +395,10 @@ let phase2Available=null;
 let phase3Available=null;
 let phase4Available=null;
 let phase5Available=null;
+let phase6Available=null;
+let searchPrefs=null;
+let pendingLocation={mode:'keep'};
+let searchDefaultsApplied=false;
 let currentSubscription=null;
 let ownMediaCounts={publicPhotos:0,privatePhotos:0,privateVideos:0};
 let adminLoaded=false;
@@ -371,8 +421,113 @@ const discretionLabels={discret:'Discret','tres-discret':'Très discret',ouvert:
 const mediaStatusLabels={pending:'⏳ En attente de modération',approved:'✅ Approuvée',rejected:'❌ Refusée'};
 const profileStatusLabels={pending:'⏳ En attente',approved:'✅ Approuvé',rejected:'❌ Refusé',suspended:'🚫 Suspendu'};
 const roleLabels={member:'Membre',moderator:'🛡️ Modérateur',admin:'👑 Administrateur',system:'Système'};
+const identityOptions=[
+  {value:'gay',label:'Gay'},{value:'bi',label:'Bi'},{value:'trans',label:'Trans'},
+  {value:'queer',label:'Queer'},{value:'hetero',label:'Hétéro'}
+];
+const identityLabels=Object.fromEntries(identityOptions.map(item=>[item.value,item.label]));
 const reportReasonLabels={'faux-profil':'Faux profil',harcelement:'Harcèlement','media-interdit':'Photo/vidéo interdite','mineur-soupconne':'Mineur soupçonné','prostitution-escorte':'🚫 Prostitution / escorte / services payants','spam-arnaque':'Spam/arnaque',autre:'Autre'};
 $('desires').innerHTML=desireOptions.map(d=>`<label class="chip"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
+function renderIdentityChips(containerId,includeNone=false){
+  const box=$(containerId); if(!box) return;
+  box.innerHTML=identityOptions.map(item=>`<label class="chip"><input type="checkbox" value="${item.value}"> ${item.label}</label>`).join('')
+    +(includeNone?'<label class="chip"><input type="checkbox" value="none"> Je préfère ne pas le dire</label>':'');
+}
+renderIdentityChips('identityTags',true);
+renderIdentityChips('soughtIdentityTags');
+renderIdentityChips('searchIdentity');
+document.querySelectorAll('#soughtIdentityTags input,#searchIdentity input').forEach(cb=>cb.checked=true);
+function checkedValues(containerId){
+  return [...document.querySelectorAll(`#${containerId} input:checked`)].map(cb=>cb.value);
+}
+function setCheckedValues(containerId,values){
+  const selected=new Set(values||[]);
+  document.querySelectorAll(`#${containerId} input`).forEach(cb=>cb.checked=selected.has(cb.value));
+}
+function syncAgeRange(minId,maxId,minOutId,maxOutId,changedId){
+  let min=Number($(minId).value),max=Number($(maxId).value);
+  if(min>max){
+    if(changedId===minId){max=min;$(maxId).value=max;}
+    else{min=max;$(minId).value=min;}
+  }
+  $(minOutId).textContent=`${min} ans`;
+  $(maxOutId).textContent=`${max} ans`;
+  return {min,max};
+}
+function syncDistanceRange(rangeId,unlimitedId,outId){
+  const unlimited=$(unlimitedId).checked;
+  $(rangeId).disabled=unlimited;
+  $(outId).textContent=unlimited?'Illimitée':`${Number($(rangeId).value)} km`;
+  return unlimited?null:Number($(rangeId).value);
+}
+function syncSearchControls(changedId){
+  syncAgeRange('searchAgeMin','searchAgeMax','searchAgeMinValue','searchAgeMaxValue',changedId);
+  syncDistanceRange('searchDistance','searchDistanceUnlimited','searchDistanceValue');
+}
+function syncProfileSearchControls(changedId){
+  syncAgeRange('soughtAgeMin','soughtAgeMax','soughtAgeMinValue','soughtAgeMaxValue',changedId);
+  syncDistanceRange('travelRadius','travelRadiusUnlimited','travelRadiusValue');
+}
+['searchAgeMin','searchAgeMax','searchDistance','searchDistanceUnlimited'].forEach(id=>{
+  $(id).addEventListener('input',()=>syncSearchControls(id));
+  $(id).addEventListener('change',()=>syncSearchControls(id));
+});
+['soughtAgeMin','soughtAgeMax','travelRadius','travelRadiusUnlimited'].forEach(id=>{
+  $(id).addEventListener('input',()=>syncProfileSearchControls(id));
+  $(id).addEventListener('change',()=>syncProfileSearchControls(id));
+});
+document.querySelectorAll('#identityTags input').forEach(cb=>{
+  cb.addEventListener('change',()=>{
+    if(cb.value==='none'&&cb.checked){
+      document.querySelectorAll('#identityTags input').forEach(other=>{if(other!==cb)other.checked=false;});
+      $('identityVisible').checked=false;
+    }else if(cb.checked){
+      const none=document.querySelector('#identityTags input[value="none"]');
+      if(none) none.checked=false;
+    }
+  });
+});
+$('postalPrefix').addEventListener('input',event=>{
+  event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);
+});
+function updatePhoneLocationStatus(){
+  const box=$('phoneLocationStatus'); if(!box) return;
+  if(pendingLocation.mode==='set'){
+    box.textContent='📱 Position approximative prête : elle sera enregistrée seulement quand tu toucheras « Enregistrer mon profil ». Elle est arrondie à 1 décimale et jamais montrée aux autres membres.';
+  }else if(pendingLocation.mode==='remove'){
+    box.textContent='Position de téléphone retirée. Touche « Enregistrer mon profil » pour confirmer le retrait.';
+  }else if(searchPrefs?.approx_lat!==null&&searchPrefs?.approx_lat!==undefined){
+    box.textContent='📱 Une position de téléphone approximative est enregistrée. Elle n’est jamais montrée aux autres membres.';
+  }else{
+    box.textContent='Aucune position de téléphone enregistrée.';
+  }
+}
+$('usePhoneLocation').onclick=()=>{
+  if(!navigator.geolocation){
+    showMsg('profileMsg','La géolocalisation n’est pas disponible sur cet appareil. Tu peux utiliser ta ville approximative et/ou ton secteur postal de 3 caractères.',false);
+    return;
+  }
+  $('usePhoneLocation').disabled=true;
+  navigator.geolocation.getCurrentPosition(position=>{
+    pendingLocation={
+      mode:'set',
+      lat:Math.round(position.coords.latitude*10)/10,
+      lng:Math.round(position.coords.longitude*10)/10
+    };
+    $('usePhoneLocation').disabled=false;
+    updatePhoneLocationStatus();
+    showMsg('profileMsg','📱 Position approximative prête. Touche « Enregistrer mon profil » pour l’enregistrer.',true);
+  },()=>{
+    $('usePhoneLocation').disabled=false;
+    showMsg('profileMsg','Position non autorisée ou introuvable. Rien n’a été enregistré; tu peux utiliser ta ville approximative et/ou ton secteur postal de 3 caractères.',false);
+  },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+};
+$('removePhoneLocation').onclick=()=>{
+  pendingLocation={mode:'remove'};
+  updatePhoneLocationStatus();
+};
+syncSearchControls();
+syncProfileSearchControls();
 $('premiumDesireFilter').innerHTML='<option value="">Toutes les envies affichées</option>'+desireOptions.map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
 
 function escapeHtml(value){
@@ -438,6 +593,24 @@ async function ensurePhase5(force=false){
   const {error}=await client.rpc('phase5_ready');
   phase5Available=!error;
   return phase5Available;
+}
+async function ensurePhase6(force=false){
+  if(phase6Available!==null&&!force) return phase6Available;
+  const {error}=await client.rpc('phase6_ready');
+  phase6Available=!error;
+  const note=$('searchPhaseNote');
+  if(note&&!phase6Available){
+    note.textContent='⚠️ La recherche par orientation, âge et distance doit encore être activée par le script phase6-recherche.sql dans Supabase. Découverte continue de fonctionner sans ces nouveaux filtres.';
+  }
+  return phase6Available;
+}
+function defaultSearchPrefs(){
+  return {
+    identity_tags:[],identity_visible:false,
+    sought_identity_tags:identityOptions.map(item=>item.value),
+    sought_age_min:18,sought_age_max:99,travel_radius_km:50,
+    postal_prefix:null,approx_lat:null,approx_lng:null
+  };
 }
 function isPremiumMember(){return currentSubscription?.is_premium===true;}
 function premiumBadge(profile){
@@ -582,7 +755,7 @@ async function loadApp(){
   const {data:{user}}=await client.auth.getUser();
   currentUser=user||null;
   if(!currentUser){
-    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;currentSubscription=null;
+    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;phase6Available=null;searchPrefs=null;pendingLocation={mode:'keep'};searchDefaultsApplied=false;currentSubscription=null;
     conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';signedPhotoCache.clear();
     updateUnreadBadge(0);
     showView('discovery');
@@ -591,6 +764,16 @@ async function loadApp(){
   const {data,error}=await client.from('member_profiles').select('*').eq('id',currentUser.id).maybeSingle();
   if(error){showMsg('profileMsg',friendlyError(error),false);}
   currentProfile=data||null;
+  searchPrefs=null;pendingLocation={mode:'keep'};searchDefaultsApplied=false;
+  if(await ensurePhase6()){
+    const {data:prefsData,error:prefsError}=await client.from('member_search_profiles')
+      .select('*').eq('member_id',currentUser.id).maybeSingle();
+    if(prefsError){
+      if(isMissingFunction(prefsError)||/member_search_profiles|schema cache/i.test(prefsError.message||'')) phase6Available=false;
+    }else{
+      searchPrefs=prefsData||null;
+    }
+  }
   adminLoaded=false;
   conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';
   fillProfileForm();
@@ -601,6 +784,27 @@ async function loadApp(){
 }
 function fillProfileForm(){
   const data=currentProfile;
+  const prefs={...defaultSearchPrefs(),...(searchPrefs||{})};
+  const identity=prefs.identity_tags||[];
+  setCheckedValues('identityTags',identity.length?identity:['none']);
+  $('identityVisible').checked=prefs.identity_visible===true&&identity.length>0;
+  setCheckedValues('soughtIdentityTags',prefs.sought_identity_tags?.length?prefs.sought_identity_tags:identityOptions.map(item=>item.value));
+  $('soughtAgeMin').value=prefs.sought_age_min??18;
+  $('soughtAgeMax').value=prefs.sought_age_max??99;
+  $('travelRadiusUnlimited').checked=searchPrefs!==null&&prefs.travel_radius_km===null;
+  $('travelRadius').value=prefs.travel_radius_km??50;
+  $('postalPrefix').value=prefs.postal_prefix||'';
+  syncProfileSearchControls();
+  updatePhoneLocationStatus();
+  if(!searchDefaultsApplied){
+    setCheckedValues('searchIdentity',prefs.sought_identity_tags?.length?prefs.sought_identity_tags:identityOptions.map(item=>item.value));
+    $('searchAgeMin').value=prefs.sought_age_min??18;
+    $('searchAgeMax').value=prefs.sought_age_max??99;
+    $('searchDistanceUnlimited').checked=searchPrefs!==null&&prefs.travel_radius_km===null;
+    $('searchDistance').value=prefs.travel_radius_km??50;
+    syncSearchControls();
+    searchDefaultsApplied=true;
+  }
   if(!data){
     $('profileStatus').textContent='Complète ton profil pour l’envoyer en modération.';
     return;
@@ -627,7 +831,19 @@ $('profileForm').onsubmit=async e=>{
     discretion:$('discretion').value,
     desires_visibility:$('visibility').value
   };
+  const identityTags=checkedValues('identityTags').filter(value=>value!=='none');
+  const soughtIdentityTags=checkedValues('soughtIdentityTags');
+  const soughtAge=syncAgeRange('soughtAgeMin','soughtAgeMax','soughtAgeMinValue','soughtAgeMaxValue');
+  const travelRadiusKm=syncDistanceRange('travelRadius','travelRadiusUnlimited','travelRadiusValue');
+  const postalPrefix=$('postalPrefix').value.trim().toUpperCase();
+  if(!soughtIdentityTags.length){
+    showMsg('profileMsg','Choisis au moins une orientation / identité dans « Je recherche ».',false);return;
+  }
+  if(postalPrefix&&!/^[A-Z][0-9][A-Z]$/.test(postalPrefix)){
+    showMsg('profileMsg','Le secteur postal doit contenir seulement les 3 premiers caractères, par exemple H2X.',false);return;
+  }
   const phase2Ready=await ensurePhase2();
+  const phase6Ready=await ensurePhase6();
   if(phase2Ready){
     fields.private_unlock_on_match=$('privateUnlockOnMatch').checked;
     fields.private_requests_enabled=$('privateRequestsEnabled').checked;
@@ -645,6 +861,27 @@ $('profileForm').onsubmit=async e=>{
       result=await client.from('member_profiles').insert({id:currentUser.id,...fields,status:'pending',role:'member'});
     }
     if(result.error) throw result.error;
+    if(phase6Ready){
+      const coords=pendingLocation.mode==='set'
+        ? {approx_lat:pendingLocation.lat,approx_lng:pendingLocation.lng}
+        : pendingLocation.mode==='remove'
+          ? {approx_lat:null,approx_lng:null}
+          : {approx_lat:searchPrefs?.approx_lat??null,approx_lng:searchPrefs?.approx_lng??null};
+      const prefsResult=await client.from('member_search_profiles').upsert({
+        member_id:currentUser.id,
+        identity_tags:identityTags,
+        identity_visible:identityTags.length>0&&$('identityVisible').checked,
+        sought_identity_tags:soughtIdentityTags,
+        sought_age_min:soughtAge.min,
+        sought_age_max:soughtAge.max,
+        travel_radius_km:travelRadiusKm,
+        postal_prefix:postalPrefix||null,
+        ...coords
+      },{onConflict:'member_id'});
+      if(prefsResult.error) throw prefsResult.error;
+      pendingLocation={mode:'keep'};
+      searchDefaultsApplied=false;
+    }
     discoveryLoaded=false;matchesLoaded=false;conversationsLoaded=false;
     await loadApp();
     showView('profile');
@@ -654,7 +891,7 @@ $('profileForm').onsubmit=async e=>{
       : status==='pending'
         ? 'Profil enregistré. Il est en attente d’approbation par la modération.'
         : 'Profil enregistré. Ton statut actuel est conservé.';
-    showMsg('profileMsg',phase2Ready?message:message+' Tes choix d’accès privé seront enregistrés après l’activation de la phase 2 dans Supabase.',true);
+    showMsg('profileMsg',message+(!phase2Ready?' Tes choix d’accès privé seront enregistrés après l’activation de la phase 2 dans Supabase.':'')+(!phase6Ready?' Ta recherche par orientation, âge et distance sera enregistrée après l’activation du script phase6-recherche.sql dans Supabase.':''),true);
   }catch(err){showMsg('profileMsg',friendlyError(err),false);}
 };
 $('logout').onclick=async()=>{await client.auth.signOut();await loadApp();};
@@ -681,7 +918,16 @@ function chips(values,emptyText){
   return `<div class="tagList">${values.map(value=>`<span class="tag">${escapeHtml(value)}</span>`).join('')}</div>`;
 }
 function profileMeta(profile){
+  const identity=profile.identity_visible&&profile.identity_tags?.length
+    ? `<span class="tag">🏳️‍🌈 ${profile.identity_tags.map(tag=>escapeHtml(identityLabels[tag]||tag)).join(', ')}</span>` : '';
+  const distance=profile.approx_distance_km!==null&&profile.approx_distance_km!==undefined
+    ? `<span class="tag">📍 ${Number(profile.approx_distance_km)<=5?'à moins de 5 km':`à environ ${Number(profile.approx_distance_km)} km`}</span>` : '';
+  const radius=profile.travel_radius_km!==undefined
+    ? `<span class="tag">🚗 Peut se déplacer ${profile.travel_radius_km===null?'sans limite':`jusqu’à ${Number(profile.travel_radius_km)} km`}</span>` : '';
+  const soughtAge=profile.sought_age_min!==undefined&&profile.sought_age_max!==undefined
+    ? `<span class="tag">🎂 Recherche ${Number(profile.sought_age_min)} à ${Number(profile.sought_age_max)} ans</span>` : '';
   return `<div class="tagList">
+    ${identity}${distance}${radius}${soughtAge}
     <span class="tag">🎯 ${escapeHtml(intentionLabels[profile.intention]||profile.intention)}</span>
     <span class="tag">🤫 ${escapeHtml(discretionLabels[profile.discretion]||profile.discretion)}</span>
   </div>`;
@@ -704,17 +950,44 @@ async function loadDiscovery(){
   const sameDesires=$('sameDesiresFilter').checked;
   const premiumCity=$('premiumCityFilter')?.value.trim()||'';
   const premiumDesire=$('premiumDesireFilter')?.value||'';
-  let discoveryResult=await client.rpc('discovery_profiles',{
-    p_same_desires:sameDesires,p_limit:20,p_city:premiumCity,p_desire:premiumDesire
-  });
-  if(discoveryResult.error&&isMissingFunction(discoveryResult.error)){
-    phase5Available=false;renderPremium();
-    if(premiumCity||premiumDesire){
-      discoveryLoaded=true;
-      box.innerHTML='<div class="emptyState"><div class="emptyIcon">⭐</div><h3>Premium pas encore activé</h3><p>Les filtres avancés seront disponibles après l’exécution du script phase5.sql dans Supabase.</p></div>';
-      return;
+  const searchIdentity=checkedValues('searchIdentity');
+  const searchAge=syncAgeRange('searchAgeMin','searchAgeMax','searchAgeMinValue','searchAgeMaxValue');
+  const searchDistance=syncDistanceRange('searchDistance','searchDistanceUnlimited','searchDistanceValue');
+  if(!searchIdentity.length){
+    discoveryLoaded=true;
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">🔎</div><h3>Choisis au moins une orientation</h3><p>Coche Gay, Bi, Trans, Queer ou Hétéro, puis touche Rechercher.</p></div>';
+    return;
+  }
+  let discoveryResult;
+  let phase6Warning=false;
+  if(await ensurePhase6()){
+    discoveryResult=await client.rpc('discovery_profiles',{
+      p_same_desires:sameDesires,p_limit:20,p_city:premiumCity,p_desire:premiumDesire,
+      p_identity_tags:searchIdentity,p_age_min:searchAge.min,p_age_max:searchAge.max,
+      p_max_distance_km:searchDistance
+    });
+    if(discoveryResult.error&&isMissingFunction(discoveryResult.error)){
+      phase6Available=false;phase6Warning=true;discoveryResult=null;
     }
-    discoveryResult=await client.rpc('discovery_profiles',{p_same_desires:sameDesires,p_limit:20});
+  }else{
+    phase6Warning=true;
+  }
+  if(!discoveryResult){
+    discoveryResult=await client.rpc('discovery_profiles',{
+      p_same_desires:sameDesires,p_limit:20,p_city:premiumCity,p_desire:premiumDesire
+    });
+    if(discoveryResult.error&&isMissingFunction(discoveryResult.error)){
+      phase5Available=false;renderPremium();
+      if(premiumCity||premiumDesire){
+        discoveryLoaded=true;
+        box.innerHTML='<div class="emptyState"><div class="emptyIcon">⭐</div><h3>Premium pas encore activé</h3><p>Les filtres avancés seront disponibles après l’exécution du script phase5.sql dans Supabase.</p></div>';
+        return;
+      }
+      discoveryResult=await client.rpc('discovery_profiles',{p_same_desires:sameDesires,p_limit:20});
+    }
+  }
+  if(phase6Warning){
+    showMsg('discoveryMsg','⚠️ La recherche par orientation, âge et distance doit encore être activée par le script phase6-recherche.sql dans Supabase. Les profils ci-dessous ne sont pas filtrés par cette nouvelle recherche.',false);
   }
   const {data,error}=discoveryResult;
   discoveryLoaded=true;
@@ -729,8 +1002,8 @@ async function renderCandidate(){
   const box=$('discoveryContent');
   const candidate=discoveryQueue[0];
   if(!candidate){
-    const filtered=$('sameDesiresFilter').checked||$('premiumCityFilter').value.trim()||$('premiumDesireFilter').value;
-    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>${filtered?'Aucun profil avec ces filtres':'Tu as vu tous les profils disponibles'}</h3><p>${filtered?'Les filtres protègent les envies privées : seules les envies affichées sur le profil sont utilisées. Essaie une autre ville ou une autre envie.':'Reviens plus tard : de nouveaux profils approuvés pourront apparaître ici.'}</p><button type="button" class="secondary" onclick="refreshDiscovery()">Actualiser</button></div>`;
+    const filtered=$('sameDesiresFilter').checked||$('premiumCityFilter').value.trim()||$('premiumDesireFilter').value||checkedValues('searchIdentity').length<5||Number($('searchAgeMin').value)>18||Number($('searchAgeMax').value)<99||!$('searchDistanceUnlimited').checked;
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>${filtered?'Aucun profil avec ces filtres':'Tu as vu tous les profils disponibles'}</h3><p>${filtered?'Les filtres protègent les envies et l’orientation masquées. Essaie une autre orientation, une tranche d’âge plus large ou une distance plus grande. Si la distance est inconnue, complète ta ville approximative, ton secteur postal de 3 caractères ou ta position approximative dans Mon profil.':'Reviens plus tard : de nouveaux profils approuvés pourront apparaître ici.'}</p><button type="button" class="secondary" onclick="refreshDiscovery()">Actualiser</button></div>`;
     return;
   }
   const photoUrl=await signedPhotoUrl(candidate.public_photo_path);
@@ -806,6 +1079,14 @@ $('applyPremiumFilters').onclick=refreshDiscovery;
 $('clearPremiumFilters').onclick=async()=>{$('premiumCityFilter').value='';$('premiumDesireFilter').value='';await refreshDiscovery();};
 $('premiumCityFilter').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();refreshDiscovery();}});
 $('refreshDiscovery').onclick=refreshDiscovery;
+$('applyMemberSearch').onclick=refreshDiscovery;
+$('resetMemberSearch').onclick=async()=>{
+  setCheckedValues('searchIdentity',identityOptions.map(item=>item.value));
+  $('searchAgeMin').value=18;$('searchAgeMax').value=99;
+  $('searchDistance').value=50;$('searchDistanceUnlimited').checked=true;
+  syncSearchControls();
+  await refreshDiscovery();
+};
 
 async function swipeCandidate(action){
   const candidate=discoveryQueue[0];
@@ -1558,7 +1839,8 @@ function renderAdminProfiles(box,result,pendingOnly){
       <p class="small"><strong>Visibilité des envies :</strong> ${profile.desires_visibility==='profil'?'Sur le profil':'Seulement après un match'}<br>
       <strong>Privé après match :</strong> ${profile.private_unlock_on_match?'Activé':'Désactivé'} ·
       <strong>Demandes privées :</strong> ${profile.private_requests_enabled?'Activées':'Désactivées'}<br>
-      <strong>⭐ Premium :</strong> ${phase5Available?(profile.is_premium?`Actif${profile.premium_until?` jusqu’au ${escapeHtml(formatDate(profile.premium_until))}`:''}`:`Non (${escapeHtml(profile.subscription_status||'free')})`):'Pas encore activé (phase5.sql)'}</p>
+      <strong>⭐ Premium :</strong> ${phase5Available?(profile.is_premium?`Actif${profile.premium_until?` jusqu’au ${escapeHtml(formatDate(profile.premium_until))}`:''}`:`Non (${escapeHtml(profile.subscription_status||'free')})`):'Pas encore activé (phase5.sql)'}<br>
+      <strong>Recherche :</strong> ${profile.identity_visible&&profile.identity_tags?.length?escapeHtml(profile.identity_tags.map(tag=>identityLabels[tag]||tag).join(', ')):'Orientation masquée'} · cherche ${escapeHtml((profile.sought_identity_tags||[]).map(tag=>identityLabels[tag]||tag).join(', ')||'toutes')} · ${Number(profile.sought_age_min??18)} à ${Number(profile.sought_age_max??99)} ans · déplacement ${profile.travel_radius_km===null?'illimité':`jusqu’à ${Number(profile.travel_radius_km??50)} km`}</p>
       ${profile.bio?`<h3>Présentation</h3><p class="bio">${escapeHtml(profile.bio)}</p>`:''}
       <h3>🔥 Envies</h3>${chips(profile.desires,'Aucune envie précisée.')}
       <h3>🛑 Limites</h3><p class="bio">${escapeHtml(profile.limits_text||'Aucune limite précisée.')}</p>
