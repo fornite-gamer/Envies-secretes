@@ -1,1 +1,53 @@
-{"background_color":"#120607","categories":["social","lifestyle"],"description":"Tes fantasmes, entre mecs consentants. Application 18 ans et plus, profils modérés, consentement et limites respectés.","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"},{"purpose":"maskable","sizes":"any","src":"icon-maskable.svg","type":"image/svg+xml"}],"lang":"fr-CA","name":"Envies secrètes","orientation":"portrait","scope":".","short_name":"Envies secrètes","start_url":".","theme_color":"#120607"}
+{
+  "id": "/",
+  "name": "Envies secrètes",
+  "short_name": "Envies secrètes",
+  "description": "Tes fantasmes, entre mecs consentants. Application 18 ans et plus, profils modérés, consentement et limites respectés.",
+  "lang": "fr-CA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#120607",
+  "theme_color": "#120607",
+  "categories": [
+    "social",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

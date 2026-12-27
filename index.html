@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Envies secrètes">
 <meta name="description" content="Envies secrètes — Tes fantasmes, entre mecs consentants. Application 18 ans et plus, profils modérés.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <title>Envies secrètes — Tes fantasmes, entre mecs consentants</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -32,7 +32,7 @@ button{width:100%;padding:14px;border:0;border-radius:14px;margin-top:16px;font-
 <h2>📱 Installer l’application</h2>
 <p class="small">Installe <strong>Envies secrètes</strong> sur ton téléphone pour l’ouvrir comme une vraie application, avec son icône sur ton écran d’accueil.</p>
 <button id="installButton" type="button" class="hidden">📱 Installer Envies secrètes</button>
-<p id="installHelp" class="small">Sur Android avec Chrome : touche le menu <strong>⋮</strong> en haut à droite, puis <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>, puis <strong>Installer</strong>.</p>
+<p id="installHelp" class="small"><strong>Important :</strong> ouvre cette page dans <strong>Google Chrome</strong>, pas dans Samsung Internet. Dans Chrome, touche le menu <strong>⋮</strong> en haut à droite, puis <strong>Installer l’application</strong>, puis <strong>Installer</strong>. Si tu as déjà un ancien raccourci qui ouvre le navigateur avec une barre d’adresse, supprime-le d’abord : appuie longuement sur son icône, puis touche <strong>Supprimer</strong> ou <strong>Retirer</strong>.</p>
 <div id="installMsg" class="msg"></div>
 </section>
 
@@ -154,8 +154,9 @@ const installMsg=document.getElementById('installMsg');
 function showInstallMsg(text,ok){installMsg.textContent=text;installMsg.className='msg '+(ok?'ok':'err');}
 const alreadyInstalled=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 if(alreadyInstalled){
-  installButton.classList.add('hidden');
-  installHelp.textContent='✅ Envies secrètes est déjà installée sur cet appareil.';
+  installCard.classList.add('hidden');
+}else if(/SamsungBrowser/i.test(navigator.userAgent)){
+  installHelp.innerHTML='<strong>Tu es dans Samsung Internet :</strong> ça crée seulement un raccourci de page web. Supprime l’ancien raccourci de ton écran d’accueil (appui long sur l’icône, puis <strong>Supprimer</strong> ou <strong>Retirer</strong>), ouvre <strong>Google Chrome</strong>, écris <strong>enviessecretes.app</strong>, puis touche le menu <strong>⋮</strong> et <strong>Installer l’application</strong>.';
 }else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
   installHelp.innerHTML='Sur iPhone avec Safari : touche <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>, puis <strong>Ajouter</strong>.';
 }
@@ -169,7 +170,7 @@ window.addEventListener('beforeinstallprompt',event=>{
 });
 installButton.addEventListener('click',async()=>{
   if(!installPrompt){
-    showInstallMsg('Utilise le menu ⋮ de Chrome, puis Installer l’application ou Ajouter à l’écran d’accueil.',true);
+    showInstallMsg('Ouvre cette page dans Google Chrome, puis utilise le menu ⋮ et Installer l’application. Samsung Internet crée seulement un raccourci web.',true);
     return;
   }
   installPrompt.prompt();
@@ -184,12 +185,11 @@ installButton.addEventListener('click',async()=>{
 });
 window.addEventListener('appinstalled',()=>{
   installPrompt=null;
-  installButton.classList.add('hidden');
-  installHelp.textContent='✅ Envies secrètes est installée. Ouvre-la depuis son icône sur ton écran d’accueil.';
+  installCard.classList.add('hidden');
 });
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+    navigator.serviceWorker.register('service-worker.js').then(registration=>registration.update()).catch(()=>{});
   });
 }
 </script>
