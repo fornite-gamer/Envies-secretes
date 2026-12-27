@@ -295,6 +295,12 @@ create trigger protect_member_media_trigger
 before update on public.member_media
 for each row execute function public.protect_member_media();
 
+-- Fonctions de trigger internes : pas des RPC du navigateur.
+revoke all on function public.protect_member_profile()
+  from public, anon, authenticated;
+revoke all on function public.protect_member_media()
+  from public, anon, authenticated;
+
 -- L’équipe ne voit les médias (y compris pending, pour modération) que si son
 -- propre profil est approuvé. Le reste de la règle phase 2 est inchangé.
 create or replace function public.can_view_member_media(p_storage_path text)

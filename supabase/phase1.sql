@@ -28,6 +28,11 @@ create or replace function public.current_member_role()
 returns text language sql stable security definer set search_path = public
 as $$ select role from public.member_profiles where id = auth.uid() $$;
 
+-- Les policies RLS appellent cette fonction pour un membre connecté :
+-- authenticated seulement, jamais public ni anon.
+revoke all on function public.current_member_role() from public, anon;
+grant execute on function public.current_member_role() to authenticated;
+
 create or replace function public.protect_member_profile()
 returns trigger language plpgsql security definer set search_path = public
 as $$
@@ -48,6 +53,10 @@ drop trigger if exists protect_member_profile_trigger on public.member_profiles;
 create trigger protect_member_profile_trigger
 before update on public.member_profiles
 for each row execute function public.protect_member_profile();
+
+-- Fonction de trigger interne : pas une RPC du navigateur.
+revoke all on function public.protect_member_profile()
+  from public, anon, authenticated;
 
 drop policy if exists "Je vois mon profil" on public.member_profiles;
 create policy "Je vois mon profil" on public.member_profiles

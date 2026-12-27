@@ -239,6 +239,10 @@ create trigger protect_member_media_trigger
 before update on public.member_media
 for each row execute function public.protect_member_media();
 
+-- Fonction de trigger interne : pas une RPC du navigateur.
+revoke all on function public.protect_member_media()
+  from public, anon, authenticated;
+
 drop policy if exists "Medias visibles selon les regles" on public.member_media;
 create policy "Medias visibles selon les regles" on public.member_media
 for select to authenticated

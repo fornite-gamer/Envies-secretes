@@ -321,6 +321,9 @@ function_problems as (
       when category = 'Fonctions internes'
        and (anon_execute or authenticated_execute)
         then 'fonction interne exécutable par le navigateur'
+      when category = 'Fonction de rôle des policies'
+       and (anon_execute or not authenticated_execute)
+        then 'droits anon/authenticated incorrects'
       else null
     end as problem
   from function_rows
@@ -460,7 +463,7 @@ bucket_check as (
 ),
 expected_constraints(label, table_name, pattern1, pattern2) as (
   values
-    ('Âge du profil 18 à 99', 'member_profiles', 'age >= 18', 'age <= 99'),
+    ('Âge du profil 18 à 99', 'member_profiles', '(age\s*>=\s*\(?18\)?\s+and\s+\(?age\s*<=\s*\(?99\)?|age\s+between\s+18\s+and\s+99)', ''),
     ('Statuts du profil', 'member_profiles', 'pending.*approved.*rejected.*suspended', ''),
     ('Rôles du profil', 'member_profiles', 'member.*moderator.*admin', ''),
     ('Actions J’aime / Passer', 'member_swipes', 'pass.*like', ''),
@@ -468,22 +471,23 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Types et visibilités des médias', 'member_media', 'photo.*video', 'public.*private'),
     ('Statuts des médias', 'member_media', 'pending.*approved.*rejected', ''),
     ('Vidéo toujours privée', 'member_media', 'media_type = ''video''.*visibility = ''private''', ''),
-    ('Durée vidéo 1 à 60 secondes', 'member_media', 'duration_seconds >= 1', 'duration_seconds <= 60'),
+    ('Durée vidéo 1 à 60 secondes', 'member_media', '(duration_seconds\s*>=\s*\(?1\)?\s+and\s+\(?duration_seconds\s*<=\s*\(?60\)?|duration_seconds\s+between\s+1\s+and\s+60)', ''),
     ('Raisons de signalement avec escorte', 'member_reports', 'prostitution-escorte', 'faux-profil'),
     ('Statuts des signalements', 'member_reports', 'open.*resolved.*dismissed', ''),
     ('Acteur système du journal', 'moderation_log', 'admin.*moderator.*system', ''),
     ('Raison de sourdine automatique', 'member_auto_mutes', 'prostitution-escorte', ''),
-    ('Longueur des messages', 'member_messages', 'char_length\(btrim\(body\)\) >= 1', '<= 1000'),
+    ('Longueur des messages', 'member_messages', '((char_length|length)\(\s*b?trim\(\s*body\s*\)\s*\)\s*>=\s*\(?1\)?\s+and\s+\(?(char_length|length)\(\s*b?trim\(\s*body\s*\)\s*\)\s*<=\s*\(?1000\)?|(char_length|length)\(\s*b?trim\(\s*body\s*\)\s*\)\s+between\s+1\s+and\s+1000)', ''),
     ('Expéditeur membre de la paire', 'member_messages', 'sender_id = user_low_id', 'sender_id = user_high_id'),
     ('Statuts Premium', 'member_subscriptions', 'free.*active.*cancelled.*expired.*past_due', ''),
-    ('Prix Premium non négatif', 'member_subscriptions', 'price_cents >= 0', ''),
+    ('Prix Premium non négatif', 'member_subscriptions', 'price_cents\s*>=\s*\(?0\)?', ''),
     ('Orientation / identité permises', 'member_search_profiles', 'gay.*bi.*trans.*queer.*hetero', ''),
-    ('Âge recherché 18 à 99 et ordre', 'member_search_profiles', 'sought_age_min >= 18', 'sought_age_min <= sought_age_max'),
-    ('Rayon de déplacement 5 à 500 km', 'member_search_profiles', 'travel_radius_km >= 5', 'travel_radius_km <= 500'),
+    ('Âge recherché minimum 18 à 99 et ordre', 'member_search_profiles', '(sought_age_min\s*>=\s*\(?18\)?\s+and\s+\(?sought_age_min\s*<=\s*\(?99\)?|sought_age_min\s+between\s+18\s+and\s+99)', 'sought_age_min\s*<=\s*sought_age_max'),
+    ('Âge recherché maximum 18 à 99', 'member_search_profiles', '(sought_age_max\s*>=\s*\(?18\)?\s+and\s+\(?sought_age_max\s*<=\s*\(?99\)?|sought_age_max\s+between\s+18\s+and\s+99)', ''),
+    ('Rayon de déplacement 5 à 500 km', 'member_search_profiles', '(travel_radius_km\s*>=\s*\(?5\)?\s+and\s+\(?travel_radius_km\s*<=\s*\(?500\)?|travel_radius_km\s+between\s+5\s+and\s+500)', ''),
     ('Préfixe postal de 3 caractères', 'member_search_profiles', '\[A-Z\]\[0-9\]\[A-Z\]', ''),
-    ('Latitude approximative bornée', 'member_search_profiles', 'approx_lat >= 41', 'approx_lat <= 84'),
-    ('Longitude approximative bornée', 'member_search_profiles', 'approx_lng >= -142', 'approx_lng <= -52'),
-    ('Coordonnées arrondies à 1 décimale', 'member_search_profiles', 'round\(approx_lat, 1\)', 'round\(approx_lng, 1\)')
+    ('Latitude approximative bornée', 'member_search_profiles', '(approx_lat\s*>=\s*\(?''?41(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?approx_lat\s*<=\s*\(?''?84(\.0+)?''?\)?(::numeric)?|approx_lat\s+between\s+\(?''?41(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?''?84(\.0+)?''?\)?(::numeric)?\)?)', ''),
+    ('Longitude approximative bornée', 'member_search_profiles', '(approx_lng\s*>=\s*\(?''?-142(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?approx_lng\s*<=\s*\(?''?-52(\.0+)?''?\)?(::numeric)?|approx_lng\s+between\s+\(?''?-142(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?''?-52(\.0+)?''?\)?(::numeric)?\)?)', ''),
+    ('Coordonnées arrondies à 1 décimale', 'member_search_profiles', 'round\(\s*approx_lat\s*,\s*1\s*\)', 'round\(\s*approx_lng\s*,\s*1\s*\)')
 ),
 constraint_checks as (
   select
