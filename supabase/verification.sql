@@ -461,6 +461,26 @@ bucket_check as (
   from (select 1 as one) seed
   left join storage.buckets b on b.id = 'member-media'
 ),
+swipe_check as (
+  select
+    330 as ord,
+    'J’aime / Passer sans ambiguïté target_id' as verification,
+    case
+      when to_regprocedure('public.swipe_profile(uuid,text)') is null then '❌ MANQUANT'
+      when pg_get_functiondef(to_regprocedure('public.swipe_profile(uuid,text)'))
+        ~* 'on\s+conflict\s*\(\s*swiper_id\s*,\s*target_id\s*\)'
+        then '❌ MANQUANT'
+      else '✅ OK'
+    end as statut,
+    case
+      when to_regprocedure('public.swipe_profile(uuid,text)') is null
+        then 'swipe_profile introuvable'
+      when pg_get_functiondef(to_regprocedure('public.swipe_profile(uuid,text)'))
+        ~* 'on\s+conflict\s*\(\s*swiper_id\s*,\s*target_id\s*\)'
+        then 'Ancien ON CONFLICT ambigu présent; exécuter correction-jaime.sql'
+      else 'Aucun ON CONFLICT ambigu avec la colonne de sortie target_id'
+    end as detail
+),
 expected_constraints(label, table_name, pattern1, pattern2) as (
   values
     ('Âge du profil 18 à 99', 'member_profiles', '(age\s*>=\s*\(?18\)?\s+and\s+\(?age\s*<=\s*\(?99\)?|age\s+between\s+18\s+and\s+99)', ''),
@@ -527,6 +547,7 @@ all_checks as (
   union all select ord, verification, statut, detail from policy_checks
   union all select ord, verification, statut, detail from trigger_checks
   union all select ord, verification, statut, detail from bucket_check
+  union all select ord, verification, statut, detail from swipe_check
   union all select ord, verification, statut, detail from constraint_checks
 ),
 summary as (

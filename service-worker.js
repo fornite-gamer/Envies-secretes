@@ -1,4 +1,4 @@
-const CACHE_NAME = 'envies-secretes-v17';
+const CACHE_NAME = 'envies-secretes-v18';
 const APP_SHELL = [
   './',
   './index.html',

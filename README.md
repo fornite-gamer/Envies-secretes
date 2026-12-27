@@ -39,6 +39,7 @@ Exécuter les scripts dans l’ordre dans le SQL Editor du projet Supabase sépa
 10. `supabase/correction-droits-internes.sql` (retire le droit d'exécution public par défaut des deux fonctions de trigger de protection et limite `current_member_role()` à `authenticated` pour les policies RLS; idempotent, à exécuter sur une installation existante après la phase 6)
 11. `supabase/verification.sql` (vérification en lecture seule après la phase 6 et la correction des droits internes; une seule requête qui contrôle les objets installés sans modifier la base ni retourner de donnée de membre)
 12. `supabase/suppression-compte.sql` (demandes de suppression de compte; idempotent, à exécuter après les phases précédentes; résultat attendu : « Envies secretes suppression compte prete »)
+13. `supabase/correction-jaime.sql` (corrige l’ambiguïté PL/pgSQL `target_id` qui bloquait J’aime/Passer; idempotent, à exécuter après la phase 5 sur une installation existante; résultat attendu : « Envies secretes correction Jaime prete »)
 
 La phase 2 ajoute la découverte, les J’aime, les matchs, les blocages et les médias. Les nouvelles photos et vidéos restent en attente jusqu’à leur approbation par l’administration ou la modération.
 
@@ -68,3 +69,5 @@ L'équipe voit les demandes dans **Admin > Demandes de suppression de compte** (
 2. **Authentication > Users** : supprimer l'utilisateur Auth portant le même identifiant technique.
 
 La suppression du compte n'est complète qu'après ces deux étapes. Tant que `supabase/suppression-compte.sql` n'a pas été exécuté dans le projet Supabase et testé de bout en bout avec un compte de test (demande, masquage, annulation, traitement Admin, puis étapes Storage et Authentication), la fonction publiée dans l'application affiche « pas encore activée » et la conformité complète du parcours de suppression ne doit pas être considérée comme établie.
+
+Sur une installation existante, exécuter aussi `correction-jaime.sql` : dans `swipe_profile`, la colonne de sortie `target_id` de `RETURNS TABLE` rendait `ON CONFLICT (swiper_id, target_id)` ambigu en PL/pgSQL (erreur 42702), donc le premier J’aime/Passer échouait malgré des profils approuvés et Premium actif. La correction remplace l’upsert par un `UPDATE` qualifié suivi d’un `INSERT` si aucune ligne n’existe, sous les mêmes verrous consultatifs; les phases 2 et 5 contiennent maintenant la même correction pour une réinstallation. Les erreurs J’aime/Passer affichent maintenant le code et le message Supabase nettoyés, sans secret.

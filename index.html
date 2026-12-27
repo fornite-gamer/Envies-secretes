@@ -589,15 +589,23 @@ function friendlyError(error,fallback='Une erreur est arrivée. Réessaie dans u
   if(/limite gratuite|premium requis/i.test(message)) return message;
   return fallback;
 }
-function adminError(error){
+function cleanErrorDetail(error){
   const clean=value=>String(value||'')
     .replace(/sb_(?:publishable|secret)_[A-Za-z0-9_-]+/g,'[clé retirée]')
     .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,'[jeton retiré]')
     .replace(/(authorization|apikey|api[_-]?key|password|mot de passe)\s*[:=]\s*(?:bearer\s+)?\S+/gi,'$1: [retiré]')
     .trim().slice(0,300);
-  const code=clean(error?.code);
-  const message=clean(error?.message)||friendlyError(error);
-  return `Erreur admin${code?` (${code})`:''} : ${message}`;
+  return {code:clean(error?.code),message:clean(error?.message)};
+}
+function adminError(error){
+  const {code,message}=cleanErrorDetail(error);
+  return `Erreur admin${code?` (${code})`:''} : ${message||friendlyError(error)}`;
+}
+function swipeError(error){
+  const friendly=friendlyError(error);
+  if(friendly!=='Une erreur est arrivée. Réessaie dans un moment.') return friendly;
+  const {code,message}=cleanErrorDetail(error);
+  return `Erreur J’aime${code?` (${code})`:''} : ${message||friendly}`;
 }
 async function ensurePhase2(){
   if(phase2Available!==null) return phase2Available;
@@ -1219,7 +1227,7 @@ async function swipeCandidate(action){
   document.querySelectorAll('#discoveryContent button').forEach(btn=>btn.disabled=true);
   const {data,error}=await client.rpc('swipe_profile',{p_target_id:candidate.profile_id,p_action:action});
   if(error){
-    showMsg('discoveryMsg',friendlyError(error)+(action==='like'?' Va dans Mon profil > ⭐ Membre Premium pour les détails.':''),false);
+    showMsg('discoveryMsg',swipeError(error),false);
     document.querySelectorAll('#discoveryContent button').forEach(btn=>btn.disabled=false);
     return;
   }
@@ -1393,7 +1401,7 @@ async function renderPrivateRequests(result){
 async function respondPrivateAccess(requesterId,action){
   if(action==='revoke'&&!confirm('Retirer l’accès à tes photos et vidéos privées pour ce membre?')) return;
   const {error}=await client.rpc('respond_private_access',{p_requester_id:requesterId,p_action:action});
-  if(error){showMsg('matchesMsg',friendlyError(error),false);return;}
+  if(error){showMsg('matchesMsg',swipeError(error),false);return;}
   const messages={accept:'🔓 Accès privé accordé.',decline:'Demande refusée. Rien n’a été débloqué.',revoke:'🔒 Accès privé retiré.',reset:'Demande réinitialisée. Ce membre pourra redemander.'};
   showMsg('matchesMsg',messages[action]||'Demande mise à jour.',true);
   discoveryLoaded=false;
@@ -1498,7 +1506,7 @@ async function loadWhoLiked(){
 }
 async function swipeFromWhoLiked(profileId,action){
   const {data,error}=await client.rpc('swipe_profile',{p_target_id:profileId,p_action:action});
-  if(error){showMsg('matchesMsg',friendlyError(error),false);return;}
+  if(error){showMsg('matchesMsg',swipeError(error),false);return;}
   const matched=Array.isArray(data)?data[0]?.matched:data?.matched;
   discoveryLoaded=false;matchesLoaded=false;conversationsLoaded=false;
   showMsg('matchesMsg',action==='like'?(matched?'❤️ C’est un match! Vous pouvez maintenant discuter en privé.':'❤️ J’aime envoyé.'):'Profil passé.',true);

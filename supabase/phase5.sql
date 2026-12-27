@@ -664,10 +664,17 @@ begin
       using errcode = '54000';
   end if;
 
-  insert into public.member_swipes (swiper_id, target_id, action)
-  values (v_user_id, p_target_id, p_action)
-  on conflict (swiper_id, target_id)
-  do update set action = excluded.action, updated_at = now();
+  -- Ne pas utiliser ON CONFLICT sur swiper_id et target_id ici : target_id est
+  -- aussi une colonne de sortie de RETURNS TABLE, ce qui rend la référence
+  -- ambiguë en PL/pgSQL (erreur 42702 au premier J’aime/Passer).
+  update public.member_swipes as swipe
+  set action = p_action, updated_at = now()
+  where swipe.swiper_id = v_user_id
+    and swipe.target_id = p_target_id;
+  if not found then
+    insert into public.member_swipes (swiper_id, target_id, action)
+    values (v_user_id, p_target_id, p_action);
+  end if;
 
   if p_action = 'pass' then
     delete from public.member_matches as match_row
