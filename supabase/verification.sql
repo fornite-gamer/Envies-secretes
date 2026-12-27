@@ -1,0 +1,548 @@
+-- Envies secrètes — Vérification Supabase en lecture seule
+-- À exécuter dans une nouvelle requête du SQL Editor du projet
+-- Envies-secretes, après les phases 1 à 6 et les scripts correctifs.
+--
+-- IMPORTANT : ce script vérifie les objets réellement installés dans la
+-- base (tables, colonnes, fonctions, protections et droits). Il ne peut pas
+-- relire le texte historique des requêtes enregistrées dans le dashboard.
+-- Il contient une seule requête de lecture : aucune donnée de membre,
+-- aucun courriel, aucune adresse IP, aucun code postal et aucune
+-- coordonnée ne sont retournés.
+--
+-- Résultat attendu : une ligne par vérification, puis le résumé final
+-- « Envies secretes verification terminee ». Un statut MANQUANT ou
+-- À VÉRIFIER doit être envoyé en capture pour diagnostic.
+
+with expected_tables(ord, table_name, label) as (
+  values
+    (1, 'member_profiles', 'Profils'),
+    (2, 'member_swipes', 'J’aime / Passer'),
+    (3, 'member_matches', 'Matchs'),
+    (4, 'member_blocks', 'Blocages'),
+    (5, 'private_access_requests', 'Demandes d’accès privé'),
+    (6, 'member_media', 'Photos et vidéos'),
+    (7, 'member_reports', 'Signalements'),
+    (8, 'moderation_log', 'Journal de modération'),
+    (9, 'member_auto_mutes', 'Sourdines automatiques'),
+    (10, 'member_messages', 'Messages privés'),
+    (11, 'member_subscriptions', 'Abonnements Premium'),
+    (12, 'member_search_profiles', 'Recherche et distance')
+),
+table_checks as (
+  select
+    e.ord,
+    'Table ' || e.label as verification,
+    case
+      when c.oid is null then '❌ MANQUANT'
+      when not c.relrowsecurity then '⚠️ À VÉRIFIER'
+      else '✅ OK'
+    end as statut,
+    case
+      when c.oid is null then 'public.' || e.table_name || ' introuvable'
+      when not c.relrowsecurity then 'public.' || e.table_name || ' existe, mais RLS est désactivée'
+      else 'public.' || e.table_name || ' existe et RLS est activée'
+    end as detail
+  from expected_tables e
+  left join pg_catalog.pg_namespace n on n.nspname = 'public'
+  left join pg_catalog.pg_class c
+    on c.relnamespace = n.oid
+   and c.relname = e.table_name
+   and c.relkind in ('r', 'p')
+),
+expected_columns(table_name, column_name) as (
+  values
+    ('member_profiles', 'id'),
+    ('member_profiles', 'pseudo'),
+    ('member_profiles', 'age'),
+    ('member_profiles', 'city'),
+    ('member_profiles', 'bio'),
+    ('member_profiles', 'intention'),
+    ('member_profiles', 'desires'),
+    ('member_profiles', 'limits_text'),
+    ('member_profiles', 'discretion'),
+    ('member_profiles', 'desires_visibility'),
+    ('member_profiles', 'status'),
+    ('member_profiles', 'role'),
+    ('member_profiles', 'private_unlock_on_match'),
+    ('member_profiles', 'private_requests_enabled'),
+    ('member_profiles', 'created_at'),
+    ('member_profiles', 'updated_at'),
+    ('member_swipes', 'swiper_id'),
+    ('member_swipes', 'target_id'),
+    ('member_swipes', 'action'),
+    ('member_swipes', 'created_at'),
+    ('member_swipes', 'updated_at'),
+    ('member_matches', 'user_low_id'),
+    ('member_matches', 'user_high_id'),
+    ('member_matches', 'created_at'),
+    ('member_blocks', 'blocker_id'),
+    ('member_blocks', 'blocked_id'),
+    ('member_blocks', 'created_at'),
+    ('private_access_requests', 'requester_id'),
+    ('private_access_requests', 'owner_id'),
+    ('private_access_requests', 'status'),
+    ('private_access_requests', 'created_at'),
+    ('private_access_requests', 'updated_at'),
+    ('private_access_requests', 'responded_at'),
+    ('member_media', 'id'),
+    ('member_media', 'owner_id'),
+    ('member_media', 'media_type'),
+    ('member_media', 'visibility'),
+    ('member_media', 'status'),
+    ('member_media', 'duration_seconds'),
+    ('member_media', 'storage_path'),
+    ('member_media', 'reviewed_by'),
+    ('member_media', 'reviewed_at'),
+    ('member_media', 'created_at'),
+    ('member_media', 'updated_at'),
+    ('member_reports', 'id'),
+    ('member_reports', 'reporter_id'),
+    ('member_reports', 'reported_id'),
+    ('member_reports', 'reason'),
+    ('member_reports', 'detail'),
+    ('member_reports', 'status'),
+    ('member_reports', 'reviewed_by'),
+    ('member_reports', 'reviewed_at'),
+    ('member_reports', 'created_at'),
+    ('member_reports', 'updated_at'),
+    ('moderation_log', 'id'),
+    ('moderation_log', 'actor_id'),
+    ('moderation_log', 'actor_role'),
+    ('moderation_log', 'action'),
+    ('moderation_log', 'target_type'),
+    ('moderation_log', 'target_id'),
+    ('moderation_log', 'target_pseudo'),
+    ('moderation_log', 'note'),
+    ('moderation_log', 'created_at'),
+    ('member_auto_mutes', 'profile_id'),
+    ('member_auto_mutes', 'report_id'),
+    ('member_auto_mutes', 'reason'),
+    ('member_auto_mutes', 'created_at'),
+    ('member_messages', 'id'),
+    ('member_messages', 'user_low_id'),
+    ('member_messages', 'user_high_id'),
+    ('member_messages', 'sender_id'),
+    ('member_messages', 'body'),
+    ('member_messages', 'created_at'),
+    ('member_messages', 'read_at'),
+    ('member_subscriptions', 'member_id'),
+    ('member_subscriptions', 'plan'),
+    ('member_subscriptions', 'status'),
+    ('member_subscriptions', 'price_cents'),
+    ('member_subscriptions', 'currency'),
+    ('member_subscriptions', 'starts_at'),
+    ('member_subscriptions', 'current_period_end'),
+    ('member_subscriptions', 'cancel_at_period_end'),
+    ('member_subscriptions', 'source'),
+    ('member_subscriptions', 'provider_customer_id'),
+    ('member_subscriptions', 'provider_subscription_id'),
+    ('member_subscriptions', 'created_at'),
+    ('member_subscriptions', 'updated_at'),
+    ('member_search_profiles', 'member_id'),
+    ('member_search_profiles', 'identity_tags'),
+    ('member_search_profiles', 'identity_visible'),
+    ('member_search_profiles', 'sought_identity_tags'),
+    ('member_search_profiles', 'sought_age_min'),
+    ('member_search_profiles', 'sought_age_max'),
+    ('member_search_profiles', 'travel_radius_km'),
+    ('member_search_profiles', 'postal_prefix'),
+    ('member_search_profiles', 'approx_lat'),
+    ('member_search_profiles', 'approx_lng'),
+    ('member_search_profiles', 'created_at'),
+    ('member_search_profiles', 'updated_at')
+),
+column_checks as (
+  select
+    100 + e.ord as ord,
+    'Colonnes ' || e.label as verification,
+    case
+      when to_regclass('public.' || e.table_name) is null then '❌ MANQUANT'
+      when count(*) filter (where a.attname is null) > 0 then '❌ MANQUANT'
+      else '✅ OK'
+    end as statut,
+    case
+      when to_regclass('public.' || e.table_name) is null then 'Table absente, colonnes non vérifiables'
+      when count(*) filter (where a.attname is null) > 0 then
+        'Manquantes : ' || string_agg(ec.column_name, ', ' order by ec.column_name)
+          filter (where a.attname is null)
+      else count(*)::text || ' colonnes clés présentes'
+    end as detail
+  from expected_tables e
+  join expected_columns ec on ec.table_name = e.table_name
+  left join pg_catalog.pg_attribute a
+    on a.attrelid = to_regclass('public.' || e.table_name)
+   and a.attname = ec.column_name
+   and a.attnum > 0
+   and not a.attisdropped
+  group by e.ord, e.label, e.table_name
+),
+default_checks as (
+  select
+    190 as ord,
+    'Valeurs par défaut sensibles' as verification,
+    case when count(*) filter (where not ok) = 0 then '✅ OK' else '⚠️ À VÉRIFIER' end as statut,
+    case when count(*) filter (where not ok) = 0
+      then 'Profil en attente/membre, privé désactivé, Premium 1499, recherche 18-99 et rayon 50'
+      else 'À revoir : ' || string_agg(label, ', ' order by label) filter (where not ok)
+    end as detail
+  from (
+    select 'statut profil' as label,
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_profiles')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_profiles') and attname = 'status')), '')
+        like '%pending%' as ok
+    union all select 'rôle profil',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_profiles')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_profiles') and attname = 'role')), '')
+        like '%member%'
+    union all select 'privé après match désactivé',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_profiles')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_profiles') and attname = 'private_unlock_on_match')), '')
+        like '%false%'
+    union all select 'demandes privées désactivées',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_profiles')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_profiles') and attname = 'private_requests_enabled')), '')
+        like '%false%'
+    union all select 'prix Premium',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_subscriptions')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_subscriptions') and attname = 'price_cents')), '')
+        like '%1499%'
+    union all select 'âge recherché minimum',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_search_profiles')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_search_profiles') and attname = 'sought_age_min')), '')
+        like '%18%'
+    union all select 'âge recherché maximum',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_search_profiles')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_search_profiles') and attname = 'sought_age_max')), '')
+        like '%99%'
+    union all select 'rayon par défaut',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_search_profiles')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_search_profiles') and attname = 'travel_radius_km')), '')
+        like '%50%'
+  ) d
+),
+expected_functions(category, signature, security_definer_expected) as (
+  values
+    ('RPC membres', 'public.phase2_ready()', true),
+    ('RPC membres', 'public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer)', true),
+    ('RPC membres', 'public.swipe_profile(uuid,text)', true),
+    ('RPC membres', 'public.list_matches()', true),
+    ('RPC membres', 'public.block_profile(uuid)', true),
+    ('RPC membres', 'public.request_private_access(uuid)', true),
+    ('RPC membres', 'public.list_private_access_requests()', true),
+    ('RPC membres', 'public.respond_private_access(uuid,text)', true),
+    ('RPC membres', 'public.list_private_albums()', true),
+    ('RPC membres', 'public.can_view_member_media(text)', true),
+    ('RPC membres', 'public.can_upload_member_media(text)', true),
+    ('RPC membres', 'public.phase3_ready()', true),
+    ('RPC membres', 'public.report_member(uuid,text,text)', true),
+    ('RPC membres', 'public.phase4_ready()', true),
+    ('RPC membres', 'public.unread_messages_count()', true),
+    ('RPC membres', 'public.list_conversations()', true),
+    ('RPC membres', 'public.list_messages(uuid,integer)', true),
+    ('RPC membres', 'public.send_message(uuid,text)', true),
+    ('RPC membres', 'public.mark_conversation_read(uuid)', true),
+    ('RPC membres', 'public.unmatch_profile(uuid)', true),
+    ('RPC membres', 'public.phase5_ready()', true),
+    ('RPC membres', 'public.my_subscription()', true),
+    ('RPC membres', 'public.who_liked_me()', true),
+    ('RPC membres', 'public.phase6_ready()', true),
+    ('RPC Admin', 'public.admin_dashboard()', true),
+    ('RPC Admin', 'public.admin_list_profiles(text,text,integer)', true),
+    ('RPC Admin', 'public.admin_list_pending_media(integer)', true),
+    ('RPC Admin', 'public.admin_list_reports(text,integer)', true),
+    ('RPC Admin', 'public.admin_list_moderation_log(integer)', true),
+    ('RPC Admin', 'public.admin_set_profile_status(uuid,text,text)', true),
+    ('RPC Admin', 'public.admin_set_member_role(uuid,text)', true),
+    ('RPC Admin', 'public.admin_review_media(uuid,text,text)', true),
+    ('RPC Admin', 'public.admin_review_report(uuid,text,text)', true),
+    ('RPC Admin', 'public.admin_set_premium(uuid,integer,text)', true),
+    ('RPC Admin', 'public.admin_list_premium(integer)', true),
+    ('Fonctions internes', 'public.current_team_role()', true),
+    ('Fonctions internes', 'public.require_team_role()', true),
+    ('Fonctions internes', 'public.require_admin_role()', true),
+    ('Fonctions internes', 'public.write_moderation_log(text,text,text,uuid,text,text)', true),
+    ('Fonctions internes', 'public.chat_can_access(uuid,uuid)', true),
+    ('Fonctions internes', 'public.is_premium_member(uuid)', true),
+    ('Fonctions internes', 'public.protect_member_profile()', true),
+    ('Fonctions internes', 'public.protect_member_media()', true),
+    ('Fonctions internes', 'public.normalize_member_search_profile()', true),
+    ('Fonctions internes', 'public.normalize_location_text(text)', false),
+    ('Fonctions internes', 'public.city_approx_point(text)', false),
+    ('Fonctions internes', 'public.postal_approx_point(text)', false),
+    ('Fonctions internes', 'public.profile_search_point(uuid)', true),
+    ('Fonctions internes', 'public.approx_distance_km(numeric,numeric,numeric,numeric)', false),
+    ('Fonction de rôle des policies', 'public.current_member_role()', true)
+),
+function_rows as (
+  select
+    e.category,
+    e.signature,
+    e.security_definer_expected,
+    to_regprocedure(e.signature) as oid,
+    p.prosecdef,
+    p.proconfig,
+    case when to_regprocedure(e.signature) is null then null
+      else has_function_privilege('anon', to_regprocedure(e.signature), 'execute') end as anon_execute,
+    case when to_regprocedure(e.signature) is null then null
+      else has_function_privilege('authenticated', to_regprocedure(e.signature), 'execute') end as authenticated_execute
+  from expected_functions e
+  left join pg_catalog.pg_proc p on p.oid = to_regprocedure(e.signature)
+),
+function_problems as (
+  select
+    category,
+    signature,
+    case
+      when oid is null then 'fonction absente'
+      when security_definer_expected and not prosecdef then 'pas en security definer'
+      when not exists (
+        select 1 from unnest(coalesce(proconfig, array[]::text[])) cfg
+        where cfg like 'search_path=%'
+      ) then 'search_path non fixé'
+      when category in ('RPC membres', 'RPC Admin')
+       and (anon_execute or not authenticated_execute)
+        then 'droits anon/authenticated incorrects'
+      when category = 'Fonctions internes'
+       and (anon_execute or authenticated_execute)
+        then 'fonction interne exécutable par le navigateur'
+      else null
+    end as problem
+  from function_rows
+),
+function_checks as (
+  select
+    200 + row_number() over (order by category) as ord,
+    category || ' : signatures, sécurité et droits' as verification,
+    case
+      when count(*) filter (where problem = 'fonction absente') > 0 then '❌ MANQUANT'
+      when count(*) filter (where problem is not null) > 0 then '⚠️ À VÉRIFIER'
+      else '✅ OK'
+    end as statut,
+    case
+      when count(*) filter (where problem is not null) = 0 then
+        count(*)::text || ' fonctions exactes, sécurité attendue, search_path fixé et droits attendus'
+      else string_agg(signature || ' (' || problem || ')', '; ' order by signature)
+        filter (where problem is not null)
+    end as detail
+  from function_problems
+  group by category
+),
+email_check as (
+  select
+    220 as ord,
+    'Aucun courriel retourné par les RPC' as verification,
+    case
+      when count(*) filter (where oid is null) > 0 then '⚠️ À VÉRIFIER'
+      when count(*) filter (where suspicious) > 0 then '⚠️ À VÉRIFIER'
+      else '✅ OK'
+    end as statut,
+    case
+      when count(*) filter (where oid is null) > 0 then
+        'Certaines RPC sont absentes; contrôle courriel incomplet'
+      when count(*) filter (where suspicious) > 0 then
+        'Référence possible à un courriel dans : ' ||
+        string_agg(signature, ', ' order by signature) filter (where suspicious)
+      else 'Aucun champ courriel dans les résultats et aucune lecture .email détectée'
+    end as detail
+  from (
+    select
+      e.signature,
+      to_regprocedure(e.signature) as oid,
+      case when to_regprocedure(e.signature) is null then false
+        else pg_get_function_result(to_regprocedure(e.signature)) ~* '\memail\M'
+          or pg_get_functiondef(to_regprocedure(e.signature)) ~* '\.email\M'
+      end as suspicious
+    from expected_functions e
+    where e.category in ('RPC membres', 'RPC Admin')
+  ) x
+),
+expected_policies(schema_name, table_name, policy_name, cmd) as (
+  values
+    ('public', 'member_profiles', 'Je vois mon profil', 'SELECT'),
+    ('public', 'member_profiles', 'Equipe voit les profils', 'SELECT'),
+    ('public', 'member_profiles', 'Je cree mon profil en attente', 'INSERT'),
+    ('public', 'member_profiles', 'Je modifie mon profil', 'UPDATE'),
+    ('public', 'member_profiles', 'Equipe modere les profils', 'UPDATE'),
+    ('public', 'member_media', 'Medias visibles selon les regles', 'SELECT'),
+    ('public', 'member_media', 'Je cree mes medias en attente', 'INSERT'),
+    ('public', 'member_media', 'Je supprime mes medias', 'DELETE'),
+    ('public', 'member_media', 'Equipe modere les medias', 'UPDATE'),
+    ('storage', 'objects', 'Envies secretes medias lecture', 'SELECT'),
+    ('storage', 'objects', 'Envies secretes medias envoi', 'INSERT'),
+    ('storage', 'objects', 'Envies secretes medias suppression', 'DELETE'),
+    ('public', 'member_search_profiles', 'Je vois mes preferences de recherche', 'SELECT'),
+    ('public', 'member_search_profiles', 'Je cree mes preferences de recherche', 'INSERT'),
+    ('public', 'member_search_profiles', 'Je modifie mes preferences de recherche', 'UPDATE'),
+    ('public', 'member_search_profiles', 'Je supprime mes preferences de recherche', 'DELETE')
+),
+policy_checks as (
+  select
+    300 as ord,
+    'Policies profils, médias, Storage et recherche' as verification,
+    case when count(*) filter (where p.policyname is null) = 0 then '✅ OK' else '❌ MANQUANT' end as statut,
+    case when count(*) filter (where p.policyname is null) = 0
+      then count(*)::text || ' policies attendues présentes pour authenticated'
+      else 'Manquantes : ' || string_agg(
+        e.schema_name || '.' || e.table_name || ' / ' || e.policy_name || ' / ' || e.cmd,
+        '; ' order by e.schema_name, e.table_name, e.policy_name)
+        filter (where p.policyname is null)
+    end as detail
+  from expected_policies e
+  left join pg_catalog.pg_policies p
+    on p.schemaname = e.schema_name
+   and p.tablename = e.table_name
+   and p.policyname = e.policy_name
+   and p.cmd = e.cmd
+   and 'authenticated' = any(p.roles)
+),
+expected_triggers(table_name, trigger_name, function_name) as (
+  values
+    ('member_profiles', 'protect_member_profile_trigger', 'protect_member_profile'),
+    ('member_media', 'protect_member_media_trigger', 'protect_member_media'),
+    ('member_search_profiles', 'normalize_member_search_profile_trigger', 'normalize_member_search_profile')
+),
+trigger_checks as (
+  select
+    310 as ord,
+    'Triggers de protection' as verification,
+    case when count(*) filter (where t.oid is null) = 0 then '✅ OK' else '❌ MANQUANT' end as statut,
+    case when count(*) filter (where t.oid is null) = 0
+      then 'Profil, média et recherche protégés par leurs triggers'
+      else 'Manquants : ' || string_agg(e.trigger_name, ', ' order by e.trigger_name)
+        filter (where t.oid is null)
+    end as detail
+  from expected_triggers e
+  left join pg_catalog.pg_trigger t
+    on t.tgrelid = to_regclass('public.' || e.table_name)
+   and t.tgname = e.trigger_name
+   and not t.tgisinternal
+   and t.tgfoid = to_regprocedure('public.' || e.function_name || '()')
+),
+bucket_check as (
+  select
+    320 as ord,
+    'Bucket Storage member-media' as verification,
+    case
+      when b.id is null then '❌ MANQUANT'
+      when b.public or b.file_size_limit is distinct from 26214400
+        or not (b.allowed_mime_types @> array['image/jpeg','video/mp4','video/webm','video/quicktime']::text[])
+        or cardinality(b.allowed_mime_types) <> 4
+      then '⚠️ À VÉRIFIER'
+      else '✅ OK'
+    end as statut,
+    case
+      when b.id is null then 'Bucket member-media introuvable'
+      when b.public then 'Le bucket est public, il doit être privé'
+      when b.file_size_limit is distinct from 26214400 then 'Limite de taille différente de 25 Mo'
+      when not (b.allowed_mime_types @> array['image/jpeg','video/mp4','video/webm','video/quicktime']::text[])
+        or cardinality(b.allowed_mime_types) <> 4
+      then 'Types de fichiers autorisés différents de JPEG, MP4, WebM et MOV'
+      else 'Bucket privé, 25 Mo maximum, JPEG/MP4/WebM/MOV seulement'
+    end as detail
+  from (select 1 as one) seed
+  left join storage.buckets b on b.id = 'member-media'
+),
+expected_constraints(label, table_name, pattern1, pattern2) as (
+  values
+    ('Âge du profil 18 à 99', 'member_profiles', 'age >= 18', 'age <= 99'),
+    ('Statuts du profil', 'member_profiles', 'pending.*approved.*rejected.*suspended', ''),
+    ('Rôles du profil', 'member_profiles', 'member.*moderator.*admin', ''),
+    ('Actions J’aime / Passer', 'member_swipes', 'pass.*like', ''),
+    ('Statuts des demandes privées', 'private_access_requests', 'pending.*approved.*declined.*revoked', ''),
+    ('Types et visibilités des médias', 'member_media', 'photo.*video', 'public.*private'),
+    ('Statuts des médias', 'member_media', 'pending.*approved.*rejected', ''),
+    ('Vidéo toujours privée', 'member_media', 'media_type = ''video''.*visibility = ''private''', ''),
+    ('Durée vidéo 1 à 60 secondes', 'member_media', 'duration_seconds >= 1', 'duration_seconds <= 60'),
+    ('Raisons de signalement avec escorte', 'member_reports', 'prostitution-escorte', 'faux-profil'),
+    ('Statuts des signalements', 'member_reports', 'open.*resolved.*dismissed', ''),
+    ('Acteur système du journal', 'moderation_log', 'admin.*moderator.*system', ''),
+    ('Raison de sourdine automatique', 'member_auto_mutes', 'prostitution-escorte', ''),
+    ('Longueur des messages', 'member_messages', 'char_length\(btrim\(body\)\) >= 1', '<= 1000'),
+    ('Expéditeur membre de la paire', 'member_messages', 'sender_id = user_low_id', 'sender_id = user_high_id'),
+    ('Statuts Premium', 'member_subscriptions', 'free.*active.*cancelled.*expired.*past_due', ''),
+    ('Prix Premium non négatif', 'member_subscriptions', 'price_cents >= 0', ''),
+    ('Orientation / identité permises', 'member_search_profiles', 'gay.*bi.*trans.*queer.*hetero', ''),
+    ('Âge recherché 18 à 99 et ordre', 'member_search_profiles', 'sought_age_min >= 18', 'sought_age_min <= sought_age_max'),
+    ('Rayon de déplacement 5 à 500 km', 'member_search_profiles', 'travel_radius_km >= 5', 'travel_radius_km <= 500'),
+    ('Préfixe postal de 3 caractères', 'member_search_profiles', '\[A-Z\]\[0-9\]\[A-Z\]', ''),
+    ('Latitude approximative bornée', 'member_search_profiles', 'approx_lat >= 41', 'approx_lat <= 84'),
+    ('Longitude approximative bornée', 'member_search_profiles', 'approx_lng >= -142', 'approx_lng <= -52'),
+    ('Coordonnées arrondies à 1 décimale', 'member_search_profiles', 'round\(approx_lat, 1\)', 'round\(approx_lng, 1\)')
+),
+constraint_checks as (
+  select
+    400 + row_number() over (order by e.label) as ord,
+    'Contrainte : ' || e.label as verification,
+    case when exists (
+      select 1 from pg_catalog.pg_constraint c
+      where c.conrelid = to_regclass('public.' || e.table_name)
+        and c.contype = 'c'
+        and pg_get_constraintdef(c.oid) ~* e.pattern1
+    ) and (e.pattern2 = '' or exists (
+      select 1 from pg_catalog.pg_constraint c2
+      where c2.conrelid = to_regclass('public.' || e.table_name)
+        and c2.contype = 'c'
+        and pg_get_constraintdef(c2.oid) ~* e.pattern2
+    )) then '✅ OK' else '❌ MANQUANT' end as statut,
+    case when exists (
+      select 1 from pg_catalog.pg_constraint c
+      where c.conrelid = to_regclass('public.' || e.table_name)
+        and c.contype = 'c'
+        and pg_get_constraintdef(c.oid) ~* e.pattern1
+    ) and (e.pattern2 = '' or exists (
+      select 1 from pg_catalog.pg_constraint c2
+      where c2.conrelid = to_regclass('public.' || e.table_name)
+        and c2.contype = 'c'
+        and pg_get_constraintdef(c2.oid) ~* e.pattern2
+    )) then 'Présente sur public.' || e.table_name
+    else 'Introuvable ou différente sur public.' || e.table_name end as detail
+  from expected_constraints e
+),
+all_checks as (
+  select ord, verification, statut, detail from table_checks
+  union all select ord, verification, statut, detail from column_checks
+  union all select ord, verification, statut, detail from default_checks
+  union all select ord, verification, statut, detail from function_checks
+  union all select ord, verification, statut, detail from email_check
+  union all select ord, verification, statut, detail from policy_checks
+  union all select ord, verification, statut, detail from trigger_checks
+  union all select ord, verification, statut, detail from bucket_check
+  union all select ord, verification, statut, detail from constraint_checks
+),
+summary as (
+  select
+    9999 as ord,
+    'Envies secretes verification terminee' as verification,
+    case
+      when count(*) filter (where statut like '❌%') > 0 then '❌ MANQUANT'
+      when count(*) filter (where statut like '⚠️%') > 0 then '⚠️ À VÉRIFIER'
+      else '✅ OK'
+    end as statut,
+    count(*) filter (where statut like '✅%')::text || ' OK, ' ||
+    count(*) filter (where statut like '⚠️%')::text || ' à vérifier, ' ||
+    count(*) filter (where statut like '❌%')::text || ' manquant(s), sur ' ||
+    count(*)::text || ' vérifications' as detail
+  from all_checks
+)
+select verification, statut, detail
+from (
+  select ord, verification, statut, detail from all_checks
+  union all select ord, verification, statut, detail from summary
+) result
+order by ord, verification;
