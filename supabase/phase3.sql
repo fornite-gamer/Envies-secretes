@@ -17,6 +17,7 @@ create table if not exists public.member_reports (
     'harcelement',
     'media-interdit',
     'mineur-soupconne',
+    'prostitution-escorte',
     'spam-arnaque',
     'autre'
   )),
@@ -38,6 +39,37 @@ create index if not exists member_reports_reported_status_idx
 create unique index if not exists member_reports_one_open_per_reason_idx
   on public.member_reports (reporter_id, reported_id, reason)
   where status = 'open';
+
+-- Si la table existait déjà, met aussi à jour la contrainte des raisons.
+do $$
+declare
+  v_constraint record;
+begin
+  for v_constraint in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.member_reports'::regclass
+      and contype = 'c'
+      and pg_get_constraintdef(oid) like '%faux-profil%'
+  loop
+    execute format(
+      'alter table public.member_reports drop constraint %I',
+      v_constraint.conname
+    );
+  end loop;
+end;
+$$;
+
+alter table public.member_reports
+  add constraint member_reports_reason_check check (reason in (
+    'faux-profil',
+    'harcelement',
+    'media-interdit',
+    'mineur-soupconne',
+    'prostitution-escorte',
+    'spam-arnaque',
+    'autre'
+  ));
 
 create table if not exists public.moderation_log (
   id uuid primary key default gen_random_uuid(),
@@ -325,7 +357,8 @@ begin
   end if;
   if p_reason not in (
     'faux-profil', 'harcelement', 'media-interdit',
-    'mineur-soupconne', 'spam-arnaque', 'autre'
+    'mineur-soupconne', 'prostitution-escorte',
+    'spam-arnaque', 'autre'
   ) then
     raise exception 'Choisis une raison de signalement' using errcode = '22023';
   end if;

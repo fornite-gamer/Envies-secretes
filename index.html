@@ -99,6 +99,7 @@ button:disabled{opacity:.55;cursor:wait}
 .premiumBanner{width:100%;text-align:left;background:linear-gradient(90deg,#5a3500,#8a1c12);border:1px solid #ffb30088}
 .noProstitutionRule{background:linear-gradient(160deg,#4a1116,#241016 62%,#17171b);border:2px solid #ff2a2a;border-radius:20px;padding:18px;margin:0 0 16px;box-shadow:0 0 28px #ff2a2a33,0 18px 45px #0009;text-align:center}
 .noProstitutionRule h2{margin:0 0 8px;font-size:28px;color:#fff}.noProstitutionRule p{margin:0;color:#f3d9d9;font-size:16px;line-height:1.5}
+.escortReportButton{background:linear-gradient(90deg,#7a0712,#b30d1d);border:2px solid #ff2a2a;color:#fff;min-height:54px;box-shadow:0 0 18px #ff2a2a33}.adminCard.escortReportCard{border:2px solid #ff2a2a;box-shadow:0 0 22px #ff2a2a33}.escortReportBadge{display:inline-block;background:#7a0712;border:1px solid #ff2a2a;border-radius:999px;padding:5px 10px;color:#fff;font-weight:800;font-size:13px;margin:2px 0 8px}
 </style>
 </head>
 <body>
@@ -186,6 +187,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="chatActions">
 <button id="chatReport" type="button" class="dangerGhost">🚨 Signaler</button>
 <button id="chatBlock" type="button" class="dangerGhost">🚫 Bloquer</button>
+<button id="chatReportEscort" type="button" class="dangerGhost escortReportButton wide">🚨 Signaler escorte / prostitution</button>
 <button id="chatUnmatch" type="button" class="dangerGhost wide">💔 Retirer le match</button>
 </div>
 </div>
@@ -303,13 +305,14 @@ button:disabled{opacity:.55;cursor:wait}
   <div class="modalCard">
     <h2 id="reportTitle">🚨 Signaler ce membre</h2>
     <p class="small" id="reportTargetText"></p>
-    <p class="small">🚫 Pour de la prostitution, de l’escorte ou des services sexuels payants, choisis <strong>Spam/arnaque</strong> et précise-le dans le détail.</p>
+    <p class="small" id="reportHelp">🚫 Pour de la prostitution, de l’escorte ou des services sexuels payants, choisis <strong>Escorte / prostitution / services payants</strong>. Le détail est optionnel.</p>
     <label for="reportReason">Raison</label>
     <select id="reportReason">
       <option value="faux-profil">Faux profil</option>
       <option value="harcelement">Harcèlement</option>
       <option value="media-interdit">Photo/vidéo interdite</option>
       <option value="mineur-soupconne">Mineur soupçonné</option>
+      <option value="prostitution-escorte">🚫 Escorte / prostitution / services payants</option>
       <option value="spam-arnaque">Spam/arnaque</option>
       <option value="autre">Autre</option>
     </select>
@@ -368,7 +371,7 @@ const discretionLabels={discret:'Discret','tres-discret':'Très discret',ouvert:
 const mediaStatusLabels={pending:'⏳ En attente de modération',approved:'✅ Approuvée',rejected:'❌ Refusée'};
 const profileStatusLabels={pending:'⏳ En attente',approved:'✅ Approuvé',rejected:'❌ Refusé',suspended:'🚫 Suspendu'};
 const roleLabels={member:'Membre',moderator:'🛡️ Modérateur',admin:'👑 Administrateur'};
-const reportReasonLabels={'faux-profil':'Faux profil',harcelement:'Harcèlement','media-interdit':'Photo/vidéo interdite','mineur-soupconne':'Mineur soupçonné','spam-arnaque':'Spam/arnaque',autre:'Autre'};
+const reportReasonLabels={'faux-profil':'Faux profil',harcelement:'Harcèlement','media-interdit':'Photo/vidéo interdite','mineur-soupconne':'Mineur soupçonné','prostitution-escorte':'🚫 Prostitution / escorte / services payants','spam-arnaque':'Spam/arnaque',autre:'Autre'};
 $('desires').innerHTML=desireOptions.map(d=>`<label class="chip"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
 $('premiumDesireFilter').innerHTML='<option value="">Toutes les envies affichées</option>'+desireOptions.map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
 
@@ -748,6 +751,7 @@ async function renderCandidate(){
       </div>
       ${privateAccessButton(candidate)}
       <button type="button" class="dangerGhost" id="reportCandidateButton">🚨 Signaler ce profil</button>
+      <button type="button" class="dangerGhost escortReportButton" id="reportEscortCandidateButton">🚨 Signaler escorte / prostitution</button>
       <button type="button" class="dangerGhost" id="blockCandidateButton">🚫 Bloquer ce profil</button>
     </article>`;
   $('passButton').onclick=()=>swipeCandidate('pass');
@@ -755,6 +759,7 @@ async function renderCandidate(){
   const privateButton=$('privateAccessButton');
   if(privateButton) privateButton.onclick=()=>handlePrivateAccessButton(candidate);
   $('reportCandidateButton').onclick=()=>openReport(candidate,'discoveryMsg');
+  $('reportEscortCandidateButton').onclick=()=>openReport(candidate,'discoveryMsg','prostitution-escorte');
   $('blockCandidateButton').onclick=()=>blockProfile(candidate,'discovery');
 }
 
@@ -904,6 +909,7 @@ async function loadMatches(){
         <div class="consentBox">🤝 Consentement d’abord : un match n’est pas un oui automatique. Respecte ses limites, demande clairement et accepte un non sans insister.</div>
         <button type="button" data-chat-match="${escapeHtml(match.profile_id)}">💬 Discuter</button>
         <button type="button" class="dangerGhost" data-report-match="${escapeHtml(match.profile_id)}">🚨 Signaler ce profil</button>
+        <button type="button" class="dangerGhost escortReportButton" data-report-escorte-match="${escapeHtml(match.profile_id)}">🚨 Signaler escorte / prostitution</button>
         <button type="button" class="dangerGhost" data-block-match="${escapeHtml(match.profile_id)}">🚫 Bloquer ce profil</button>
       </article>`);
   }
@@ -918,6 +924,12 @@ async function loadMatches(){
     btn.onclick=()=>{
       const match=data.find(item=>item.profile_id===btn.dataset.reportMatch);
       if(match) openReport(match,'matchesMsg');
+    };
+  });
+  box.querySelectorAll('[data-report-escorte-match]').forEach(btn=>{
+    btn.onclick=()=>{
+      const match=data.find(item=>item.profile_id===btn.dataset.reportEscorteMatch);
+      if(match) openReport(match,'matchesMsg','prostitution-escorte');
     };
   });
   box.querySelectorAll('[data-block-match]').forEach(btn=>{
@@ -1000,6 +1012,7 @@ async function renderPrivateAlbums(result){
       ${privateVideoUrls.length?`<div class="videoGrid">${privateVideoUrls.map((url,index)=>`<video controls playsinline preload="metadata" src="${escapeHtml(url)}" aria-label="Vidéo privée approuvée ${index+1} de ${escapeHtml(album.pseudo)}"></video>`).join('')}</div>`:'<div class="lockedBox">Aucune vidéo privée approuvée pour le moment.</div>'}
       <div class="consentBox">🤝 Le propriétaire t’a accordé cet accès et peut le retirer en tout temps. Respecte sa vie privée : ne copie pas et ne partage pas ces médias.</div>
       <button type="button" class="dangerGhost" data-report-album="${escapeHtml(album.profile_id)}">🚨 Signaler ce profil</button>
+      <button type="button" class="dangerGhost escortReportButton" data-report-escorte-album="${escapeHtml(album.profile_id)}">🚨 Signaler escorte / prostitution</button>
       <button type="button" class="dangerGhost" data-block-album="${escapeHtml(album.profile_id)}">🚫 Bloquer ce profil</button>
     </article>`);
   }
@@ -1008,6 +1021,12 @@ async function renderPrivateAlbums(result){
     btn.onclick=()=>{
       const album=albums.find(item=>item.profile_id===btn.dataset.reportAlbum);
       if(album) openReport(album,'matchesMsg');
+    };
+  });
+  box.querySelectorAll('[data-report-escorte-album]').forEach(btn=>{
+    btn.onclick=()=>{
+      const album=albums.find(item=>item.profile_id===btn.dataset.reportEscorteAlbum);
+      if(album) openReport(album,'matchesMsg','prostitution-escorte');
     };
   });
   box.querySelectorAll('[data-block-album]').forEach(btn=>{
@@ -1363,15 +1382,21 @@ $('chatInput').addEventListener('keydown',event=>{
 });
 $('chatSend').onclick=sendChatMessage;
 $('chatReport').onclick=()=>{if(activeConversation) openReport(activeConversation,'chatMsg');};
+$('chatReportEscort').onclick=()=>{if(activeConversation) openReport(activeConversation,'chatMsg','prostitution-escorte');};
 $('chatBlock').onclick=()=>{if(activeConversation) blockProfile(activeConversation,'messages');};
 $('chatUnmatch').onclick=unmatchConversation;
 
 
-function openReport(profile,messageId){
+function openReport(profile,messageId,reason='faux-profil'){
   reportTarget=profile;
   reportMessageId=messageId||'discoveryMsg';
+  const isEscortReport=reason==='prostitution-escorte';
+  $('reportTitle').textContent=isEscortReport?'🚨 Signaler escorte / prostitution':'🚨 Signaler ce membre';
   $('reportTargetText').textContent=`Tu signales ${profile.pseudo}. La modération verra ton signalement, mais ${profile.pseudo} ne saura pas que ça vient de toi.`;
-  $('reportReason').value='faux-profil';
+  $('reportHelp').innerHTML=isEscortReport
+    ? '🚫 <strong>Aucune prostitution ne sera acceptée.</strong> La raison escorte / prostitution est déjà choisie. Le détail est optionnel : tu peux simplement envoyer le signalement.'
+    : '🚫 Pour de la prostitution, de l’escorte ou des services sexuels payants, choisis <strong>Escorte / prostitution / services payants</strong>. Le détail est optionnel.';
+  $('reportReason').value=reason;
   $('reportDetail').value='';
   hideMsg('reportMsg');
   $('reportModal').classList.remove('hidden');
@@ -1403,9 +1428,14 @@ $('reportSubmit').onclick=async()=>{
     closeReport();
     showMsg(reportMessageId,`🚨 Signalement envoyé pour ${pseudo}. Merci, la modération va vérifier.`,true);
   }catch(err){
-    showMsg('reportMsg',isPhase3Missing(err)
-      ? 'Les signalements ne sont pas encore activés. L’administration doit d’abord exécuter le script phase3.sql dans Supabase.'
-      : friendlyError(err),false);
+    const errorText=`${err?.code||''} ${err?.message||''} ${err?.details||''}`.toLowerCase();
+    const escortReasonNotActive=$('reportReason').value==='prostitution-escorte'
+      && (errorText.includes('choisis une raison de signalement')||errorText.includes('member_reports_reason_check')||errorText.includes('prostitution-escorte'));
+    showMsg('reportMsg',escortReasonNotActive
+      ? 'Le signalement escorte / prostitution n’est pas encore activé côté serveur. L’administration doit exécuter supabase/signalement-escorte.sql dans Supabase. Ton détail est gardé ici : réessaie après l’activation.'
+      : isPhase3Missing(err)
+        ? 'Les signalements ne sont pas encore activés. L’administration doit d’abord exécuter le script phase3.sql dans Supabase.'
+        : friendlyError(err),false);
   }finally{
     button.disabled=false;
   }
@@ -1622,8 +1652,9 @@ function renderAdminReports(result){
   const reports=result.data||[];
   if(!reports.length){box.innerHTML='<div class="lockedBox">Aucun signalement ouvert. 🎉</div>';return;}
   box.innerHTML=reports.map(report=>`
-    <article class="adminCard">
+    <article class="adminCard${report.reason==='prostitution-escorte'?' escortReportCard':''}">
       <h3>🚨 ${escapeHtml(reportReasonLabels[report.reason]||report.reason)}</h3>
+      ${report.reason==='prostitution-escorte'?'<span class="escortReportBadge">🚫 Aucune prostitution acceptée — exclusion automatique selon la règle</span>':''}
       <p class="small">Signalé : <strong>${escapeHtml(report.reported_pseudo)}</strong> · ${escapeHtml(profileStatusLabels[report.reported_status]||report.reported_status)} · ${escapeHtml(roleLabels[report.reported_role]||report.reported_role)}<br>
       Signaleur : ${escapeHtml(report.reporter_pseudo)}<br>
       Reçu le ${escapeHtml(formatDate(report.created_at))}</p>
