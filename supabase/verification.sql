@@ -476,7 +476,7 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Statuts des signalements', 'member_reports', 'open.*resolved.*dismissed', ''),
     ('Acteur système du journal', 'moderation_log', 'admin.*moderator.*system', ''),
     ('Raison de sourdine automatique', 'member_auto_mutes', 'prostitution-escorte', ''),
-    ('Longueur des messages', 'member_messages', '((char_length|length)\(\s*b?trim\(\s*body\M[^)]*\)\s*(::text)?\s*\)\s*>=\s*\(?\s*1\M|(char_length|length)\(\s*b?trim\(\s*body\M[^)]*\)\s*(::text)?\s*\)\s+between\s+\(?\s*1\M\s+and\s+\(?\s*1000\M)', '((char_length|length)\(\s*b?trim\(\s*body\M[^)]*\)\s*(::text)?\s*\)\s*<=\s*\(?\s*1000\M|(char_length|length)\(\s*b?trim\(\s*body\M[^)]*\)\s*(::text)?\s*\)\s+between\s+\(?\s*1\M\s+and\s+\(?\s*1000\M)'),
+    ('Longueur des messages', 'member_messages', '((char_length|length)\(\s*(trim\(\s*(both\s+from\s+)?body|btrim\(\s*body)\M[^)]*\)\s*(::text)?\s*\)\s*>=\s*\(?\s*1\M|(char_length|length)\(\s*(trim\(\s*(both\s+from\s+)?body|btrim\(\s*body)\M[^)]*\)\s*(::text)?\s*\)\s+between\s+\(?\s*1\M\s+and\s+\(?\s*1000\M)', '((char_length|length)\(\s*(trim\(\s*(both\s+from\s+)?body|btrim\(\s*body)\M[^)]*\)\s*(::text)?\s*\)\s*<=\s*\(?\s*1000\M|(char_length|length)\(\s*(trim\(\s*(both\s+from\s+)?body|btrim\(\s*body)\M[^)]*\)\s*(::text)?\s*\)\s+between\s+\(?\s*1\M\s+and\s+\(?\s*1000\M)'),
     ('Expéditeur membre de la paire', 'member_messages', 'sender_id = user_low_id', 'sender_id = user_high_id'),
     ('Statuts Premium', 'member_subscriptions', 'free.*active.*cancelled.*expired.*past_due', ''),
     ('Prix Premium non négatif', 'member_subscriptions', 'price_cents\s*>=\s*\(?0\)?', ''),
