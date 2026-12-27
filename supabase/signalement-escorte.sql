@@ -140,18 +140,18 @@ begin
 
   -- Même signalement déjà ouvert : on le retourne sans créer de doublon.
   select * into v_existing
-  from public.member_reports
-  where reporter_id = v_reporter_id
-    and reported_id = p_target_id
-    and reason = p_reason
-    and status = 'open'
+  from public.member_reports as existing_report
+  where existing_report.reporter_id = v_reporter_id
+    and existing_report.reported_id = p_target_id
+    and existing_report.reason = p_reason
+    and existing_report.status = 'open'
   limit 1;
   if found then
     v_profile_muted := p_reason = 'prostitution-escorte' and (
       v_target.status = 'suspended'
       or exists (
-        select 1 from public.member_auto_mutes
-        where profile_id = v_target.id
+        select 1 from public.member_auto_mutes as mute
+        where mute.profile_id = v_target.id
       )
     );
     return query select v_existing.id, v_existing.status, v_profile_muted;
@@ -194,7 +194,7 @@ begin
       );
       v_profile_muted := true;
     elsif v_target.status = 'suspended' or exists (
-      select 1 from public.member_auto_mutes where profile_id = v_target.id
+      select 1 from public.member_auto_mutes as mute where mute.profile_id = v_target.id
     ) then
       v_profile_muted := true;
     end if;
@@ -364,7 +364,7 @@ begin
   if v_target.status = p_status then
     -- Une décision manuelle de l'équipe remplace la sourdine automatique :
     -- le rejet ultérieur d'un signalement ne réactivera pas ce profil.
-    delete from public.member_auto_mutes where profile_id = v_target.id;
+    delete from public.member_auto_mutes as mute where mute.profile_id = v_target.id;
     return query select v_target.id, v_target.status;
     return;
   end if;
@@ -374,7 +374,7 @@ begin
   set status = p_status
   where id = v_target.id
   returning * into v_target;
-  delete from public.member_auto_mutes where profile_id = v_target.id;
+  delete from public.member_auto_mutes as mute where mute.profile_id = v_target.id;
 
   v_action := case p_status
     when 'approved' then 'profil approuvé'
@@ -440,8 +440,8 @@ begin
   end if;
 
   select exists (
-    select 1 from public.member_auto_mutes
-    where profile_id = v_reported.id
+    select 1 from public.member_auto_mutes as mute
+    where mute.profile_id = v_reported.id
   ) into v_auto_muted;
 
   if p_action = 'suspend' then
@@ -468,7 +468,7 @@ begin
     set status = 'suspended'
     where id = v_reported.id
     returning * into v_reported;
-    delete from public.member_auto_mutes where profile_id = v_reported.id;
+    delete from public.member_auto_mutes as mute where mute.profile_id = v_reported.id;
     perform public.write_moderation_log(
       v_actor_role,
       case when v_report.reason = 'prostitution-escorte'
@@ -489,7 +489,7 @@ begin
       set status = 'suspended'
       where id = v_reported.id
       returning * into v_reported;
-      delete from public.member_auto_mutes where profile_id = v_reported.id;
+      delete from public.member_auto_mutes as mute where mute.profile_id = v_reported.id;
       perform public.write_moderation_log(
         v_actor_role, 'exclusion confirmée après signalement escorte',
         'profile', v_reported.id, v_reported.pseudo, coalesce(p_note, '')
@@ -504,11 +504,11 @@ begin
     v_log_action := 'signalement rejeté';
     if v_report.reason = 'prostitution-escorte' and v_auto_muted then
       select count(*) into v_other_open_escorte
-      from public.member_reports
-      where reported_id = v_reported.id
-        and reason = 'prostitution-escorte'
-        and status = 'open'
-        and id <> v_report.id;
+      from public.member_reports as other_report
+      where other_report.reported_id = v_reported.id
+        and other_report.reason = 'prostitution-escorte'
+        and other_report.status = 'open'
+        and other_report.id <> v_report.id;
       if v_other_open_escorte = 0
          and v_reported.role = 'member'
          and v_reported.status = 'suspended' then
@@ -517,7 +517,7 @@ begin
         set status = 'approved'
         where id = v_reported.id
         returning * into v_reported;
-        delete from public.member_auto_mutes where profile_id = v_reported.id;
+        delete from public.member_auto_mutes as mute where mute.profile_id = v_reported.id;
         v_reactivated := true;
         perform public.write_moderation_log(
           v_actor_role, 'profil réactivé après rejet du signalement escorte',
@@ -527,7 +527,7 @@ begin
       elsif v_other_open_escorte > 0 then
         v_log_action := 'signalement escorte rejeté, profil encore en sourdine';
       else
-        delete from public.member_auto_mutes where profile_id = v_reported.id;
+        delete from public.member_auto_mutes as mute where mute.profile_id = v_reported.id;
       end if;
     end if;
   end if;

@@ -405,6 +405,16 @@ function friendlyError(error,fallback='Une erreur est arrivée. Réessaie dans u
   if(/limite gratuite|premium requis/i.test(message)) return message;
   return fallback;
 }
+function adminError(error){
+  const clean=value=>String(value||'')
+    .replace(/sb_(?:publishable|secret)_[A-Za-z0-9_-]+/g,'[clé retirée]')
+    .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,'[jeton retiré]')
+    .replace(/(authorization|apikey|api[_-]?key|password|mot de passe)\s*[:=]\s*(?:bearer\s+)?\S+/gi,'$1: [retiré]')
+    .trim().slice(0,300);
+  const code=clean(error?.code);
+  const message=clean(error?.message)||friendlyError(error);
+  return `Erreur admin${code?` (${code})`:''} : ${message}`;
+}
 async function ensurePhase2(){
   if(phase2Available!==null) return phase2Available;
   const {error}=await client.rpc('phase2_ready');
@@ -1479,7 +1489,7 @@ async function loadAdmin(){
   if(firstError){
     showMsg('adminMsg',isPhase3Missing(firstError)
       ? 'Administration pas encore activée : le script phase3.sql doit être exécuté dans Supabase.'
-      : friendlyError(firstError),false);
+      : adminError(firstError),false);
   }
   renderAdminDashboard(dashboardResult);
   renderAdminProfiles($('adminPendingProfiles'),pendingResult,true);
@@ -1490,7 +1500,7 @@ async function loadAdmin(){
 }
 function renderAdminDashboard(result){
   const box=$('adminDashboard');
-  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(adminError(result.error))}</p>`;return;}
   const stats=Array.isArray(result.data)?result.data[0]:result.data;
   if(!stats){box.innerHTML='<p class="small">Aucune statistique pour le moment.</p>';return;}
   box.innerHTML=`<div class="adminStats">
@@ -1534,7 +1544,7 @@ function adminProfileActions(profile){
 }
 function renderAdminProfiles(box,result,pendingOnly){
   if(!box) return;
-  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(adminError(result.error))}</p>`;return;}
   const profiles=result.data||[];
   if(!profiles.length){
     box.innerHTML=`<div class="lockedBox">${pendingOnly?'Aucun profil en attente. 🎉':'Aucun membre trouvé.'}</div>`;
@@ -1579,7 +1589,7 @@ async function adminSetProfileStatus(profile,status){
   const {error}=await client.rpc('admin_set_profile_status',{
     p_profile_id:profile.profile_id,p_status:status,p_note:''
   });
-  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  if(error){showMsg('adminMsg',adminError(error),false);return;}
   discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
   showMsg('adminMsg',`✅ ${profile.pseudo} : ${profileStatusLabels[status]||status}.`,true);
   await loadAdmin();
@@ -1592,7 +1602,7 @@ async function adminSetMemberRole(profile,role){
   const {error}=await client.rpc('admin_set_member_role',{
     p_profile_id:profile.profile_id,p_role:role
   });
-  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  if(error){showMsg('adminMsg',adminError(error),false);return;}
   adminLoaded=false;
   showMsg('adminMsg',role==='moderator'?`🛡️ ${profile.pseudo} est maintenant modérateur.`:`${profile.pseudo} n’est plus modérateur.`,true);
   await loadAdmin();
@@ -1605,7 +1615,7 @@ async function adminSetPremium(profile,days){
   const {data,error}=await client.rpc('admin_set_premium',{
     p_profile_id:profile.profile_id,p_days:days,p_note:''
   });
-  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  if(error){showMsg('adminMsg',adminError(error),false);return;}
   const row=Array.isArray(data)?data[0]:data;
   discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
   if(profile.profile_id===currentUser?.id) await loadSubscription(true);
@@ -1616,7 +1626,7 @@ async function adminSetPremium(profile,days){
 }
 async function renderAdminMedia(result){
   const box=$('adminPendingMedia');
-  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(adminError(result.error))}</p>`;return;}
   const media=result.data||[];
   if(!media.length){box.innerHTML='<div class="lockedBox">Aucun média en attente. 🎉</div>';return;}
   const cards=[];
@@ -1652,14 +1662,14 @@ async function adminReviewMedia(item,status){
   const {error}=await client.rpc('admin_review_media',{
     p_media_id:item.media_id,p_status:status,p_note:''
   });
-  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  if(error){showMsg('adminMsg',adminError(error),false);return;}
   discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
   showMsg('adminMsg',status==='approved'?'✅ Média approuvé.':'❌ Média refusé et caché des membres.',true);
   await loadAdmin();
 }
 function renderAdminReports(result){
   const box=$('adminReports');
-  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(adminError(result.error))}</p>`;return;}
   const reports=result.data||[];
   if(!reports.length){box.innerHTML='<div class="lockedBox">Aucun signalement ouvert. 🎉</div>';return;}
   box.innerHTML=reports.map(report=>`
@@ -1702,7 +1712,7 @@ async function adminReviewReport(report,action){
   const {data,error}=await client.rpc('admin_review_report',{
     p_report_id:report.report_id,p_action:action,p_note:''
   });
-  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  if(error){showMsg('adminMsg',adminError(error),false);return;}
   discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
   const reactivated=Array.isArray(data)&&data[0]?.profile_reactivated===true;
   const messages={resolved:'✅ Signalement marqué traité.',dismissed:reactivated?`✅ Signalement rejeté et profil de ${report.reported_pseudo} réactivé.`:(isEscort&&report.reported_auto_muted?`Signalement rejeté. ${report.reported_pseudo} reste en sourdine en attendant l’évaluation des autres signalements escorte.`:'Signalement rejeté.'),suspend:isEscort?`🚫 Exclusion confirmée : ${report.reported_pseudo} reste suspendu et le signalement est traité.`:`🚫 ${report.reported_pseudo} est suspendu et le signalement est traité.`};
@@ -1711,7 +1721,7 @@ async function adminReviewReport(report,action){
 }
 function renderAdminLog(result){
   const box=$('adminLog');
-  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(adminError(result.error))}</p>`;return;}
   const entries=result.data||[];
   if(!entries.length){box.innerHTML='<div class="lockedBox">Aucune action de modération pour le moment.</div>';return;}
   box.innerHTML=entries.map(entry=>`
