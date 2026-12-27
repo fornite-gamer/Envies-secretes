@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120607">
+<title>Envies secrètes — Tes fantasmes, entre mecs consentants</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at 20% 0,#5b0d12,transparent 42%),radial-gradient(circle at 90% 20%,#3a0a0d,transparent 38%),#120607;color:#fff;min-height:100vh}
+main{max-width:520px;margin:auto;padding:22px 16px 48px}.logo{font-size:54px;text-align:center}h1{text-align:center;margin:4px 0;font-size:40px;letter-spacing:.5px}h1 span{color:#ff2a2a;text-shadow:0 0 22px #ff2a2a88}.slogan{text-align:center;color:#d8d8d8;margin:0 0 22px}
+.card{background:#1d1d21e8;border:1px solid #ff2a2a66;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 18px 45px #0009}label{display:block;font-weight:700;margin:14px 0 6px}input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #555;background:#111;color:#fff;font-size:16px}textarea{min-height:90px;resize:vertical}
+button{width:100%;padding:14px;border:0;border-radius:14px;margin-top:16px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,#d90416,#ff5a1f);cursor:pointer}button.secondary{background:#333;border:1px solid #666}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tabs button{margin:0;background:#2a2a2f}.tabs button.active{background:linear-gradient(90deg,#d90416,#ff5a1f)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.35}.check input{width:auto;margin-top:3px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chip{display:flex;gap:8px;align-items:center;background:#29292f;border:1px solid #555;border-radius:999px;padding:10px;font-weight:400;margin:0}.chip input{width:auto}
+.msg{padding:12px;border-radius:12px;margin-top:14px;display:none;line-height:1.4}.msg.ok{display:block;background:#123d22;border:1px solid #2ecc71}.msg.err{display:block;background:#4a1116;border:1px solid #ff2a2a}.small{color:#c9c9c9;font-size:14px;line-height:1.45}.hidden{display:none!important}.status{font-size:18px;font-weight:800}.badge{display:inline-block;padding:5px 10px;border-radius:999px;background:#ff2a2a;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">😈</div>
+<h1>Envies <span>secrètes</span></h1>
+<p class="slogan">Tes fantasmes, entre mecs consentants</p>
+
+<section id="authCard" class="card">
+<div class="tabs">
+<button id="tabSignup" class="active" type="button">Créer un compte</button>
+<button id="tabLogin" type="button">Se connecter</button>
+</div>
+<form id="authForm">
+<label for="email">Courriel</label>
+<input id="email" type="email" autocomplete="email" required>
+<label for="password">Mot de passe</label>
+<input id="password" type="password" autocomplete="current-password" minlength="8" required>
+<label class="check" id="ageWrap"><input id="ageConfirm" type="checkbox"> Je confirme que j’ai 18 ans ou plus et que je respecte le consentement et les limites des autres.</label>
+<button id="authSubmit" type="submit">Créer mon compte</button>
+<div id="authMsg" class="msg"></div>
+</form>
+<p class="small">Aucune adresse exacte. Aucune photo explicite publique. Ton profil doit être approuvé avant d’apparaître aux autres membres.</p>
+</section>
+
+<section id="profileCard" class="card hidden">
+<p><span class="badge">18+</span></p>
+<h2>Mon profil</h2>
+<p id="profileStatus" class="status"></p>
+<form id="profileForm">
+<label for="pseudo">Pseudo</label>
+<input id="pseudo" maxlength="30" required>
+<label for="age">Âge</label>
+<input id="age" type="number" min="18" max="99" required>
+<label for="city">Ville approximative</label>
+<input id="city" maxlength="60" placeholder="Ex. Montréal" required>
+<label for="bio">Présentation</label>
+<textarea id="bio" maxlength="500" placeholder="Présente-toi simplement, sans adresse exacte."></textarea>
+<label for="intention">Je recherche</label>
+<select id="intention">
+<option value="discuter">Discuter</option>
+<option value="rencontre">Une rencontre</option>
+<option value="fantasme">Explorer un fantasme</option>
+<option value="relation">Une relation</option>
+</select>
+<label>🔥 Mes envies</label>
+<div class="grid" id="desires"></div>
+<label for="limits">Mes limites</label>
+<textarea id="limits" maxlength="500" placeholder="Ce que tu ne veux pas. Tes limites doivent être respectées."></textarea>
+<label for="discretion">Discrétion</label>
+<select id="discretion">
+<option value="discret">Discret</option>
+<option value="tres-discret">Très discret</option>
+<option value="ouvert">Ouvert</option>
+</select>
+<label for="visibility">Visibilité de mes envies</label>
+<select id="visibility">
+<option value="apres-match">Seulement après un match</option>
+<option value="profil">Sur mon profil</option>
+</select>
+<button type="submit">Enregistrer mon profil</button>
+<div id="profileMsg" class="msg"></div>
+</form>
+<button id="logout" class="secondary" type="button">Se déconnecter</button>
+</section>
+</main>
+<script>
+const SUPABASE_URL='https://npqxigxemwpjgyqjltne.supabase.co';
+const SUPABASE_KEY='sb_publishable_u7Vh3S5vks2a-6pc3bY_cg_4_vIok8l';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let mode='signup';
+const $=id=>document.getElementById(id);
+const desireOptions=['Discussion coquine','Rencontre discrète','Massage','Jeux de rôle','Domination douce','Soumission douce','Exhibition discrète','Voyeurisme','Fétichisme','Nouveautés à explorer'];
+$('desires').innerHTML=desireOptions.map(d=>`<label class="chip"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
+function showMsg(id,text,ok){const el=$(id);el.textContent=text;el.className='msg '+(ok?'ok':'err');}
+function setMode(next){mode=next;$('tabSignup').classList.toggle('active',mode==='signup');$('tabLogin').classList.toggle('active',mode==='login');$('ageWrap').classList.toggle('hidden',mode!=='signup');$('authSubmit').textContent=mode==='signup'?'Créer mon compte':'Se connecter';$('password').autocomplete=mode==='signup'?'new-password':'current-password';}
+$('tabSignup').onclick=()=>setMode('signup');
+$('tabLogin').onclick=()=>setMode('login');
+$('authForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;
+try{
+ if(mode==='signup'){
+  if(!$('ageConfirm').checked) throw new Error('Tu dois confirmer que tu as 18 ans ou plus.');
+  const {data,error}=await client.auth.signUp({email,password});
+  if(error) throw error;
+  if(!data.session){showMsg('authMsg','Compte créé. Vérifie ton courriel pour confirmer ton compte, puis reviens te connecter.',true);return;}
+ }else{
+  const {error}=await client.auth.signInWithPassword({email,password});
+  if(error) throw error;
+ }
+ await loadProfile();
+}catch(err){showMsg('authMsg',err.message||'Une erreur est arrivée.',false);}
+};
+async function loadProfile(){
+ const {data:{user}}=await client.auth.getUser();
+ if(!user){$('authCard').classList.remove('hidden');$('profileCard').classList.add('hidden');return;}
+ $('authCard').classList.add('hidden');$('profileCard').classList.remove('hidden');
+ const {data,error}=await client.from('member_profiles').select('*').eq('id',user.id).maybeSingle();
+ if(error){showMsg('profileMsg',error.message,false);return;}
+ if(!data){$('profileStatus').textContent='Complète ton profil pour l’envoyer en modération.';return;}
+ $('pseudo').value=data.pseudo||'';$('age').value=data.age||'';$('city').value=data.city||'';$('bio').value=data.bio||'';
+ $('intention').value=data.intention;$('limits').value=data.limits_text||'';$('discretion').value=data.discretion;$('visibility').value=data.desires_visibility;
+ document.querySelectorAll('#desires input').forEach(cb=>cb.checked=(data.desires||[]).includes(cb.value));
+ const labels={pending:'⏳ Profil en attente d’approbation',approved:'✅ Profil approuvé',rejected:'❌ Profil refusé',suspended:'🚫 Profil suspendu'};
+ $('profileStatus').textContent=labels[data.status]||data.status;
+}
+$('profileForm').onsubmit=async e=>{e.preventDefault();
+ const {data:{user}}=await client.auth.getUser();if(!user)return;
+ const payload={id:user.id,pseudo:$('pseudo').value.trim(),age:Number($('age').value),city:$('city').value.trim(),bio:$('bio').value.trim(),intention:$('intention').value,desires:[...document.querySelectorAll('#desires input:checked')].map(x=>x.value),limits_text:$('limits').value.trim(),discretion:$('discretion').value,desires_visibility:$('visibility').value,status:'pending',role:'member'};
+ const {error}=await client.from('member_profiles').upsert(payload);
+ if(error){showMsg('profileMsg',error.message,false);return;}
+ showMsg('profileMsg','Profil enregistré. Il est en attente d’approbation par la modération.',true);
+ await loadProfile();
+};
+$('logout').onclick=async()=>{await client.auth.signOut();await loadProfile();};
+client.auth.onAuthStateChange(()=>loadProfile());
+loadProfile();
+</script>
+</body>
+</html>
