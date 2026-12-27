@@ -21,6 +21,7 @@ Application mobile française de rencontres entre hommes adultes (18 ans et plus
 - Signalement confidentiel depuis Découverte, les matchs, les albums privés débloqués et le chat privé, avec un bouton dédié « 🚨 Signaler escorte / prostitution » qui présélectionne la raison `prostitution-escorte` et met immédiatement le profil d’un membre ordinaire en sourdine (statut suspendu) en attendant l’évaluation de l’équipe
 - Chat texte privé seulement entre matchs réciproques actifs, avec badge de messages non lus, indicateur « Vu », blocage, signalement et retrait du match
 - Aucune lecture des conversations privées dans l’interface d’administration
+- Suppression de compte depuis Mon profil (double confirmation : taper SUPPRIMER puis confirmer) : le profil est masqué immédiatement (suspendu), l’administration termine la suppression des données applicatives depuis Admin > Demandes de suppression de compte, puis les fichiers Storage et l’utilisateur Auth sont supprimés manuellement dans le Supabase Dashboard; liens Confidentialité, Conditions d’utilisation et Suppression de compte en pied de page, et acceptation des conditions/confidentialité dans la case d’inscription
 
 ## Base de données
 
@@ -37,6 +38,7 @@ Exécuter les scripts dans l’ordre dans le SQL Editor du projet Supabase sépa
 9. `supabase/phase6-recherche.sql` (recherche par orientation/identité, âge et distance approximative; idempotent, à exécuter après les phases précédentes)
 10. `supabase/correction-droits-internes.sql` (retire le droit d'exécution public par défaut des deux fonctions de trigger de protection et limite `current_member_role()` à `authenticated` pour les policies RLS; idempotent, à exécuter sur une installation existante après la phase 6)
 11. `supabase/verification.sql` (vérification en lecture seule après la phase 6 et la correction des droits internes; une seule requête qui contrôle les objets installés sans modifier la base ni retourner de donnée de membre)
+12. `supabase/suppression-compte.sql` (demandes de suppression de compte; idempotent, à exécuter après les phases précédentes; résultat attendu : « Envies secretes suppression compte prete »)
 
 La phase 2 ajoute la découverte, les J’aime, les matchs, les blocages et les médias. Les nouvelles photos et vidéos restent en attente jusqu’à leur approbation par l’administration ou la modération.
 
@@ -53,3 +55,16 @@ La phase 6 ajoute la recherche des membres dans Découverte, pour les membres gr
 Sur une installation existante, exécuter aussi `correction-droits-internes.sql` : les fonctions de trigger `protect_member_profile()` et `protect_member_media()` gardaient le droit d'exécution `PUBLIC` accordé par défaut par PostgreSQL, alors qu'elles ne sont pas des RPC du navigateur; le script le retire à `public`, `anon` et `authenticated` sans empêcher les triggers de fonctionner. Il limite aussi `current_member_role()` à `authenticated`, car les policies RLS l'appellent pour un membre connecté. Les scripts des phases 1 à 3 contiennent maintenant ces mêmes droits pour une réinstallation.
 
 Après l’installation, `supabase/verification.sql` peut être collé dans une nouvelle requête du SQL Editor pour vérifier en lecture seule les tables, colonnes, fonctions, triggers, policies, droits, contraintes et le bucket privé `member-media`. Il produit une ligne par vérification (`✅ OK`, `⚠️ À VÉRIFIER` ou `❌ MANQUANT`) et se termine par le résumé « Envies secretes verification terminee ». Il vérifie les objets réellement installés dans la base; il ne peut pas relire le texte historique des requêtes enregistrées dans le dashboard Supabase.
+
+## Suppression de compte
+
+Le membre demande la suppression depuis **Mon profil > Supprimer mon compte** : il tape `SUPPRIMER`, confirme, et son profil est immédiatement masqué (statut suspendu, donc absent de Découverte, des matchs et du chat). Le dernier administrateur approuvé ne peut pas demander la suppression de son compte. Le membre peut annuler sa demande tant qu'elle n'est pas terminée, mais l'annulation ne réactive pas son profil : la réactivation se fait seulement par l'administration, après vérification, depuis Admin > Membres.
+
+L'équipe voit les demandes dans **Admin > Demandes de suppression de compte** (pseudo, statut, dates et identifiant technique, jamais de courriel). Seul l'administrateur peut toucher **Terminer la suppression des données** (confirmation + taper `SUPPRIMER`) : cela supprime définitivement, côté base de données, le profil, les métadonnées des photos/vidéos, les messages, matchs, J'aime/Passer, blocages, demandes d'accès privé, préférences de recherche, l'abonnement et les signalements impliquant ce membre. Le journal de modération est conservé mais anonymisé pour ce membre (pseudo cible et notes effacés). Les signalements ne peuvent pas être conservés anonymisés : leurs clés `reporter_id`/`reported_id` sont `NOT NULL` en cascade, donc ils sont supprimés avec le compte.
+
+**Procédure finale obligatoire dans le Supabase Dashboard** (l'application ne contient aucune clé secrète et ne peut pas faire ces deux étapes) :
+
+1. **Storage > `member-media`** : ouvrir le dossier portant l'identifiant technique du membre et supprimer tous ses fichiers. La liste exacte des chemins s'affiche dans Admin après le traitement et reste visible sur la demande terminée.
+2. **Authentication > Users** : supprimer l'utilisateur Auth portant le même identifiant technique.
+
+La suppression du compte n'est complète qu'après ces deux étapes. Tant que `supabase/suppression-compte.sql` n'a pas été exécuté dans le projet Supabase et testé de bout en bout avec un compte de test (demande, masquage, annulation, traitement Admin, puis étapes Storage et Authentication), la fonction publiée dans l'application affiche « pas encore activée » et la conformité complète du parcours de suppression ne doit pas être considérée comme établie.

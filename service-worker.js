@@ -1,7 +1,10 @@
-const CACHE_NAME = 'envies-secretes-v16';
+const CACHE_NAME = 'envies-secretes-v17';
 const APP_SHELL = [
   './',
   './index.html',
+  './confidentialite.html',
+  './conditions.html',
+  './suppression-compte.html',
   './manifest.webmanifest',
   './icon.svg',
   './icon-maskable.svg'
@@ -30,7 +33,9 @@ function pngResponse(base64) {
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => Promise.all(
+        APP_SHELL.map(url => cache.add(url).catch(() => null))
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -57,14 +62,19 @@ self.addEventListener('fetch', event => {
   }
 
   if (request.mode === 'navigate') {
+    const isAppHome = url.pathname === '/' || url.pathname.endsWith('/index.html');
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache =>
+              cache.put(isAppHome ? './index.html' : request, copy));
+          }
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(async () =>
+          (await caches.match(request)) || caches.match('./index.html'))
     );
     return;
   }

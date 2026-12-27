@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.enviessecretes.twa",
+      "sha256_cert_fingerprints": [
+        "[À REMPLACER par empreinte Play App Signing]"
+      ]
+    }
+  }
+]

@@ -106,6 +106,9 @@ button:disabled{opacity:.55;cursor:wait}
 .noProstitutionRule{background:linear-gradient(160deg,#4a1116,#241016 62%,#17171b);border:2px solid #ff2a2a;border-radius:20px;padding:18px;margin:0 0 16px;box-shadow:0 0 28px #ff2a2a33,0 18px 45px #0009;text-align:center}
 .noProstitutionRule h2{margin:0 0 8px;font-size:28px;color:#fff}.noProstitutionRule p{margin:0;color:#f3d9d9;font-size:16px;line-height:1.5}
 .escortReportButton{background:linear-gradient(90deg,#7a0712,#b30d1d);border:2px solid #ff2a2a;color:#fff;min-height:54px;box-shadow:0 0 18px #ff2a2a33}.adminCard.escortReportCard{border:2px solid #ff2a2a;box-shadow:0 0 22px #ff2a2a33}.escortReportBadge{display:inline-block;background:#7a0712;border:1px solid #ff2a2a;border-radius:999px;padding:5px 10px;color:#fff;font-weight:800;font-size:13px;margin:2px 0 8px}
+.legalLinks{text-align:center;margin:22px 0 6px;line-height:1.9}.legalLinks a{color:#ff8a5c;font-weight:700}
+.deletionBox{border:2px solid #ff2a2a;background:linear-gradient(160deg,#351116,#17171b 62%);border-radius:16px;padding:16px;margin:22px 0}
+.deletionBox h3{margin:0 0 8px}.storagePaths{background:#111;border:1px solid #555;border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -136,7 +139,7 @@ button:disabled{opacity:.55;cursor:wait}
 <input id="email" type="email" autocomplete="email" required>
 <label for="password">Mot de passe</label>
 <input id="password" type="password" autocomplete="current-password" minlength="8" required>
-<label class="check" id="ageWrap"><input id="ageConfirm" type="checkbox"> Je confirme que j’ai 18 ans ou plus, que je respecte le consentement et les limites des autres, et qu’aucune prostitution ne sera acceptée : tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement.</label>
+<label class="check" id="ageWrap"><input id="ageConfirm" type="checkbox"> Je confirme que j’ai 18 ans ou plus, que je respecte le consentement et les limites des autres, et qu’aucune prostitution ne sera acceptée : tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement. J’accepte aussi les conditions d’utilisation et la politique de confidentialité (liens en bas de page).</label>
 <button id="authSubmit" type="submit">Créer mon compte</button>
 <div id="authMsg" class="msg"></div>
 </form>
@@ -313,6 +316,20 @@ button:disabled{opacity:.55;cursor:wait}
 <label class="fileButton mediaUploadButton">🎥 Ajouter une vidéo privée<input id="privateVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
 </div>
 <div id="photoMsg" class="msg"></div>
+<div class="deletionBox" id="deletionSection">
+<h3>🗑️ Supprimer mon compte</h3>
+<p class="small">Tu peux demander la suppression définitive de ton compte et de tes données : profil, photos et vidéos, matchs, messages, J’aime, blocages, demandes d’accès privé, préférences de recherche et abonnement. Dès ta demande, ton profil est <strong>masqué immédiatement</strong> (suspendu) : il disparaît de Découverte, des matchs et des conversations. L’administration termine ensuite la suppression des données, des fichiers et de ton compte de connexion. Cette action est <strong>définitive</strong> : tes données supprimées ne pourront pas être récupérées.</p>
+<p class="small">Détails et autre façon de demander la suppression : <a href="suppression-compte.html">page Suppression de compte</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions d’utilisation</a></p>
+<div id="deletionStatus"></div>
+<div id="deletionForm">
+<label for="deletionConfirmInput">Pour confirmer, tape <strong>SUPPRIMER</strong> en majuscules</label>
+<input id="deletionConfirmInput" type="text" autocomplete="off" autocapitalize="characters" placeholder="SUPPRIMER">
+<button id="deletionRequestButton" class="dangerGhost" type="button" disabled>🗑️ Demander la suppression de mon compte</button>
+</div>
+<button id="deletionCancelButton" class="secondary hidden" type="button">Annuler ma demande de suppression</button>
+<p class="small" id="deletionCancelNote" hidden>⚠️ Annuler la demande ne réactive pas ton profil automatiquement : il reste suspendu et masqué. Sa réactivation se fait seulement par l’administration, après vérification.</p>
+<div id="deletionMsg" class="msg"></div>
+</div>
 <button id="logout" class="secondary" type="button">Se déconnecter</button>
 </section>
 
@@ -343,6 +360,10 @@ button:disabled{opacity:.55;cursor:wait}
     <div id="adminPendingMedia"></div>
   </div>
   <div class="subSection"><h3>🚨 Signalements ouverts</h3><p class="small">Le membre signalé ne voit jamais qui l’a signalé ni le contenu du signalement.</p><div id="adminReports"></div></div>
+  <div class="subSection"><h3>🗑️ Demandes de suppression de compte</h3>
+<p class="small">Le profil du membre est déjà masqué (suspendu) dès sa demande. Seul l’administrateur peut terminer la suppression des données applicatives. Après cette étape, il reste à supprimer manuellement, dans le Supabase Dashboard, les fichiers Storage <strong>member-media</strong> du membre puis son utilisateur <strong>Authentication</strong> : les étapes exactes et les chemins de fichiers s’affichent après le traitement et restent visibles sur la demande terminée. Aucun courriel n’est affiché ici.</p>
+<div id="adminDeletionResult"></div>
+<div id="adminDeletionRequests"></div></div>
   <div class="subSection"><h3>🧾 Journal de modération</h3><div id="adminLog"></div></div>
 </div>
 </section>
@@ -372,6 +393,12 @@ button:disabled{opacity:.55;cursor:wait}
   </div>
 </div>
 
+<footer class="legalLinks">
+<a href="confidentialite.html">Politique de confidentialité</a> ·
+<a href="conditions.html">Conditions d’utilisation</a> ·
+<a href="suppression-compte.html">Suppression de compte</a>
+</footer>
+
 <nav id="appNav" class="hidden" aria-label="Navigation principale">
 <button type="button" data-view="discovery">🔥 Découverte</button>
 <button type="button" data-view="matches">❤️ Matchs</button>
@@ -396,6 +423,8 @@ let phase3Available=null;
 let phase4Available=null;
 let phase5Available=null;
 let phase6Available=null;
+let suppressionAvailable=null;
+let myDeletionRequest=null;
 let searchPrefs=null;
 let pendingLocation={mode:'keep'};
 let searchDefaultsApplied=false;
@@ -604,6 +633,102 @@ async function ensurePhase6(force=false){
   }
   return phase6Available;
 }
+
+async function ensureSuppressionCompte(force=false){
+  if(suppressionAvailable!==null&&!force) return suppressionAvailable;
+  const {error}=await client.rpc('suppression_compte_ready');
+  suppressionAvailable=!error;
+  return suppressionAvailable;
+}
+function deletionError(error){
+  if(isMissingFunction(error)) return 'La suppression de compte n’est pas encore activée : le script suppression-compte.sql doit être exécuté dans Supabase.';
+  const message=String(error?.message||'');
+  if(/dernier administrateur|aucun profil|déjà terminée|aucune demande|annulée par le membre|sans demande du membre|propre compte/i.test(message)) return message;
+  return friendlyError(error);
+}
+function renderDeletionSection(){
+  const statusBox=$('deletionStatus'),form=$('deletionForm'),cancelBtn=$('deletionCancelButton'),cancelNote=$('deletionCancelNote');
+  if(!statusBox||!form||!cancelBtn) return;
+  if(suppressionAvailable===false){
+    statusBox.innerHTML='<div class="lockedBox"><strong>Suppression de compte pas encore activée.</strong><br>La section est publiée, mais le script suppression-compte.sql doit encore être exécuté dans Supabase. En attendant, tu peux suivre la <a href="suppression-compte.html">page Suppression de compte</a>.</div>';
+    form.classList.add('hidden');cancelBtn.classList.add('hidden');
+    if(cancelNote) cancelNote.hidden=true;
+    return;
+  }
+  const request=myDeletionRequest;
+  if(request?.deletion_status==='pending'){
+    statusBox.innerHTML=`<div class="lockedBox">⏳ <strong>Demande de suppression reçue</strong>${request.deletion_requested_at?` le ${escapeHtml(formatDate(request.deletion_requested_at))}`:''}.<br>Ton profil est masqué (suspendu) en attendant que l’administration termine la suppression de tes données, de tes fichiers et de ton compte de connexion.</div>`;
+    form.classList.add('hidden');cancelBtn.classList.remove('hidden');
+    if(cancelNote) cancelNote.hidden=false;
+    return;
+  }
+  if(request?.deletion_status==='completed'){
+    statusBox.innerHTML=`<div class="lockedBox">✅ <strong>Suppression de tes données terminée</strong>${request.deletion_completed_at?` le ${escapeHtml(formatDate(request.deletion_completed_at))}`:''}.<br>Ton profil et tes données ont été supprimés. La suppression de tes fichiers et de ton compte de connexion est terminée par l’administration.</div>`;
+    form.classList.add('hidden');cancelBtn.classList.add('hidden');
+    if(cancelNote) cancelNote.hidden=true;
+    return;
+  }
+  statusBox.innerHTML=request?.deletion_status==='cancelled'
+    ? '<div class="lockedBox">Ta demande de suppression a été annulée. Ton profil reste suspendu et masqué : sa réactivation se fait seulement par l’administration, après vérification. Tu peux refaire une demande ci-dessous.</div>'
+    : '';
+  form.classList.remove('hidden');cancelBtn.classList.add('hidden');
+  if(cancelNote) cancelNote.hidden=true;
+}
+async function loadMyDeletionRequest(force=false){
+  if(!currentUser){myDeletionRequest=null;renderDeletionSection();return null;}
+  if(!(await ensureSuppressionCompte(force))){
+    myDeletionRequest=null;renderDeletionSection();return null;
+  }
+  const {data,error}=await client.rpc('my_account_deletion_request');
+  if(error){
+    if(isMissingFunction(error)) suppressionAvailable=false;
+    myDeletionRequest=null;renderDeletionSection();
+    if(suppressionAvailable!==false) showMsg('deletionMsg',deletionError(error),false);
+    return null;
+  }
+  myDeletionRequest=Array.isArray(data)?(data[0]||null):data;
+  renderDeletionSection();
+  return myDeletionRequest;
+}
+$('deletionConfirmInput')?.addEventListener('input',event=>{
+  $('deletionRequestButton').disabled=event.target.value.trim()!=='SUPPRIMER';
+});
+$('deletionRequestButton')?.addEventListener('click',async()=>{
+  if($('deletionConfirmInput').value.trim()!=='SUPPRIMER'){
+    showMsg('deletionMsg','Tape SUPPRIMER en majuscules pour confirmer.',false);return;
+  }
+  if(!confirm('Veux-tu vraiment demander la suppression définitive de ton compte et de toutes tes données? Ton profil sera masqué immédiatement et cette action ne pourra pas être annulée une fois la suppression terminée.')) return;
+  const button=$('deletionRequestButton');button.disabled=true;
+  const {data,error}=await client.rpc('request_account_deletion');
+  if(error){
+    if(isMissingFunction(error)){suppressionAvailable=false;renderDeletionSection();}
+    showMsg('deletionMsg',deletionError(error),false);
+    button.disabled=$('deletionConfirmInput').value.trim()!=='SUPPRIMER';
+    return;
+  }
+  const row=Array.isArray(data)?data[0]:data;
+  myDeletionRequest={deletion_status:row?.deletion_status||'pending',deletion_requested_at:row?.deletion_requested_at||null,deletion_completed_at:null,profile_status:row?.profile_status||'suspended'};
+  $('deletionConfirmInput').value='';
+  discoveryLoaded=false;matchesLoaded=false;conversationsLoaded=false;adminLoaded=false;
+  await loadApp();
+  showView('profile');
+  renderDeletionSection();
+  showMsg('deletionMsg','⏳ Demande de suppression reçue. Ton profil est masqué dès maintenant, en attendant que l’administration termine la suppression.',true);
+});
+$('deletionCancelButton')?.addEventListener('click',async()=>{
+  if(!confirm('Annuler ta demande de suppression? Ton profil restera suspendu et masqué : il ne sera pas réactivé automatiquement. Sa réactivation se fera seulement par l’administration, après vérification.')) return;
+  const button=$('deletionCancelButton');button.disabled=true;
+  const {data,error}=await client.rpc('cancel_account_deletion');
+  button.disabled=false;
+  if(error){
+    if(isMissingFunction(error)){suppressionAvailable=false;renderDeletionSection();}
+    showMsg('deletionMsg',deletionError(error),false);return;
+  }
+  const row=Array.isArray(data)?data[0]:data;
+  myDeletionRequest={...(myDeletionRequest||{}),deletion_status:row?.deletion_status||'cancelled',profile_status:row?.profile_status||'suspended'};
+  renderDeletionSection();
+  showMsg('deletionMsg','Demande de suppression annulée. Ton profil reste suspendu et masqué : contacte l’administration pour demander sa réactivation après vérification.',true);
+});
 function defaultSearchPrefs(){
   return {
     identity_tags:[],identity_visible:false,
@@ -710,7 +835,7 @@ $('authForm').onsubmit=async e=>{
   const email=$('email').value.trim(),password=$('password').value;
   try{
     if(mode==='signup'){
-      if(!$('ageConfirm').checked) throw new Error('Tu dois confirmer que tu as 18 ans ou plus.');
+      if(!$('ageConfirm').checked) throw new Error('Tu dois confirmer que tu as 18 ans ou plus et accepter les conditions d’utilisation et la politique de confidentialité.');
       const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://enviessecretes.app/'}});
       if(error) throw error;
       if(!data.session){showMsg('authMsg','Compte créé. Vérifie ton courriel pour confirmer ton compte, puis reviens te connecter.',true);return;}
@@ -745,7 +870,7 @@ function showView(view){
     else if(!conversationsLoaded) loadConversations();
     else refreshUnreadCount();
   }
-  if(loggedIn&&view==='profile'){loadSubscription();loadOwnMedia();}
+  if(loggedIn&&view==='profile'){loadSubscription();loadOwnMedia();loadMyDeletionRequest();}
   if(loggedIn&&view==='admin'&&isTeamMember()&&!adminLoaded) loadAdmin();
 }
 document.querySelectorAll('#appNav button').forEach(btn=>btn.onclick=()=>showView(btn.dataset.view));
@@ -755,7 +880,7 @@ async function loadApp(){
   const {data:{user}}=await client.auth.getUser();
   currentUser=user||null;
   if(!currentUser){
-    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;phase6Available=null;searchPrefs=null;pendingLocation={mode:'keep'};searchDefaultsApplied=false;currentSubscription=null;
+    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;phase6Available=null;suppressionAvailable=null;myDeletionRequest=null;searchPrefs=null;pendingLocation={mode:'keep'};searchDefaultsApplied=false;currentSubscription=null;
     conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';signedPhotoCache.clear();
     updateUnreadBadge(0);
     showView('discovery');
@@ -1751,7 +1876,7 @@ async function loadAdmin(){
   if(!(await ensurePhase3())){
     adminLoaded=true;
     dashboard.innerHTML=`<div class="emptyState"><div class="emptyIcon">🛡️</div><h3>Administration pas encore activée</h3><p>La section Administration est publiée, mais le script phase3.sql doit encore être exécuté dans le projet Supabase Envies-secretes. Découverte, Matchs et Mon profil continuent de fonctionner normalement.</p></div>`;
-    ['adminPendingProfiles','adminMembers','adminPendingMedia','adminReports','adminLog'].forEach(id=>{$(id).innerHTML='';});
+    ['adminPendingProfiles','adminMembers','adminPendingMedia','adminReports','adminLog','adminDeletionRequests'].forEach(id=>{$(id).innerHTML='';});
     return;
   }
   await ensurePhase5();
@@ -1778,6 +1903,9 @@ async function loadAdmin(){
   await renderAdminMedia(mediaResult);
   renderAdminReports(reportsResult);
   renderAdminLog(logResult);
+  const deletionResult=await client.rpc('admin_list_account_deletion_requests',{p_limit:50});
+  if(!deletionResult.error) suppressionAvailable=true;
+  renderAdminDeletionRequests(deletionResult);
 }
 function renderAdminDashboard(result){
   const box=$('adminDashboard');
@@ -2000,6 +2128,74 @@ async function adminReviewReport(report,action){
   const messages={resolved:'✅ Signalement marqué traité.',dismissed:reactivated?`✅ Signalement rejeté et profil de ${report.reported_pseudo} réactivé.`:(isEscort&&report.reported_auto_muted?`Signalement rejeté. ${report.reported_pseudo} reste en sourdine en attendant l’évaluation des autres signalements escorte.`:'Signalement rejeté.'),suspend:isEscort?`🚫 Exclusion confirmée : ${report.reported_pseudo} reste suspendu et le signalement est traité.`:`🚫 ${report.reported_pseudo} est suspendu et le signalement est traité.`};
   showMsg('adminMsg',messages[action]||'Signalement mis à jour.',true);
   await loadAdmin();
+}
+
+const deletionStatusLabels={pending:'⏳ En attente de traitement',completed:'✅ Données supprimées — étapes Dashboard restantes',cancelled:'↩️ Annulée par le membre'};
+function storagePathsHtml(paths){
+  const clean=(paths||[]).filter(Boolean);
+  if(!clean.length) return '<p class="small">Aucun fichier Storage à supprimer pour ce membre.</p>';
+  return `<p class="small"><strong>Fichiers Storage member-media à supprimer (${clean.length}) :</strong></p><div class="storagePaths">${clean.map(path=>escapeHtml(path)).join('<br>')}</div>`;
+}
+function renderAdminDeletionRequests(result){
+  const box=$('adminDeletionRequests');
+  if(!box) return;
+  if(result.error){
+    box.innerHTML=isMissingFunction(result.error)
+      ? '<div class="lockedBox"><strong>Suppression de compte pas encore activée.</strong><br>Le script suppression-compte.sql doit être exécuté dans Supabase. Le reste de l’administration continue de fonctionner normalement.</div>'
+      : `<p class="small">${escapeHtml(adminError(result.error))}</p>`;
+    return;
+  }
+  const requests=result.data||[];
+  if(!requests.length){
+    box.innerHTML='<div class="lockedBox">Aucune demande de suppression de compte. 🎉</div>';
+    return;
+  }
+  const isAdmin=currentProfile?.role==='admin';
+  box.innerHTML=requests.map(request=>`
+    <article class="adminCard">
+      <h3>🗑️ ${escapeHtml(request.request_pseudo||'(compte déjà supprimé)')}</h3>
+      <p class="small"><strong>${escapeHtml(deletionStatusLabels[request.request_status]||request.request_status)}</strong><br>
+      Demande reçue le ${escapeHtml(formatDate(request.request_requested_at))}${request.request_completed_at?`<br>Données supprimées le ${escapeHtml(formatDate(request.request_completed_at))}`:''}<br>
+      ${request.profile_status?`Profil : ${escapeHtml(profileStatusLabels[request.profile_status]||request.profile_status)} · ${escapeHtml(roleLabels[request.profile_role]||request.profile_role||'')}<br>`:'Profil déjà supprimé.<br>'}
+      Identifiant technique (dossier Storage et utilisateur Auth) : ${escapeHtml(request.request_user_id)}</p>
+      ${request.request_status==='completed'?`<div class="consentBox">⚠️ <strong>Étapes restantes dans le Supabase Dashboard :</strong><br>1) <strong>Storage &gt; member-media</strong> : supprime les fichiers ci-dessous (dossier ${escapeHtml(request.request_user_id)}).<br>2) <strong>Authentication &gt; Users</strong> : supprime l’utilisateur Auth ${escapeHtml(request.request_user_id)}.<br>La suppression du compte n’est complète qu’après ces deux étapes.</div>${storagePathsHtml(request.storage_paths)}`:''}
+      ${request.request_status==='pending'?(isAdmin
+        ? `<div class="adminActions"><button type="button" class="dangerGhost wide" data-admin-complete-deletion="${escapeHtml(request.request_user_id)}">🗑️ Terminer la suppression des données</button></div>`
+        : '<p class="small">Seul l’administrateur peut terminer la suppression des données.</p>'):''}
+      ${request.request_status==='cancelled'?'<p class="small">Le membre a annulé sa demande. Son profil reste suspendu : réactive-le seulement après vérification, depuis la section Membres.</p>':''}
+    </article>`).join('');
+  box.querySelectorAll('[data-admin-complete-deletion]').forEach(btn=>{
+    btn.onclick=()=>{
+      const request=requests.find(item=>item.request_user_id===btn.dataset.adminCompleteDeletion);
+      if(request) adminCompleteDeletion(request);
+    };
+  });
+}
+async function adminCompleteDeletion(request){
+  const pseudo=request.request_pseudo||'(sans pseudo)';
+  if(!confirm(`Terminer la suppression des données de ${pseudo}? Son profil, ses médias (métadonnées), messages, matchs, J’aime, blocages, demandes d’accès privé, recherche, abonnement et signalements seront supprimés définitivement. Il restera ensuite les fichiers Storage et l’utilisateur Auth à supprimer dans le Supabase Dashboard.`)) return;
+  const typed=prompt(`Dernière confirmation : tape SUPPRIMER pour supprimer définitivement les données de ${pseudo}.`);
+  if(typed===null||typed.trim()!=='SUPPRIMER'){
+    showMsg('adminMsg','Suppression annulée : le mot SUPPRIMER n’a pas été tapé.',false);return;
+  }
+  const {data,error}=await client.rpc('admin_complete_account_deletion',{p_user_id:request.request_user_id});
+  if(error){showMsg('adminMsg',deletionError(error),false);return;}
+  const row=Array.isArray(data)?data[0]:data;
+  const counts=row?.deleted_counts&&typeof row.deleted_counts==='object'
+    ? Object.entries(row.deleted_counts).map(([key,value])=>`${key} : ${Number(value||0)}`).join(' · ')
+    : '';
+  const resultBox=$('adminDeletionResult');
+  if(resultBox){
+    resultBox.innerHTML=`<div class="consentBox">✅ <strong>Données applicatives de ${escapeHtml(pseudo)} supprimées.</strong><br>
+    ${escapeHtml(row?.next_steps||'Il reste à supprimer les fichiers Storage member-media et l’utilisateur Auth dans le Supabase Dashboard.')}<br>
+    Identifiant technique : ${escapeHtml(row?.deleted_user_id||request.request_user_id)}
+    ${counts?`<br><span class="small">Supprimé : ${escapeHtml(counts)}</span>`:''}
+    </div>${storagePathsHtml(row?.storage_paths)}`;
+  }
+  discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
+  await loadAdmin();
+  showMsg('adminMsg',`✅ Données de ${pseudo} supprimées. Termine avec Storage > member-media puis Authentication > Users dans le Supabase Dashboard.`,true);
+  resultBox?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function renderAdminLog(result){
   const box=$('adminLog');
