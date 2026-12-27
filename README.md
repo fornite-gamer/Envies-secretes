@@ -11,7 +11,7 @@ Application mobile française de rencontres entre hommes adultes (18 ans et plus
 - Découverte réservée aux profils approuvés
 - Match seulement si les deux membres se sont aimés
 - Photos publiques modérées, visibles seulement aux membres approuvés
-- Photos et vidéos privées modérées, visibles après un match ou après acceptation d’une demande d’accès privé par le propriétaire
+- Photos et vidéos privées modérées, visibles seulement si le propriétaire active le déblocage après un match et/ou les demandes d’accès privé (les deux sont désactivés par défaut)
 - Médias dans un bucket Supabase privé, avec URLs signées courtes
 
 ## Base de données

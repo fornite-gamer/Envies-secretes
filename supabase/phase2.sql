@@ -4,6 +4,11 @@
 
 create extension if not exists pgcrypto;
 
+-- Choix explicites du propriétaire, désactivés par défaut.
+alter table public.member_profiles
+  add column if not exists private_unlock_on_match boolean not null default false,
+  add column if not exists private_requests_enabled boolean not null default false;
+
 create table if not exists public.member_swipes (
   swiper_id uuid not null references public.member_profiles(id) on delete cascade,
   target_id uuid not null references public.member_profiles(id) on delete cascade,
@@ -140,16 +145,22 @@ as $$
             or (
               photo.visibility = 'private'
               and (
-                exists (
-                  select 1 from public.member_matches as match_row
-                  where match_row.user_low_id = least(auth.uid(), photo.owner_id)
-                    and match_row.user_high_id = greatest(auth.uid(), photo.owner_id)
+                (
+                  owner_profile.private_unlock_on_match
+                  and exists (
+                    select 1 from public.member_matches as match_row
+                    where match_row.user_low_id = least(auth.uid(), photo.owner_id)
+                      and match_row.user_high_id = greatest(auth.uid(), photo.owner_id)
+                  )
                 )
-                or exists (
-                  select 1 from public.private_access_requests as access_request
-                  where access_request.requester_id = auth.uid()
-                    and access_request.owner_id = photo.owner_id
-                    and access_request.status = 'approved'
+                or (
+                  owner_profile.private_requests_enabled
+                  and exists (
+                    select 1 from public.private_access_requests as access_request
+                    where access_request.requester_id = auth.uid()
+                      and access_request.owner_id = photo.owner_id
+                      and access_request.status = 'approved'
+                  )
                 )
               )
             )
@@ -324,7 +335,8 @@ returns table (
   common_desires text[],
   compatibility_percent integer,
   public_photo_path text,
-  private_access_status text
+  private_access_status text,
+  private_requests_enabled boolean
 )
 language plpgsql
 stable
@@ -390,12 +402,16 @@ begin
       order by photo.created_at asc
       limit 1
     ),
-    coalesce((
-      select access_request.status
-      from public.private_access_requests as access_request
-      where access_request.requester_id = v_user_id
-        and access_request.owner_id = candidate.id
-    ), 'none')
+    case
+      when candidate.private_requests_enabled then coalesce((
+        select access_request.status
+        from public.private_access_requests as access_request
+        where access_request.requester_id = v_user_id
+          and access_request.owner_id = candidate.id
+      ), 'none')
+      else 'none'
+    end,
+    candidate.private_requests_enabled
   from public.member_profiles as candidate
   left join lateral (
     select array_agg(shared.desire order by shared.desire) as values
@@ -548,7 +564,8 @@ returns table (
   matched_at timestamptz,
   public_photo_path text,
   private_photo_paths text[],
-  private_video_paths text[]
+  private_video_paths text[],
+  private_unlock_on_match boolean
 )
 language plpgsql
 stable
@@ -596,22 +613,23 @@ begin
       order by photo.created_at asc
       limit 1
     ),
-    coalesce((
+    case when other.private_unlock_on_match then coalesce((
       select array_agg(photo.storage_path order by photo.created_at asc)
       from public.member_media as photo
       where photo.owner_id = other.id
         and photo.media_type = 'photo'
         and photo.visibility = 'private'
         and photo.status = 'approved'
-    ), '{}'::text[]),
-    coalesce((
+    ), '{}'::text[]) else '{}'::text[] end,
+    case when other.private_unlock_on_match then coalesce((
       select array_agg(media.storage_path order by media.created_at asc)
       from public.member_media as media
       where media.owner_id = other.id
         and media.media_type = 'video'
         and media.visibility = 'private'
         and media.status = 'approved'
-    ), '{}'::text[])
+    ), '{}'::text[]) else '{}'::text[] end,
+    other.private_unlock_on_match
   from public.member_matches as match_row
   join public.member_profiles as other
     on other.id = case
@@ -733,12 +751,12 @@ begin
     raise exception 'Ce profil n’est pas disponible' using errcode = '42501';
   end if;
 
-  if exists (
-    select 1 from public.member_matches as match_row
-    where match_row.user_low_id = least(v_user_id, p_owner_id)
-      and match_row.user_high_id = greatest(v_user_id, p_owner_id)
+  if not exists (
+    select 1 from public.member_profiles as owner_profile
+    where owner_profile.id = p_owner_id
+      and owner_profile.private_requests_enabled
   ) then
-    return 'approved';
+    raise exception 'Ce membre ne reçoit pas de demandes d’accès privé' using errcode = '42501';
   end if;
 
   select *
@@ -880,6 +898,9 @@ begin
       raise exception 'Cette demande ne peut plus être acceptée' using errcode = '42501';
     end if;
     if not exists (
+      select 1 from public.member_profiles as me
+      where me.id = v_user_id and me.private_requests_enabled
+    ) or not exists (
       select 1 from public.member_profiles as requester
       where requester.id = p_requester_id and requester.status = 'approved'
     ) or exists (
@@ -995,6 +1016,7 @@ begin
   where access_request.requester_id = v_user_id
     and access_request.status = 'approved'
     and owner_profile.status = 'approved'
+    and owner_profile.private_requests_enabled
     and not exists (
       select 1 from public.member_blocks as block_row
       where (block_row.blocker_id = v_user_id and block_row.blocked_id = owner_profile.id)

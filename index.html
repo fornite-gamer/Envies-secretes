@@ -53,6 +53,9 @@ button:disabled{opacity:.55;cursor:wait}
 .requestAvatar{width:72px;height:72px;flex:0 0 72px;object-fit:cover;border-radius:14px;background:radial-gradient(circle at 50% 35%,#ff5a1f,#d90416 55%,#3a0a0d);display:grid;place-items:center;font-size:34px;font-weight:900}
 .requestBody{flex:1;min-width:0}.requestBody h3{margin:0 0 4px}.requestActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.requestActions button{margin:0;padding:11px 8px;font-size:14px}
 .subSection{margin-top:24px}.subSection>h3{font-size:21px;margin-bottom:6px}
+
+.privateChoices{display:grid;gap:10px;margin:14px 0}.privateChoice{display:flex;gap:12px;align-items:flex-start;background:#29292f;border:1px solid #ff2a2a66;border-radius:14px;padding:14px;line-height:1.4;cursor:pointer}
+.privateChoice input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#ff2a2a}.privateChoice strong{display:block;font-size:17px}.privateChoice span span{color:#d8d8d8;font-size:14px}
 </style>
 </head>
 <body>
@@ -95,7 +98,7 @@ button:disabled{opacity:.55;cursor:wait}
 
 <section id="matchesCard" class="card hidden">
 <div class="sectionHead"><h2>❤️ Matchs</h2><button id="refreshMatches" class="secondary" type="button">Actualiser</button></div>
-<p class="small">Un match existe seulement si vous vous êtes aimés tous les deux. Ses envies et ses limites deviennent alors visibles. Ses photos et vidéos privées approuvées se débloquent aussi après un match, ou sans match après acceptation d’une demande d’accès privé.</p>
+<p class="small">Un match existe seulement si vous vous êtes aimés tous les deux. Ses envies et ses limites deviennent alors visibles. Ses photos et vidéos privées approuvées se débloquent seulement si le propriétaire a activé le choix correspondant : après un match, ou sans match après acceptation d’une demande d’accès privé.</p>
 <div id="matchesMsg" class="msg"></div>
 <div class="subSection"><h3>🔒 Demandes d’accès privé</h3><p class="small">Ces membres demandent à voir tes photos et vidéos privées approuvées. Rien ne se débloque avant ton acceptation, et tu peux retirer l’accès en tout temps.</p><div id="privateRequestsContent"></div></div>
 <div class="subSection"><h3>🔓 Accès privés débloqués</h3><p class="small">Albums privés approuvés que le propriétaire t’a permis de voir, même sans match.</p><div id="privateAlbumsContent"></div></div>
@@ -141,6 +144,15 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="profileMsg" class="msg"></div>
 </form>
 
+
+<div class="photoSection">
+<h3>🔐 Qui peut voir mon privé?</h3>
+<p class="small">Tes photos et vidéos privées approuvées restent cachées tant que tu n’actives pas au moins un de ces choix. Tu peux activer un seul choix, les deux, ou aucun. Si tu désactives un choix, l’accès correspondant se coupe immédiatement.</p>
+<div class="privateChoices">
+<label class="privateChoice"><input id="privateUnlockOnMatch" type="checkbox"><span><strong>❤️ Montrer mon privé après un match</strong><span>Si vous vous aimez tous les deux, ton match pourra voir tes photos et vidéos privées approuvées.</span></span></label>
+<label class="privateChoice"><input id="privateRequestsEnabled" type="checkbox"><span><strong>🔒 Recevoir des demandes d’accès privé</strong><span>Un membre approuvé pourra te demander l’accès. Rien ne se débloque avant que tu acceptes, et tu pourras retirer l’accès en tout temps.</span></span></label>
+</div>
+</div>
 <div class="photoSection">
 <h3>📸 Photos publiques</h3>
 <p class="small">Visibles seulement aux membres approuvés dans Découverte, après modération de chaque photo. Aucune photo explicite publique. Maximum 6 photos publiques. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
@@ -149,13 +161,13 @@ button:disabled{opacity:.55;cursor:wait}
 </div>
 <div class="photoSection">
 <h3>🔒 Photos privées</h3>
-<p class="small">Jamais dans Découverte. Visibles après un match ou après acceptation d’une demande d’accès privé, et après modération de chaque photo. Maximum 6 photos privées. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
+<p class="small">Jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque photo. Maximum 6 photos privées. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
 <div id="privatePhotos"></div>
 <label class="fileButton mediaUploadButton">🔒 Ajouter une photo privée<input id="privatePhotoInput" type="file" accept="image/*"></label>
 </div>
 <div class="photoSection">
 <h3>🎥 Vidéos privées</h3>
-<p class="small">Jamais publiques et jamais dans Découverte. Visibles après un match ou après acceptation d’une demande d’accès privé, et après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et 3 vidéos privées.</p>
+<p class="small">Jamais publiques et jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et 3 vidéos privées.</p>
 <p class="rules">Adultes de 18 ans et plus seulement. Toutes les personnes filmées doivent être adultes et consentantes. Aucun mineur, aucune vidéo volée ou non consentie. Attention : la vidéo n’est pas ré-encodée par le navigateur, donc ses métadonnées peuvent rester dans le fichier. Le nom original du fichier n’est pas conservé dans le chemin de stockage.</p>
 <div id="privateVideos"></div>
 <label class="fileButton mediaUploadButton">🎥 Ajouter une vidéo privée<input id="privateVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
@@ -283,6 +295,8 @@ function fillProfileForm(){
   }
   $('pseudo').value=data.pseudo||'';$('age').value=data.age||'';$('city').value=data.city||'';$('bio').value=data.bio||'';
   $('intention').value=data.intention;$('limits').value=data.limits_text||'';$('discretion').value=data.discretion;$('visibility').value=data.desires_visibility;
+  $('privateUnlockOnMatch').checked=data.private_unlock_on_match===true;
+  $('privateRequestsEnabled').checked=data.private_requests_enabled===true;
   document.querySelectorAll('#desires input').forEach(cb=>cb.checked=(data.desires||[]).includes(cb.value));
   const labels={pending:'⏳ Profil en attente d’approbation',approved:'✅ Profil approuvé',rejected:'❌ Profil refusé',suspended:'🚫 Profil suspendu'};
   $('profileStatus').textContent=labels[data.status]||data.status;
@@ -301,6 +315,11 @@ $('profileForm').onsubmit=async e=>{
     discretion:$('discretion').value,
     desires_visibility:$('visibility').value
   };
+  const phase2Ready=await ensurePhase2();
+  if(phase2Ready){
+    fields.private_unlock_on_match=$('privateUnlockOnMatch').checked;
+    fields.private_requests_enabled=$('privateRequestsEnabled').checked;
+  }
   try{
     // Relire l’état réel avant d’écrire : une modification ne doit jamais
     // rétrograder le rôle ou le statut déjà accordés par la modération.
@@ -323,7 +342,7 @@ $('profileForm').onsubmit=async e=>{
       : status==='pending'
         ? 'Profil enregistré. Il est en attente d’approbation par la modération.'
         : 'Profil enregistré. Ton statut actuel est conservé.';
-    showMsg('profileMsg',message,true);
+    showMsg('profileMsg',phase2Ready?message:message+' Tes choix d’accès privé seront enregistrés après l’activation de la phase 2 dans Supabase.',true);
   }catch(err){showMsg('profileMsg',friendlyError(err),false);}
 };
 $('logout').onclick=async()=>{await client.auth.signOut();await loadApp();};
@@ -420,6 +439,7 @@ async function renderCandidate(){
 }
 
 function privateAccessButton(candidate){
+  if(candidate.private_requests_enabled!==true) return '';
   const status=candidate.private_access_status||'none';
   if(status==='pending') return '<button type="button" class="secondary" disabled>🔒 Demande envoyée</button>';
   if(status==='approved') return '<button type="button" id="privateAccessButton">🔓 Privé débloqué — Voir l’album</button>';
@@ -545,10 +565,12 @@ async function loadMatches(){
         ${match.common_desires?.length?`<h3>✨ Envies communes</h3>${chips(match.common_desires,'')}`:''}
         <h3>🛑 Ses limites</h3>
         <p class="bio">${escapeHtml(match.limits_text||'Aucune limite précisée. Demande toujours avant de proposer quoi que ce soit.')}</p>
+        ${match.private_unlock_on_match?`
         <h3>🔒 Photos privées</h3>
         ${privateUrls.length?`<div class="photoGrid">${privateUrls.map((url,index)=>`<img src="${escapeHtml(url)}" alt="Photo privée approuvée ${index+1} de ${escapeHtml(match.pseudo)}">`).join('')}</div>`:'<div class="lockedBox">🔒 Aucune photo privée approuvée pour le moment.</div>'}
         <h3>🎥 Vidéos privées</h3>
         ${privateVideoUrls.length?`<div class="videoGrid">${privateVideoUrls.map((url,index)=>`<video controls playsinline preload="metadata" src="${escapeHtml(url)}" aria-label="Vidéo privée approuvée ${index+1} de ${escapeHtml(match.pseudo)}"></video>`).join('')}</div>`:'<div class="lockedBox">🔒 Aucune vidéo privée approuvée pour le moment.</div>'}
+        `:'<div class="lockedBox">🔒 Ce match n’a pas activé « Montrer mon privé après un match ». Son album privé reste caché.</div>'}
         <div class="consentBox">🤝 Consentement d’abord : un match n’est pas un oui automatique. Respecte ses limites, demande clairement et accepte un non sans insister.</div>
         <p class="small">Le chat privé viendra dans une prochaine phase.</p>
         <button type="button" class="dangerGhost" data-block-match="${escapeHtml(match.profile_id)}">🚫 Bloquer ce profil</button>
