@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120607">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Envies secrètes">
+<meta name="description" content="Envies secrètes — Tes fantasmes, entre mecs consentants. Application 18 ans et plus, profils modérés.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>Envies secrètes — Tes fantasmes, entre mecs consentants</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -19,6 +27,14 @@ button{width:100%;padding:14px;border:0;border-radius:14px;margin-top:16px;font-
 <main>
 <h1>Envies <span>secrètes</span></h1>
 <p class="slogan">Tes fantasmes, entre mecs consentants</p>
+
+<section id="installCard" class="card">
+<h2>📱 Installer l’application</h2>
+<p class="small">Installe <strong>Envies secrètes</strong> sur ton téléphone pour l’ouvrir comme une vraie application, avec son icône sur ton écran d’accueil.</p>
+<button id="installButton" type="button" class="hidden">📱 Installer Envies secrètes</button>
+<p id="installHelp" class="small">Sur Android avec Chrome : touche le menu <strong>⋮</strong> en haut à droite, puis <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>, puis <strong>Installer</strong>.</p>
+<div id="installMsg" class="msg"></div>
+</section>
 
 <section id="authCard" class="card">
 <div class="tabs">
@@ -128,6 +144,54 @@ $('profileForm').onsubmit=async e=>{e.preventDefault();
 $('logout').onclick=async()=>{await client.auth.signOut();await loadProfile();};
 client.auth.onAuthStateChange(()=>loadProfile());
 loadProfile();
+</script>
+<script>
+let installPrompt=null;
+const installCard=document.getElementById('installCard');
+const installButton=document.getElementById('installButton');
+const installHelp=document.getElementById('installHelp');
+const installMsg=document.getElementById('installMsg');
+function showInstallMsg(text,ok){installMsg.textContent=text;installMsg.className='msg '+(ok?'ok':'err');}
+const alreadyInstalled=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+if(alreadyInstalled){
+  installButton.classList.add('hidden');
+  installHelp.textContent='✅ Envies secrètes est déjà installée sur cet appareil.';
+}else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+  installHelp.innerHTML='Sur iPhone avec Safari : touche <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>, puis <strong>Ajouter</strong>.';
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  installPrompt=event;
+  if(!alreadyInstalled){
+    installButton.classList.remove('hidden');
+    installHelp.textContent='Touche le bouton ci-dessus, puis confirme l’installation.';
+  }
+});
+installButton.addEventListener('click',async()=>{
+  if(!installPrompt){
+    showInstallMsg('Utilise le menu ⋮ de Chrome, puis Installer l’application ou Ajouter à l’écran d’accueil.',true);
+    return;
+  }
+  installPrompt.prompt();
+  const choice=await installPrompt.userChoice;
+  installPrompt=null;
+  installButton.classList.add('hidden');
+  if(choice.outcome==='accepted'){
+    showInstallMsg('✅ Installation commencée. Cherche l’icône Envies secrètes sur ton écran d’accueil.',true);
+  }else{
+    showInstallMsg('Installation annulée. Tu pourras réessayer avec le menu ⋮ de Chrome.',false);
+  }
+});
+window.addEventListener('appinstalled',()=>{
+  installPrompt=null;
+  installButton.classList.add('hidden');
+  installHelp.textContent='✅ Envies secrètes est installée. Ouvre-la depuis son icône sur ton écran d’accueil.';
+});
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>

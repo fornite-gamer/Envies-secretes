@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Envies secrètes">
+  <defs>
+    <linearGradient id="flame" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#d90416"/>
+      <stop offset=".55" stop-color="#ff2a2a"/>
+      <stop offset="1" stop-color="#ff7a1f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".72">
+      <stop offset="0" stop-color="#5b0d12"/>
+      <stop offset="1" stop-color="#17171b"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <path fill="url(#flame)" d="M256 96c15 58 76 93 76 167 0 56-35 93-76 93s-76-37-76-93c0-32 15-56 31-79 6 20 17 32 30 40-7-46 0-90 15-128z"/>
+  <path fill="#ffd9c9" opacity=".92" d="M256 232c8 29 36 44 36 78 0 28-17 46-36 46s-36-18-36-46c0-34 28-49 36-78z"/>
+  <circle cx="256" cy="410" r="11" fill="#ff2a2a"/>
+</svg>
