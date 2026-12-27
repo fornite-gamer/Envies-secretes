@@ -48,6 +48,11 @@ button:disabled{opacity:.55;cursor:wait}
 .fileButton{display:block;text-align:center;padding:14px;border-radius:14px;margin-top:12px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,#d90416,#ff5a1f);cursor:pointer}
 .fileButton input{display:none}.rules{font-size:14px;line-height:1.5;color:#ddd}
 @media(max-width:380px){#appNav button{font-size:13px}.candidateName{font-size:24px}}
+
+.requestCard{display:flex;gap:12px;align-items:center;border:1px solid #ff2a2a55;background:#17171b;border-radius:16px;padding:12px;margin:12px 0}
+.requestAvatar{width:72px;height:72px;flex:0 0 72px;object-fit:cover;border-radius:14px;background:radial-gradient(circle at 50% 35%,#ff5a1f,#d90416 55%,#3a0a0d);display:grid;place-items:center;font-size:34px;font-weight:900}
+.requestBody{flex:1;min-width:0}.requestBody h3{margin:0 0 4px}.requestActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.requestActions button{margin:0;padding:11px 8px;font-size:14px}
+.subSection{margin-top:24px}.subSection>h3{font-size:21px;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -90,9 +95,11 @@ button:disabled{opacity:.55;cursor:wait}
 
 <section id="matchesCard" class="card hidden">
 <div class="sectionHead"><h2>❤️ Matchs</h2><button id="refreshMatches" class="secondary" type="button">Actualiser</button></div>
-<p class="small">Un match existe seulement si vous vous êtes aimés tous les deux. Ses envies, ses limites, ses photos privées approuvées et ses vidéos privées approuvées deviennent alors visibles.</p>
+<p class="small">Un match existe seulement si vous vous êtes aimés tous les deux. Ses envies et ses limites deviennent alors visibles. Ses photos et vidéos privées approuvées se débloquent aussi après un match, ou sans match après acceptation d’une demande d’accès privé.</p>
 <div id="matchesMsg" class="msg"></div>
-<div id="matchesContent"></div>
+<div class="subSection"><h3>🔒 Demandes d’accès privé</h3><p class="small">Ces membres demandent à voir tes photos et vidéos privées approuvées. Rien ne se débloque avant ton acceptation, et tu peux retirer l’accès en tout temps.</p><div id="privateRequestsContent"></div></div>
+<div class="subSection"><h3>🔓 Accès privés débloqués</h3><p class="small">Albums privés approuvés que le propriétaire t’a permis de voir, même sans match.</p><div id="privateAlbumsContent"></div></div>
+<div class="subSection"><h3>❤️ Tes matchs</h3><div id="matchesContent"></div></div>
 </section>
 
 <section id="profileCard" class="card hidden">
@@ -142,13 +149,13 @@ button:disabled{opacity:.55;cursor:wait}
 </div>
 <div class="photoSection">
 <h3>🔒 Photos privées</h3>
-<p class="small">Jamais dans Découverte. Visibles seulement après un match, après modération de chaque photo. Maximum 6 photos privées. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
+<p class="small">Jamais dans Découverte. Visibles après un match ou après acceptation d’une demande d’accès privé, et après modération de chaque photo. Maximum 6 photos privées. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
 <div id="privatePhotos"></div>
 <label class="fileButton mediaUploadButton">🔒 Ajouter une photo privée<input id="privatePhotoInput" type="file" accept="image/*"></label>
 </div>
 <div class="photoSection">
 <h3>🎥 Vidéos privées</h3>
-<p class="small">Jamais publiques et jamais dans Découverte. Visibles seulement après un match, après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et 3 vidéos privées.</p>
+<p class="small">Jamais publiques et jamais dans Découverte. Visibles après un match ou après acceptation d’une demande d’accès privé, et après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et 3 vidéos privées.</p>
 <p class="rules">Adultes de 18 ans et plus seulement. Toutes les personnes filmées doivent être adultes et consentantes. Aucun mineur, aucune vidéo volée ou non consentie. Attention : la vidéo n’est pas ré-encodée par le navigateur, donc ses métadonnées peuvent rester dans le fichier. Le nom original du fichier n’est pas conservé dans le chemin de stockage.</p>
 <div id="privateVideos"></div>
 <label class="fileButton mediaUploadButton">🎥 Ajouter une vidéo privée<input id="privateVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
@@ -402,11 +409,41 @@ async function renderCandidate(){
         <button type="button" class="secondary" id="passButton">✕ Passer</button>
         <button type="button" id="likeButton">❤️ J’aime</button>
       </div>
+      ${privateAccessButton(candidate)}
       <button type="button" class="dangerGhost" id="blockCandidateButton">🚫 Bloquer ce profil</button>
     </article>`;
   $('passButton').onclick=()=>swipeCandidate('pass');
   $('likeButton').onclick=()=>swipeCandidate('like');
+  const privateButton=$('privateAccessButton');
+  if(privateButton) privateButton.onclick=()=>handlePrivateAccessButton(candidate);
   $('blockCandidateButton').onclick=()=>blockProfile(candidate,'discovery');
+}
+
+function privateAccessButton(candidate){
+  const status=candidate.private_access_status||'none';
+  if(status==='pending') return '<button type="button" class="secondary" disabled>🔒 Demande envoyée</button>';
+  if(status==='approved') return '<button type="button" id="privateAccessButton">🔓 Privé débloqué — Voir l’album</button>';
+  if(status==='declined') return '<button type="button" class="secondary" disabled>🔒 Demande refusée</button>';
+  if(status==='revoked') return '<button type="button" class="secondary" disabled>🔒 Accès privé retiré</button>';
+  return '<button type="button" class="secondary" id="privateAccessButton">🔒 Demander à voir le privé</button>';
+}
+async function handlePrivateAccessButton(candidate){
+  if(candidate.private_access_status==='approved'){
+    matchesLoaded=false;
+    showView('matches');
+    return;
+  }
+  const button=$('privateAccessButton');
+  if(button) button.disabled=true;
+  const {data,error}=await client.rpc('request_private_access',{p_owner_id:candidate.profile_id});
+  if(error){
+    showMsg('discoveryMsg',friendlyError(error),false);
+    if(button) button.disabled=false;
+    return;
+  }
+  candidate.private_access_status=data||'pending';
+  showMsg('discoveryMsg','🔒 Demande envoyée. Rien ne se débloque avant que cette personne accepte.',true);
+  await renderCandidate();
 }
 async function refreshDiscovery(){discoveryLoaded=false;await loadDiscovery();}
 $('sameDesiresFilter').onchange=refreshDiscovery;
@@ -455,20 +492,33 @@ async function blockProfile(profile,fromView){
 
 async function loadMatches(){
   const box=$('matchesContent');
+  const requestsBox=$('privateRequestsContent');
+  const albumsBox=$('privateAlbumsContent');
   hideMsg('matchesMsg');
   if(currentProfile?.status!=='approved'){
     matchesLoaded=true;
-    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⏳</div><h3>Profil en attente d’approbation</h3><p>Ton profil doit être approuvé avant de pouvoir créer ou voir des matchs.</p></div>`;
+    const html=`<div class="emptyState"><div class="emptyIcon">⏳</div><h3>Profil en attente d’approbation</h3><p>Ton profil doit être approuvé avant de pouvoir créer ou voir des matchs et gérer l’accès privé.</p></div>`;
+    box.innerHTML=html;requestsBox.innerHTML='';albumsBox.innerHTML='';
     return;
   }
   box.innerHTML='<p class="small">Chargement de tes matchs…</p>';
+  requestsBox.innerHTML='<p class="small">Chargement des demandes…</p>';
+  albumsBox.innerHTML='<p class="small">Chargement des accès privés…</p>';
   if(!(await ensurePhase2())){
     matchesLoaded=true;
-    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">❤️</div><h3>Matchs bientôt disponibles</h3><p>La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’utiliser Découverte, les matchs, les photos et les vidéos privées.</p></div>`;
+    const html=`<div class="emptyState"><div class="emptyIcon">❤️</div><h3>Matchs bientôt disponibles</h3><p>La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’utiliser Découverte, les matchs, les photos et les vidéos privées.</p></div>`;
+    box.innerHTML=html;requestsBox.innerHTML='';albumsBox.innerHTML='';
     return;
   }
-  const {data,error}=await client.rpc('list_matches');
+  const [matchesResult,requestsResult,albumsResult]=await Promise.all([
+    client.rpc('list_matches'),
+    client.rpc('list_private_access_requests'),
+    client.rpc('list_private_albums')
+  ]);
+  const {data,error}=matchesResult;
   matchesLoaded=true;
+  await renderPrivateRequests(requestsResult);
+  await renderPrivateAlbums(albumsResult);
   if(error){
     box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⚠️</div><h3>Matchs indisponibles</h3><p>${escapeHtml(friendlyError(error))}</p></div>`;
     return;
@@ -509,6 +559,89 @@ async function loadMatches(){
     btn.onclick=()=>{
       const match=data.find(item=>item.profile_id===btn.dataset.blockMatch);
       if(match) blockProfile(match,'matches');
+    };
+  });
+}
+
+async function renderPrivateRequests(result){
+  const box=$('privateRequestsContent');
+  if(result.error){
+    box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;
+    return;
+  }
+  const requests=result.data||[];
+  if(!requests.length){
+    box.innerHTML='<div class="lockedBox">Aucune demande d’accès privé reçue pour le moment.</div>';
+    return;
+  }
+  const statusLabels={pending:'⏳ En attente de ta réponse',approved:'🔓 Accès accordé',declined:'❌ Demande refusée',revoked:'🔒 Accès retiré'};
+  const cards=[];
+  for(const request of requests){
+    const photoUrl=await signedPhotoUrl(request.public_photo_path);
+    const initial=escapeHtml((request.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+    let actions='';
+    if(request.status==='pending'){
+      actions=`<div class="requestActions"><button type="button" data-private-action="accept" data-requester="${escapeHtml(request.requester_id)}">✅ Accepter</button><button type="button" class="secondary" data-private-action="decline" data-requester="${escapeHtml(request.requester_id)}">Refuser</button></div>`;
+    }else if(request.status==='approved'){
+      actions=`<button type="button" class="dangerGhost" data-private-action="revoke" data-requester="${escapeHtml(request.requester_id)}">🔒 Retirer l’accès</button>`;
+    }else{
+      actions=`<button type="button" class="secondary" data-private-action="reset" data-requester="${escapeHtml(request.requester_id)}">Réinitialiser la demande</button>`;
+    }
+    cards.push(`<article class="requestCard">
+      ${photoUrl?`<img class="requestAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(request.pseudo)}">`:`<div class="requestAvatar" aria-hidden="true">${initial}</div>`}
+      <div class="requestBody"><h3>${escapeHtml(request.pseudo)}, ${Number(request.age)} ans</h3><p class="small">📍 ${escapeHtml(request.city)} · ${escapeHtml(statusLabels[request.status]||request.status)}</p>${actions}</div>
+    </article>`);
+  }
+  box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-private-action]').forEach(btn=>{
+    btn.onclick=()=>respondPrivateAccess(btn.dataset.requester,btn.dataset.privateAction);
+  });
+}
+async function respondPrivateAccess(requesterId,action){
+  if(action==='revoke'&&!confirm('Retirer l’accès à tes photos et vidéos privées pour ce membre?')) return;
+  const {error}=await client.rpc('respond_private_access',{p_requester_id:requesterId,p_action:action});
+  if(error){showMsg('matchesMsg',friendlyError(error),false);return;}
+  const messages={accept:'🔓 Accès privé accordé.',decline:'Demande refusée. Rien n’a été débloqué.',revoke:'🔒 Accès privé retiré.',reset:'Demande réinitialisée. Ce membre pourra redemander.'};
+  showMsg('matchesMsg',messages[action]||'Demande mise à jour.',true);
+  discoveryLoaded=false;
+  await loadMatches();
+}
+async function renderPrivateAlbums(result){
+  const box=$('privateAlbumsContent');
+  if(result.error){
+    box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;
+    return;
+  }
+  const albums=result.data||[];
+  if(!albums.length){
+    box.innerHTML='<div class="lockedBox">Aucun album privé débloqué sans match pour le moment. Tu peux demander l’accès depuis une carte Découverte; le propriétaire doit accepter.</div>';
+    return;
+  }
+  const cards=[];
+  for(const album of albums){
+    const publicUrl=await signedPhotoUrl(album.public_photo_path);
+    const privateUrls=await signedPhotoUrls(album.private_photo_paths||[]);
+    const privateVideoUrls=await signedPhotoUrls(album.private_video_paths||[]);
+    const initial=escapeHtml((album.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+    cards.push(`<article class="matchCard">
+      ${publicUrl?`<img class="candidatePhoto" src="${escapeHtml(publicUrl)}" alt="Photo publique approuvée de ${escapeHtml(album.pseudo)}">`:`<div class="candidateAvatar" aria-hidden="true">${initial}</div>`}
+      <h3 class="candidateName">🔓 ${escapeHtml(album.pseudo)}, ${Number(album.age)} ans</h3>
+      <p class="candidateCity">📍 ${escapeHtml(album.city)} <span class="small">(ville approximative)</span></p>
+      ${profileMeta(album)}
+      ${album.bio?`<p class="bio">${escapeHtml(album.bio)}</p>`:''}
+      <h3>🔒 Photos privées</h3>
+      ${privateUrls.length?`<div class="photoGrid">${privateUrls.map((url,index)=>`<img src="${escapeHtml(url)}" alt="Photo privée approuvée ${index+1} de ${escapeHtml(album.pseudo)}">`).join('')}</div>`:'<div class="lockedBox">Aucune photo privée approuvée pour le moment.</div>'}
+      <h3>🎥 Vidéos privées</h3>
+      ${privateVideoUrls.length?`<div class="videoGrid">${privateVideoUrls.map((url,index)=>`<video controls playsinline preload="metadata" src="${escapeHtml(url)}" aria-label="Vidéo privée approuvée ${index+1} de ${escapeHtml(album.pseudo)}"></video>`).join('')}</div>`:'<div class="lockedBox">Aucune vidéo privée approuvée pour le moment.</div>'}
+      <div class="consentBox">🤝 Le propriétaire t’a accordé cet accès et peut le retirer en tout temps. Respecte sa vie privée : ne copie pas et ne partage pas ces médias.</div>
+      <button type="button" class="dangerGhost" data-block-album="${escapeHtml(album.profile_id)}">🚫 Bloquer ce profil</button>
+    </article>`);
+  }
+  box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-block-album]').forEach(btn=>{
+    btn.onclick=()=>{
+      const album=albums.find(item=>item.profile_id===btn.dataset.blockAlbum);
+      if(album) blockProfile(album,'matches');
     };
   });
 }
@@ -677,7 +810,7 @@ async function uploadVideo(file){
   try{duration=await readVideoDuration(file);}
   catch(err){showMsg('photoMsg',err.message,false);return;}
   if(duration>60.5){showMsg('photoMsg','Cette vidéo dépasse 60 secondes. Choisis une vidéo de 60 secondes ou moins.',false);return;}
-  if(!confirm('Ajouter cette vidéo privée? Elle restera en attente de modération et sera visible seulement après un match si elle est approuvée. Toutes les personnes filmées doivent être adultes et consentantes. Attention : le navigateur ne ré-encode pas la vidéo, donc ses métadonnées peuvent rester dans le fichier.')) return;
+  if(!confirm('Ajouter cette vidéo privée? Elle restera en attente de modération et sera visible après un match ou après acceptation d’une demande d’accès privé si elle est approuvée. Toutes les personnes filmées doivent être adultes et consentantes. Attention : le navigateur ne ré-encode pas la vidéo, donc ses métadonnées peuvent rester dans le fichier.')) return;
   btnBusy(true);
   const storagePath=`${currentUser.id}/private/${crypto.randomUUID()}.${format.ext}`;
   try{
@@ -696,7 +829,7 @@ async function uploadVideo(file){
       await client.storage.from('member-media').remove([storagePath]);
       throw error;
     }
-    showMsg('photoMsg','Vidéo privée envoyée. Elle est en attente de modération et ne sera visible qu’après un match si elle est approuvée.',true);
+    showMsg('photoMsg','Vidéo privée envoyée. Elle est en attente de modération et ne sera visible qu’après un match ou après acceptation d’une demande d’accès privé si elle est approuvée.',true);
     await loadOwnMedia();
   }catch(err){showMsg('photoMsg',friendlyError(err),false);}
   finally{btnBusy(false);}
