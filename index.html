@@ -21,6 +21,33 @@ main{max-width:520px;margin:auto;padding:22px 16px 48px}.logo{font-size:54px;tex
 button{width:100%;padding:14px;border:0;border-radius:14px;margin-top:16px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,#d90416,#ff5a1f);cursor:pointer}button.secondary{background:#333;border:1px solid #666}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tabs button{margin:0;background:#2a2a2f}.tabs button.active{background:linear-gradient(90deg,#d90416,#ff5a1f)}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.35}.check input{width:auto;margin-top:3px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chip{display:flex;gap:8px;align-items:center;background:#29292f;border:1px solid #555;border-radius:999px;padding:10px;font-weight:400;margin:0}.chip input{width:auto}
 .msg{padding:12px;border-radius:12px;margin-top:14px;display:none;line-height:1.4}.msg.ok{display:block;background:#123d22;border:1px solid #2ecc71}.msg.err{display:block;background:#4a1116;border:1px solid #ff2a2a}.small{color:#c9c9c9;font-size:14px;line-height:1.45}.hidden{display:none!important}.status{font-size:18px;font-weight:800}.badge{display:inline-block;padding:5px 10px;border-radius:999px;background:#ff2a2a;font-weight:800}
+
+main{padding-bottom:118px}
+button:disabled{opacity:.55;cursor:wait}
+#appNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;width:min(520px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px;background:#17171bd9;border:1px solid #ff2a2a66;border-radius:20px;box-shadow:0 14px 38px #000c;backdrop-filter:blur(12px)}
+#appNav.hidden{display:none!important}
+#appNav button{margin:0;padding:11px 6px;background:#2a2a2f;font-size:15px}
+#appNav button.active{background:linear-gradient(90deg,#d90416,#ff5a1f)}
+.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sectionHead h2{margin:0}.sectionHead button{width:auto;margin:0;padding:10px 13px;font-size:14px}
+.filterBox{display:flex;gap:10px;align-items:flex-start;background:#29292f;border:1px solid #555;border-radius:14px;padding:12px;margin:16px 0;line-height:1.4}
+.filterBox input{width:auto;margin-top:3px}.filterBox strong{display:block}
+.candidate,.matchCard{border:1px solid #ff2a2a55;background:#17171b;border-radius:20px;padding:16px;margin-top:16px}
+.candidatePhoto{width:100%;max-height:520px;object-fit:cover;border-radius:16px;display:block;background:#29292f}
+.candidateAvatar{height:230px;border-radius:16px;display:grid;place-items:center;font-size:92px;font-weight:900;color:#fff;background:radial-gradient(circle at 50% 35%,#ff5a1f,#d90416 48%,#3a0a0d 78%);text-shadow:0 8px 28px #000}
+.candidateName{font-size:28px;margin:16px 0 4px}.candidateCity{color:#ddd;margin:0 0 12px}.bio{line-height:1.5;color:#eee;white-space:pre-wrap}
+.tagList{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tag{background:#333;border:1px solid #666;border-radius:999px;padding:7px 10px;font-size:14px}
+.lockedBox,.consentBox,.emptyState{background:#29292f;border:1px solid #555;border-radius:14px;padding:14px;line-height:1.45;margin:14px 0}
+.consentBox{border-color:#ff2a2a88;background:#351116}.emptyState{text-align:center}.emptyIcon{font-size:48px}.compatibility{font-weight:900;color:#ff8a5c}
+.swipeActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dangerGhost{background:transparent;border:1px solid #ff2a2a88;color:#ffb3b3}
+.photoSection{border-top:1px solid #444;margin-top:22px;padding-top:8px}.photoGrid,.ownPhotoGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.photoGrid img,.ownPhoto img,.ownPhoto video{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;background:#29292f;display:block}
+.videoGrid{display:grid;gap:12px;margin:12px 0}.videoGrid video{width:100%;max-height:520px;border-radius:16px;background:#000}
+.ownPhoto{margin:0}.ownPhoto figcaption{font-size:13px;color:#ddd;margin:7px 0}.ownPhoto button{margin-top:4px;padding:10px;font-size:14px}
+.photoMissing{aspect-ratio:1/1;display:grid;place-items:center;background:#29292f;border-radius:14px;color:#bbb;text-align:center;padding:10px}
+.fileButton{display:block;text-align:center;padding:14px;border-radius:14px;margin-top:12px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,#d90416,#ff5a1f);cursor:pointer}
+.fileButton input{display:none}.rules{font-size:14px;line-height:1.5;color:#ddd}
+@media(max-width:380px){#appNav button{font-size:13px}.candidateName{font-size:24px}}
 </style>
 </head>
 <body>
@@ -50,7 +77,22 @@ button{width:100%;padding:14px;border:0;border-radius:14px;margin-top:16px;font-
 <button id="authSubmit" type="submit">Créer mon compte</button>
 <div id="authMsg" class="msg"></div>
 </form>
-<p class="small">Aucune adresse exacte. Aucune photo explicite publique. Ton profil doit être approuvé avant d’apparaître aux autres membres.</p>
+<p class="small">Aucune adresse exacte. Aucune photo explicite publique. Ton profil doit être approuvé avant d’apparaître aux autres membres. Les photos publiques et les médias privés sont aussi modérés avant d’être visibles.</p>
+</section>
+
+
+<section id="discoveryCard" class="card hidden">
+<div class="sectionHead"><h2>🔥 Découverte</h2><button id="refreshDiscovery" class="secondary" type="button">Actualiser</button></div>
+<label class="filterBox"><input id="sameDesiresFilter" type="checkbox"><span><strong>🔥 Mêmes envies</strong><span class="small">Montre seulement les profils qui affichent leurs envies et en partagent au moins une avec toi, pour protéger les envies privées.</span></span></label>
+<div id="discoveryMsg" class="msg"></div>
+<div id="discoveryContent"></div>
+</section>
+
+<section id="matchesCard" class="card hidden">
+<div class="sectionHead"><h2>❤️ Matchs</h2><button id="refreshMatches" class="secondary" type="button">Actualiser</button></div>
+<p class="small">Un match existe seulement si vous vous êtes aimés tous les deux. Ses envies, ses limites, ses photos privées approuvées et ses vidéos privées approuvées deviennent alors visibles.</p>
+<div id="matchesMsg" class="msg"></div>
+<div id="matchesContent"></div>
 </section>
 
 <section id="profileCard" class="card hidden">
@@ -91,59 +133,580 @@ button{width:100%;padding:14px;border:0;border-radius:14px;margin-top:16px;font-
 <button type="submit">Enregistrer mon profil</button>
 <div id="profileMsg" class="msg"></div>
 </form>
+
+<div class="photoSection">
+<h3>📸 Photos publiques</h3>
+<p class="small">Visibles seulement aux membres approuvés dans Découverte, après modération de chaque photo. Aucune photo explicite publique. Maximum 6 photos publiques. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
+<div id="publicPhotos"></div>
+<label class="fileButton mediaUploadButton">📸 Ajouter une photo publique<input id="publicPhotoInput" type="file" accept="image/*"></label>
+</div>
+<div class="photoSection">
+<h3>🔒 Photos privées</h3>
+<p class="small">Jamais dans Découverte. Visibles seulement après un match, après modération de chaque photo. Maximum 6 photos privées. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
+<div id="privatePhotos"></div>
+<label class="fileButton mediaUploadButton">🔒 Ajouter une photo privée<input id="privatePhotoInput" type="file" accept="image/*"></label>
+</div>
+<div class="photoSection">
+<h3>🎥 Vidéos privées</h3>
+<p class="small">Jamais publiques et jamais dans Découverte. Visibles seulement après un match, après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et 3 vidéos privées.</p>
+<p class="rules">Adultes de 18 ans et plus seulement. Toutes les personnes filmées doivent être adultes et consentantes. Aucun mineur, aucune vidéo volée ou non consentie. Attention : la vidéo n’est pas ré-encodée par le navigateur, donc ses métadonnées peuvent rester dans le fichier. Le nom original du fichier n’est pas conservé dans le chemin de stockage.</p>
+<div id="privateVideos"></div>
+<label class="fileButton mediaUploadButton">🎥 Ajouter une vidéo privée<input id="privateVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
+</div>
+<div id="photoMsg" class="msg"></div>
 <button id="logout" class="secondary" type="button">Se déconnecter</button>
 </section>
+
+<nav id="appNav" class="hidden" aria-label="Navigation principale">
+<button type="button" data-view="discovery">🔥 Découverte</button>
+<button type="button" data-view="matches">❤️ Matchs</button>
+<button type="button" data-view="profile">👤 Mon profil</button>
+</nav>
 </main>
 <script>
 const SUPABASE_URL='https://npqxigxemwpjgyqjltne.supabase.co';
 const SUPABASE_KEY='sb_publishable_u7Vh3S5vks2a-6pc3bY_cg_4_vIok8l';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let mode='signup';
+let currentUser=null;
+let currentProfile=null;
+let currentView='discovery';
+let discoveryQueue=[];
+let discoveryLoaded=false;
+let matchesLoaded=false;
+let phase2Available=null;
 const $=id=>document.getElementById(id);
 const desireOptions=['Discussion coquine','Rencontre discrète','Massage','Jeux de rôle','Domination douce','Soumission douce','Exhibition discrète','Voyeurisme','Fétichisme','Nouveautés à explorer'];
+const intentionLabels={discuter:'Discuter',rencontre:'Une rencontre',fantasme:'Explorer un fantasme',relation:'Une relation'};
+const discretionLabels={discret:'Discret','tres-discret':'Très discret',ouvert:'Ouvert'};
+const mediaStatusLabels={pending:'⏳ En attente de modération',approved:'✅ Approuvée',rejected:'❌ Refusée'};
 $('desires').innerHTML=desireOptions.map(d=>`<label class="chip"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
-function showMsg(id,text,ok){const el=$(id);el.textContent=text;el.className='msg '+(ok?'ok':'err');}
-function setMode(next){mode=next;$('tabSignup').classList.toggle('active',mode==='signup');$('tabLogin').classList.toggle('active',mode==='login');$('ageWrap').classList.toggle('hidden',mode!=='signup');$('authSubmit').textContent=mode==='signup'?'Créer mon compte':'Se connecter';$('password').autocomplete=mode==='signup'?'new-password':'current-password';}
+
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function showMsg(id,text,ok){
+  const el=$(id); if(!el)return;
+  el.textContent=text; el.className='msg '+(ok?'ok':'err');
+}
+function hideMsg(id){const el=$(id); if(el){el.textContent='';el.className='msg';}}
+function isPhase2Missing(error){
+  const text=`${error?.code||''} ${error?.message||''} ${error?.details||''}`.toLowerCase();
+  return text.includes('pgrst202')||text.includes('could not find the function')||text.includes('function public.')||text.includes('schema cache');
+}
+function friendlyError(error,fallback='Une erreur est arrivée. Réessaie dans un moment.'){
+  if(isPhase2Missing(error)) return 'La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’utiliser Découverte, les matchs, les photos et les vidéos privées.';
+  const message=String(error?.message||'');
+  if(/invalid login credentials/i.test(message)) return 'Courriel ou mot de passe incorrect.';
+  if(/email not confirmed/i.test(message)) return 'Confirme d’abord ton courriel, puis reviens te connecter.';
+  if(/duplicate key|already exists|unique/i.test(message)) return 'Ce pseudo est déjà utilisé. Choisis-en un autre.';
+  if(/row-level security|permission denied|not authorized/i.test(message)) return 'Cette action n’est pas autorisée pour ton compte présentement.';
+  if(/payload too large|file size|exceeded/i.test(message)) return 'Cette photo est trop lourde. Choisis une photo plus petite.';
+  if(/mime|invalid file type/i.test(message)) return 'Ce type de photo n’est pas accepté. Choisis une image JPG, PNG ou WebP.';
+  return fallback;
+}
+async function ensurePhase2(){
+  if(phase2Available!==null) return phase2Available;
+  const {error}=await client.rpc('phase2_ready');
+  phase2Available=!error;
+  return phase2Available;
+}
+function setMode(next){
+  mode=next;
+  $('tabSignup').classList.toggle('active',mode==='signup');
+  $('tabLogin').classList.toggle('active',mode==='login');
+  $('ageWrap').classList.toggle('hidden',mode!=='signup');
+  $('authSubmit').textContent=mode==='signup'?'Créer mon compte':'Se connecter';
+  $('password').autocomplete=mode==='signup'?'new-password':'current-password';
+}
 $('tabSignup').onclick=()=>setMode('signup');
 $('tabLogin').onclick=()=>setMode('login');
-$('authForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;
-try{
- if(mode==='signup'){
-  if(!$('ageConfirm').checked) throw new Error('Tu dois confirmer que tu as 18 ans ou plus.');
-  const {data,error}=await client.auth.signUp({email,password});
-  if(error) throw error;
-  if(!data.session){showMsg('authMsg','Compte créé. Vérifie ton courriel pour confirmer ton compte, puis reviens te connecter.',true);return;}
- }else{
-  const {error}=await client.auth.signInWithPassword({email,password});
-  if(error) throw error;
- }
- await loadProfile();
-}catch(err){showMsg('authMsg',err.message||'Une erreur est arrivée.',false);}
+$('authForm').onsubmit=async e=>{
+  e.preventDefault();
+  const email=$('email').value.trim(),password=$('password').value;
+  try{
+    if(mode==='signup'){
+      if(!$('ageConfirm').checked) throw new Error('Tu dois confirmer que tu as 18 ans ou plus.');
+      const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://enviessecretes.app/'}});
+      if(error) throw error;
+      if(!data.session){showMsg('authMsg','Compte créé. Vérifie ton courriel pour confirmer ton compte, puis reviens te connecter.',true);return;}
+    }else{
+      const {error}=await client.auth.signInWithPassword({email,password});
+      if(error) throw error;
+    }
+    await loadApp();
+  }catch(err){showMsg('authMsg',err.message&&err.message.includes('18 ans')?err.message:friendlyError(err),false);}
 };
-async function loadProfile(){
- const {data:{user}}=await client.auth.getUser();
- if(!user){$('authCard').classList.remove('hidden');$('profileCard').classList.add('hidden');return;}
- $('authCard').classList.add('hidden');$('profileCard').classList.remove('hidden');
- const {data,error}=await client.from('member_profiles').select('*').eq('id',user.id).maybeSingle();
- if(error){showMsg('profileMsg',error.message,false);return;}
- if(!data){$('profileStatus').textContent='Complète ton profil pour l’envoyer en modération.';return;}
- $('pseudo').value=data.pseudo||'';$('age').value=data.age||'';$('city').value=data.city||'';$('bio').value=data.bio||'';
- $('intention').value=data.intention;$('limits').value=data.limits_text||'';$('discretion').value=data.discretion;$('visibility').value=data.desires_visibility;
- document.querySelectorAll('#desires input').forEach(cb=>cb.checked=(data.desires||[]).includes(cb.value));
- const labels={pending:'⏳ Profil en attente d’approbation',approved:'✅ Profil approuvé',rejected:'❌ Profil refusé',suspended:'🚫 Profil suspendu'};
- $('profileStatus').textContent=labels[data.status]||data.status;
+
+function showView(view){
+  currentView=view;
+  const loggedIn=!!currentUser;
+  $('authCard').classList.toggle('hidden',loggedIn);
+  $('appNav').classList.toggle('hidden',!loggedIn);
+  $('discoveryCard').classList.toggle('hidden',!loggedIn||view!=='discovery');
+  $('matchesCard').classList.toggle('hidden',!loggedIn||view!=='matches');
+  $('profileCard').classList.toggle('hidden',!loggedIn||view!=='profile');
+  document.querySelectorAll('#appNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===view));
+  if(loggedIn&&view==='discovery'&&!discoveryLoaded) loadDiscovery();
+  if(loggedIn&&view==='matches'&&!matchesLoaded) loadMatches();
+  if(loggedIn&&view==='profile') loadOwnMedia();
 }
-$('profileForm').onsubmit=async e=>{e.preventDefault();
- const {data:{user}}=await client.auth.getUser();if(!user)return;
- const payload={id:user.id,pseudo:$('pseudo').value.trim(),age:Number($('age').value),city:$('city').value.trim(),bio:$('bio').value.trim(),intention:$('intention').value,desires:[...document.querySelectorAll('#desires input:checked')].map(x=>x.value),limits_text:$('limits').value.trim(),discretion:$('discretion').value,desires_visibility:$('visibility').value,status:'pending',role:'member'};
- const {error}=await client.from('member_profiles').upsert(payload);
- if(error){showMsg('profileMsg',error.message,false);return;}
- showMsg('profileMsg','Profil enregistré. Il est en attente d’approbation par la modération.',true);
- await loadProfile();
+document.querySelectorAll('#appNav button').forEach(btn=>btn.onclick=()=>showView(btn.dataset.view));
+
+async function loadApp(){
+  const {data:{user}}=await client.auth.getUser();
+  currentUser=user||null;
+  if(!currentUser){
+    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;phase2Available=null;
+    showView('discovery');
+    return;
+  }
+  const {data,error}=await client.from('member_profiles').select('*').eq('id',currentUser.id).maybeSingle();
+  if(error){showMsg('profileMsg',friendlyError(error),false);}
+  currentProfile=data||null;
+  fillProfileForm();
+  const approved=currentProfile?.status==='approved';
+  showView(approved?'discovery':'profile');
+}
+function fillProfileForm(){
+  const data=currentProfile;
+  if(!data){
+    $('profileStatus').textContent='Complète ton profil pour l’envoyer en modération.';
+    return;
+  }
+  $('pseudo').value=data.pseudo||'';$('age').value=data.age||'';$('city').value=data.city||'';$('bio').value=data.bio||'';
+  $('intention').value=data.intention;$('limits').value=data.limits_text||'';$('discretion').value=data.discretion;$('visibility').value=data.desires_visibility;
+  document.querySelectorAll('#desires input').forEach(cb=>cb.checked=(data.desires||[]).includes(cb.value));
+  const labels={pending:'⏳ Profil en attente d’approbation',approved:'✅ Profil approuvé',rejected:'❌ Profil refusé',suspended:'🚫 Profil suspendu'};
+  $('profileStatus').textContent=labels[data.status]||data.status;
+}
+$('profileForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!currentUser)return;
+  const fields={
+    pseudo:$('pseudo').value.trim(),
+    age:Number($('age').value),
+    city:$('city').value.trim(),
+    bio:$('bio').value.trim(),
+    intention:$('intention').value,
+    desires:[...document.querySelectorAll('#desires input:checked')].map(x=>x.value),
+    limits_text:$('limits').value.trim(),
+    discretion:$('discretion').value,
+    desires_visibility:$('visibility').value
+  };
+  try{
+    // Relire l’état réel avant d’écrire : une modification ne doit jamais
+    // rétrograder le rôle ou le statut déjà accordés par la modération.
+    const {data:existing,error:readError}=await client.from('member_profiles')
+      .select('id,status,role').eq('id',currentUser.id).maybeSingle();
+    if(readError) throw readError;
+    let result;
+    if(existing){
+      result=await client.from('member_profiles').update(fields).eq('id',currentUser.id);
+    }else{
+      result=await client.from('member_profiles').insert({id:currentUser.id,...fields,status:'pending',role:'member'});
+    }
+    if(result.error) throw result.error;
+    discoveryLoaded=false;matchesLoaded=false;
+    await loadApp();
+    showView('profile');
+    const status=currentProfile?.status;
+    const message=status==='approved'
+      ? 'Profil enregistré. Il reste approuvé.'
+      : status==='pending'
+        ? 'Profil enregistré. Il est en attente d’approbation par la modération.'
+        : 'Profil enregistré. Ton statut actuel est conservé.';
+    showMsg('profileMsg',message,true);
+  }catch(err){showMsg('profileMsg',friendlyError(err),false);}
 };
-$('logout').onclick=async()=>{await client.auth.signOut();await loadProfile();};
-client.auth.onAuthStateChange(()=>loadProfile());
-loadProfile();
+$('logout').onclick=async()=>{await client.auth.signOut();await loadApp();};
+
+async function signedPhotoUrl(path){
+  if(!path) return '';
+  const {data,error}=await client.storage.from('member-media').createSignedUrl(path,3600);
+  return error?'':(data?.signedUrl||'');
+}
+async function signedPhotoUrls(paths){
+  const clean=(paths||[]).filter(Boolean);
+  if(!clean.length) return [];
+  const {data,error}=await client.storage.from('member-media').createSignedUrls(clean,3600);
+  if(error||!data) return [];
+  return data.map(item=>item.signedUrl||'').filter(Boolean);
+}
+function chips(values,emptyText){
+  if(!values?.length) return `<p class="small">${escapeHtml(emptyText)}</p>`;
+  return `<div class="tagList">${values.map(value=>`<span class="tag">${escapeHtml(value)}</span>`).join('')}</div>`;
+}
+function profileMeta(profile){
+  return `<div class="tagList">
+    <span class="tag">🎯 ${escapeHtml(intentionLabels[profile.intention]||profile.intention)}</span>
+    <span class="tag">🤫 ${escapeHtml(discretionLabels[profile.discretion]||profile.discretion)}</span>
+  </div>`;
+}
+
+async function loadDiscovery(){
+  const box=$('discoveryContent');
+  hideMsg('discoveryMsg');
+  if(currentProfile?.status!=='approved'){
+    discoveryLoaded=true;
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⏳</div><h3>Profil en attente d’approbation</h3><p>Ton profil doit être approuvé par la modération avant de voir les autres membres ou d’apparaître en Découverte.</p></div>`;
+    return;
+  }
+  box.innerHTML='<p class="small">Chargement des profils…</p>';
+  if(!(await ensurePhase2())){
+    discoveryLoaded=true;
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>Découverte bientôt disponible</h3><p>La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’utiliser Découverte, les matchs, les photos et les vidéos privées.</p></div>`;
+    return;
+  }
+  const sameDesires=$('sameDesiresFilter').checked;
+  const {data,error}=await client.rpc('discovery_profiles',{p_same_desires:sameDesires,p_limit:20});
+  discoveryLoaded=true;
+  if(error){
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⚠️</div><h3>Découverte indisponible</h3><p>${escapeHtml(friendlyError(error))}</p></div>`;
+    return;
+  }
+  discoveryQueue=data||[];
+  await renderCandidate();
+}
+async function renderCandidate(){
+  const box=$('discoveryContent');
+  const candidate=discoveryQueue[0];
+  if(!candidate){
+    const filtered=$('sameDesiresFilter').checked;
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>${filtered?'Aucun profil avec les mêmes envies visibles':'Tu as vu tous les profils disponibles'}</h3><p>${filtered?'Le filtre protège les envies privées : il montre seulement les profils qui affichent leurs envies et en partagent au moins une avec toi.':'Reviens plus tard : de nouveaux profils approuvés pourront apparaître ici.'}</p><button type="button" class="secondary" onclick="refreshDiscovery()">Actualiser</button></div>`;
+    return;
+  }
+  const photoUrl=await signedPhotoUrl(candidate.public_photo_path);
+  const initial=escapeHtml((candidate.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+  let desiresHtml='';
+  if(candidate.desires_visibility==='profil'){
+    desiresHtml=`<h3>🔥 Ses envies</h3>${chips(candidate.visible_desires,'Aucune envie affichée pour le moment.')}`;
+    if(candidate.common_desires?.length){
+      desiresHtml+=`<h3>✨ Envies communes</h3>${chips(candidate.common_desires,'')}`;
+    }
+    if(candidate.compatibility_percent!==null&&candidate.compatibility_percent!==undefined){
+      desiresHtml+=`<p class="compatibility">${Number(candidate.compatibility_percent)} % de compatibilité selon les envies affichées</p>`;
+    }
+  }else{
+    desiresHtml='<div class="lockedBox">🔒 Envies visibles après un match</div>';
+  }
+  box.innerHTML=`
+    <article class="candidate">
+      ${photoUrl?`<img class="candidatePhoto" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(candidate.pseudo)}">`:`<div class="candidateAvatar" aria-hidden="true">${initial}</div>`}
+      <h3 class="candidateName">${escapeHtml(candidate.pseudo)}, ${Number(candidate.age)} ans</h3>
+      <p class="candidateCity">📍 ${escapeHtml(candidate.city)} <span class="small">(ville approximative)</span></p>
+      ${profileMeta(candidate)}
+      ${candidate.bio?`<p class="bio">${escapeHtml(candidate.bio)}</p>`:'<p class="small">Aucune présentation pour le moment.</p>'}
+      ${desiresHtml}
+      <div class="swipeActions">
+        <button type="button" class="secondary" id="passButton">✕ Passer</button>
+        <button type="button" id="likeButton">❤️ J’aime</button>
+      </div>
+      <button type="button" class="dangerGhost" id="blockCandidateButton">🚫 Bloquer ce profil</button>
+    </article>`;
+  $('passButton').onclick=()=>swipeCandidate('pass');
+  $('likeButton').onclick=()=>swipeCandidate('like');
+  $('blockCandidateButton').onclick=()=>blockProfile(candidate,'discovery');
+}
+async function refreshDiscovery(){discoveryLoaded=false;await loadDiscovery();}
+$('sameDesiresFilter').onchange=refreshDiscovery;
+$('refreshDiscovery').onclick=refreshDiscovery;
+
+async function swipeCandidate(action){
+  const candidate=discoveryQueue[0];
+  if(!candidate)return;
+  document.querySelectorAll('#discoveryContent button').forEach(btn=>btn.disabled=true);
+  const {data,error}=await client.rpc('swipe_profile',{p_target_id:candidate.profile_id,p_action:action});
+  if(error){
+    showMsg('discoveryMsg',friendlyError(error),false);
+    document.querySelectorAll('#discoveryContent button').forEach(btn=>btn.disabled=false);
+    return;
+  }
+  discoveryQueue.shift();
+  const matched=Array.isArray(data)?data[0]?.matched:data?.matched;
+  if(action==='like'&&matched){
+    matchesLoaded=false;
+    showMsg('discoveryMsg',`❤️ C’est un match avec ${candidate.pseudo}! Vous vous êtes aimés tous les deux. Va voir tes matchs pour découvrir ses envies et ses limites.`,true);
+  }else if(action==='like'){
+    showMsg('discoveryMsg','❤️ J’aime envoyé. Si cette personne t’aime aussi, ce sera un match.',true);
+  }else{
+    hideMsg('discoveryMsg');
+  }
+  if(discoveryQueue.length) await renderCandidate();
+  else await loadDiscovery();
+}
+async function blockProfile(profile,fromView){
+  if(!confirm(`Bloquer ${profile.pseudo}? Vous ne vous verrez plus et un match existant sera retiré.`)) return;
+  const {error}=await client.rpc('block_profile',{p_target_id:profile.profile_id});
+  if(error){
+    showMsg(fromView==='matches'?'matchesMsg':'discoveryMsg',friendlyError(error),false);
+    return;
+  }
+  matchesLoaded=false;
+  if(fromView==='discovery'){
+    discoveryQueue=discoveryQueue.filter(item=>item.profile_id!==profile.profile_id);
+    showMsg('discoveryMsg','Profil bloqué. Il ne réapparaîtra plus dans ta Découverte.',true);
+    if(discoveryQueue.length) await renderCandidate(); else await loadDiscovery();
+  }else{
+    showMsg('matchesMsg','Profil bloqué. Le match a été retiré.',true);
+    await loadMatches();
+  }
+}
+
+async function loadMatches(){
+  const box=$('matchesContent');
+  hideMsg('matchesMsg');
+  if(currentProfile?.status!=='approved'){
+    matchesLoaded=true;
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⏳</div><h3>Profil en attente d’approbation</h3><p>Ton profil doit être approuvé avant de pouvoir créer ou voir des matchs.</p></div>`;
+    return;
+  }
+  box.innerHTML='<p class="small">Chargement de tes matchs…</p>';
+  if(!(await ensurePhase2())){
+    matchesLoaded=true;
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">❤️</div><h3>Matchs bientôt disponibles</h3><p>La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’utiliser Découverte, les matchs, les photos et les vidéos privées.</p></div>`;
+    return;
+  }
+  const {data,error}=await client.rpc('list_matches');
+  matchesLoaded=true;
+  if(error){
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⚠️</div><h3>Matchs indisponibles</h3><p>${escapeHtml(friendlyError(error))}</p></div>`;
+    return;
+  }
+  if(!data?.length){
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">❤️</div><h3>Aucun match pour le moment</h3><p>Va dans Découverte et touche J’aime. Un match apparaît seulement si vous vous aimez tous les deux.</p></div>`;
+    return;
+  }
+  const cards=[];
+  for(const match of data){
+    const publicUrl=await signedPhotoUrl(match.public_photo_path);
+    const privateUrls=await signedPhotoUrls(match.private_photo_paths||[]);
+    const privateVideoUrls=await signedPhotoUrls(match.private_video_paths||[]);
+    const initial=escapeHtml((match.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+    cards.push(`
+      <article class="matchCard">
+        ${publicUrl?`<img class="candidatePhoto" src="${escapeHtml(publicUrl)}" alt="Photo publique approuvée de ${escapeHtml(match.pseudo)}">`:`<div class="candidateAvatar" aria-hidden="true">${initial}</div>`}
+        <h3 class="candidateName">❤️ ${escapeHtml(match.pseudo)}, ${Number(match.age)} ans</h3>
+        <p class="candidateCity">📍 ${escapeHtml(match.city)} <span class="small">(ville approximative)</span></p>
+        ${profileMeta(match)}
+        ${match.bio?`<p class="bio">${escapeHtml(match.bio)}</p>`:''}
+        <h3>🔥 Ses envies</h3>
+        ${chips(match.desires,'Aucune envie précisée pour le moment.')}
+        ${match.common_desires?.length?`<h3>✨ Envies communes</h3>${chips(match.common_desires,'')}`:''}
+        <h3>🛑 Ses limites</h3>
+        <p class="bio">${escapeHtml(match.limits_text||'Aucune limite précisée. Demande toujours avant de proposer quoi que ce soit.')}</p>
+        <h3>🔒 Photos privées</h3>
+        ${privateUrls.length?`<div class="photoGrid">${privateUrls.map((url,index)=>`<img src="${escapeHtml(url)}" alt="Photo privée approuvée ${index+1} de ${escapeHtml(match.pseudo)}">`).join('')}</div>`:'<div class="lockedBox">🔒 Aucune photo privée approuvée pour le moment.</div>'}
+        <h3>🎥 Vidéos privées</h3>
+        ${privateVideoUrls.length?`<div class="videoGrid">${privateVideoUrls.map((url,index)=>`<video controls playsinline preload="metadata" src="${escapeHtml(url)}" aria-label="Vidéo privée approuvée ${index+1} de ${escapeHtml(match.pseudo)}"></video>`).join('')}</div>`:'<div class="lockedBox">🔒 Aucune vidéo privée approuvée pour le moment.</div>'}
+        <div class="consentBox">🤝 Consentement d’abord : un match n’est pas un oui automatique. Respecte ses limites, demande clairement et accepte un non sans insister.</div>
+        <p class="small">Le chat privé viendra dans une prochaine phase.</p>
+        <button type="button" class="dangerGhost" data-block-match="${escapeHtml(match.profile_id)}">🚫 Bloquer ce profil</button>
+      </article>`);
+  }
+  box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-block-match]').forEach(btn=>{
+    btn.onclick=()=>{
+      const match=data.find(item=>item.profile_id===btn.dataset.blockMatch);
+      if(match) blockProfile(match,'matches');
+    };
+  });
+}
+$('refreshMatches').onclick=async()=>{matchesLoaded=false;await loadMatches();};
+
+async function loadOwnMedia(){
+  if(!currentUser) return;
+  const publicBox=$('publicPhotos'),privateBox=$('privatePhotos'),videoBox=$('privateVideos');
+  if(!(await ensurePhase2())){
+    const html='<div class="lockedBox">Photos bientôt disponibles : la phase 2 doit d’abord être activée dans Supabase.</div>';
+    publicBox.innerHTML=html;privateBox.innerHTML=html;videoBox.innerHTML=html;
+    return;
+  }
+  const {data,error}=await client.from('member_media')
+    .select('id,media_type,visibility,status,storage_path,duration_seconds,created_at')
+    .eq('owner_id',currentUser.id)
+    .order('created_at',{ascending:true});
+  if(error){
+    const html=`<p class="small">${escapeHtml(friendlyError(error))}</p>`;
+    publicBox.innerHTML=html;privateBox.innerHTML=html;videoBox.innerHTML=html;
+    return;
+  }
+  await renderOwnMediaSection(publicBox,(data||[]).filter(media=>media.media_type==='photo'&&media.visibility==='public'),'photo publique');
+  await renderOwnMediaSection(privateBox,(data||[]).filter(media=>media.media_type==='photo'&&media.visibility==='private'),'photo privée');
+  await renderOwnMediaSection(videoBox,(data||[]).filter(media=>media.media_type==='video'&&media.visibility==='private'),'vidéo privée');
+}
+async function renderOwnMediaSection(box,items,label){
+  if(!items.length){
+    box.innerHTML=`<div class="lockedBox">Aucune ${label} pour le moment.</div>`;
+    return;
+  }
+  const urls=await signedPhotoUrls(items.map(item=>item.storage_path));
+  box.innerHTML=`<div class="ownPhotoGrid">${items.map((item,index)=>`
+    <figure class="ownPhoto">
+      ${urls[index]
+        ? (item.media_type==='video'
+          ? `<video controls playsinline preload="metadata" src="${escapeHtml(urls[index])}" aria-label="Ta vidéo privée ${index+1}"></video>`
+          : `<img src="${escapeHtml(urls[index])}" alt="Ta ${label} ${index+1}">`)
+        : '<div class="photoMissing">Média indisponible</div>'}
+      <figcaption>${escapeHtml(mediaStatusLabels[item.status]||item.status)}${item.media_type==='video'&&item.duration_seconds?` · ${Number(item.duration_seconds)} s`:''}</figcaption>
+      <button type="button" class="dangerGhost" data-delete-media="${escapeHtml(item.id)}" data-media-path="${escapeHtml(item.storage_path)}">Supprimer</button>
+    </figure>`).join('')}</div>`;
+  box.querySelectorAll('[data-delete-media]').forEach(btn=>{
+    btn.onclick=()=>deleteOwnMedia(btn.dataset.deleteMedia,btn.dataset.mediaPath);
+  });
+}
+async function deleteOwnMedia(photoId,storagePath){
+  if(!confirm('Supprimer ce média définitivement?')) return;
+  btnBusy(true);
+  try{
+    const {error:storageError}=await client.storage.from('member-media').remove([storagePath]);
+    if(storageError) throw storageError;
+    const {error}=await client.from('member_media').delete().eq('id',photoId).eq('owner_id',currentUser.id);
+    if(error) throw error;
+    discoveryLoaded=false;matchesLoaded=false;
+    showMsg('photoMsg','Média supprimé.',true);
+    await loadOwnMedia();
+  }catch(err){showMsg('photoMsg',friendlyError(err),false);}
+  finally{btnBusy(false);}
+}
+function btnBusy(busy){
+  document.querySelectorAll('.mediaUploadButton').forEach(btn=>btn.disabled=busy);
+}
+async function preparePhoto(file){
+  if(!file.type.startsWith('image/')) throw new Error('Choisis un fichier image.');
+  if(file.size>15*1024*1024) throw new Error('Cette photo dépasse 15 Mo avant préparation. Choisis une photo plus petite.');
+  let bitmap=null;
+  try{
+    bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+  }catch(_){
+    bitmap=await new Promise((resolve,reject)=>{
+      const url=URL.createObjectURL(file);
+      const img=new Image();
+      img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};
+      img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Impossible de lire cette photo.'));};
+      img.src=url;
+    });
+  }
+  const sourceWidth=bitmap.width,sourceHeight=bitmap.height;
+  let maxDimension=1600;
+  let quality=0.82;
+  let blob=null;
+  for(let attempt=0;attempt<5;attempt++){
+    const scale=Math.min(1,maxDimension/Math.max(sourceWidth,sourceHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(sourceWidth*scale));
+    canvas.height=Math.max(1,Math.round(sourceHeight*scale));
+    const context=canvas.getContext('2d');
+    context.fillStyle='#111';context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+    if(blob&&blob.size<=5*1024*1024) break;
+    quality=Math.max(0.55,quality-0.12);
+    maxDimension=Math.round(maxDimension*0.8);
+  }
+  if(bitmap.close) bitmap.close();
+  if(!blob||blob.size>5*1024*1024) throw new Error('Cette photo reste trop lourde après préparation. Choisis une photo plus petite.');
+  return blob;
+}
+async function uploadPhoto(file,visibility){
+  if(!currentUser||!file) return;
+  if(!(await ensurePhase2())){
+    showMsg('photoMsg','La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’ajouter des photos ou des vidéos.',false);
+    return;
+  }
+  const label=visibility==='public'?'publique':'privée';
+  if(!confirm(`Ajouter cette photo ${label}? Elle restera en attente de modération et ne sera visible à personne d’autre avant approbation. Aucune photo explicite publique.`)) return;
+  btnBusy(true);
+  let storagePath='';
+  try{
+    const blob=await preparePhoto(file);
+    storagePath=`${currentUser.id}/${visibility}/${crypto.randomUUID()}.jpg`;
+    const {error:uploadError}=await client.storage.from('member-media')
+      .upload(storagePath,blob,{contentType:'image/jpeg',upsert:false});
+    if(uploadError) throw uploadError;
+    const {error}=await client.from('member_media').insert({
+      owner_id:currentUser.id,
+      media_type:'photo',
+      visibility,
+      status:'pending',
+      storage_path:storagePath
+    });
+    if(error){
+      await client.storage.from('member-media').remove([storagePath]);
+      throw error;
+    }
+    showMsg('photoMsg',`Photo ${label} envoyée. Elle est en attente de modération et n’est pas encore visible aux autres membres.`,true);
+    await loadOwnMedia();
+  }catch(err){
+    showMsg('photoMsg',err.message&&/photo|image|Mo/i.test(err.message)?err.message:friendlyError(err),false);
+  }finally{btnBusy(false);}
+}
+
+function videoExtension(file){
+  const name=file.name.toLowerCase();
+  if(file.type==='video/mp4'||name.endsWith('.mp4')) return {ext:'mp4',type:'video/mp4'};
+  if(file.type==='video/webm'||name.endsWith('.webm')) return {ext:'webm',type:'video/webm'};
+  if(file.type==='video/quicktime'||name.endsWith('.mov')) return {ext:'mov',type:'video/quicktime'};
+  return null;
+}
+async function readVideoDuration(file){
+  return await new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const video=document.createElement('video');
+    video.preload='metadata';video.muted=true;video.playsInline=true;
+    video.onloadedmetadata=()=>{
+      const duration=video.duration;
+      URL.revokeObjectURL(url);
+      if(!Number.isFinite(duration)||duration<=0) reject(new Error('Impossible de lire la durée de cette vidéo.'));
+      else resolve(duration);
+    };
+    video.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Impossible de lire cette vidéo. Utilise un fichier MP4, WebM ou MOV.'));};
+    video.src=url;
+  });
+}
+async function uploadVideo(file){
+  if(!currentUser||!file) return;
+  if(!(await ensurePhase2())){
+    showMsg('photoMsg','La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’ajouter des vidéos privées.',false);
+    return;
+  }
+  const format=videoExtension(file);
+  if(!format){showMsg('photoMsg','Format refusé. Utilise une vidéo MP4, WebM ou MOV.',false);return;}
+  if(file.size>25*1024*1024){showMsg('photoMsg','Cette vidéo dépasse 25 Mo. Choisis une vidéo plus courte ou plus légère.',false);return;}
+  let duration;
+  try{duration=await readVideoDuration(file);}
+  catch(err){showMsg('photoMsg',err.message,false);return;}
+  if(duration>60.5){showMsg('photoMsg','Cette vidéo dépasse 60 secondes. Choisis une vidéo de 60 secondes ou moins.',false);return;}
+  if(!confirm('Ajouter cette vidéo privée? Elle restera en attente de modération et sera visible seulement après un match si elle est approuvée. Toutes les personnes filmées doivent être adultes et consentantes. Attention : le navigateur ne ré-encode pas la vidéo, donc ses métadonnées peuvent rester dans le fichier.')) return;
+  btnBusy(true);
+  const storagePath=`${currentUser.id}/private/${crypto.randomUUID()}.${format.ext}`;
+  try{
+    const {error:uploadError}=await client.storage.from('member-media')
+      .upload(storagePath,file,{contentType:format.type,upsert:false});
+    if(uploadError) throw uploadError;
+    const {error}=await client.from('member_media').insert({
+      owner_id:currentUser.id,
+      media_type:'video',
+      visibility:'private',
+      status:'pending',
+      storage_path:storagePath,
+      duration_seconds:Math.min(60,Math.max(1,Math.ceil(duration)))
+    });
+    if(error){
+      await client.storage.from('member-media').remove([storagePath]);
+      throw error;
+    }
+    showMsg('photoMsg','Vidéo privée envoyée. Elle est en attente de modération et ne sera visible qu’après un match si elle est approuvée.',true);
+    await loadOwnMedia();
+  }catch(err){showMsg('photoMsg',friendlyError(err),false);}
+  finally{btnBusy(false);}
+}
+$('publicPhotoInput').onchange=async e=>{await uploadPhoto(e.target.files[0],'public');e.target.value='';};
+$('privatePhotoInput').onchange=async e=>{await uploadPhoto(e.target.files[0],'private');e.target.value='';};
+$('privateVideoInput').onchange=async e=>{await uploadVideo(e.target.files[0]);e.target.value='';};
+
+client.auth.onAuthStateChange(()=>{setTimeout(loadApp,0);});
+loadApp();
 </script>
 <script>
 let installPrompt=null;
