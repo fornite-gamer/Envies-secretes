@@ -418,6 +418,7 @@ let currentView='discovery';
 let discoveryQueue=[];
 let discoveryLoaded=false;
 let matchesLoaded=false;
+let matchesLoading=null;
 let phase2Available=null;
 let phase3Available=null;
 let phase4Available=null;
@@ -872,7 +873,9 @@ function showView(view){
   $('adminCard').classList.toggle('hidden',!loggedIn||view!=='admin'||!isTeamMember());
   document.querySelectorAll('#appNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===view));
   if(loggedIn&&view==='discovery'&&!discoveryLoaded) loadDiscovery();
-  if(loggedIn&&view==='matches'&&!matchesLoaded) loadMatches();
+  // Toujours relire Matchs/Qui m’a aimé : un J’aime peut arriver depuis un
+  // autre appareil pendant que cette page reste ouverte.
+  if(loggedIn&&view==='matches') loadMatches();
   if(loggedIn&&view==='messages'){
     if(activeConversation) loadChatMessages(true);
     else if(!conversationsLoaded) loadConversations();
@@ -1269,6 +1272,12 @@ async function blockProfile(profile,fromView){
 }
 
 async function loadMatches(){
+  if(matchesLoading) return matchesLoading;
+  matchesLoading=loadMatchesInternal();
+  try{return await matchesLoading;}
+  finally{matchesLoading=null;}
+}
+async function loadMatchesInternal(){
   const box=$('matchesContent');
   const requestsBox=$('privateRequestsContent');
   const albumsBox=$('privateAlbumsContent');
@@ -1788,6 +1797,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden||!currentUser) return;
   if(currentView==='messages'&&activeConversation) loadChatMessages(false);
   else if(currentView==='messages') loadConversations();
+  else if(currentView==='matches') loadMatches();
   else refreshUnreadCount();
 });
 $('refreshMessages').onclick=async()=>{conversationsLoaded=false;conversationsSignature='';await loadConversations();};
