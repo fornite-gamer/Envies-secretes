@@ -608,6 +608,13 @@ function swipeError(error){
   const {code,message}=cleanErrorDetail(error);
   return `Erreur J’aime${code?` (${code})`:''} : ${message||friendly}`;
 }
+function chatError(error){
+  if(isPhase4Missing(error)) return 'Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.';
+  const friendly=friendlyError(error);
+  if(friendly!=='Une erreur est arrivée. Réessaie dans un moment.') return friendly;
+  const {code,message}=cleanErrorDetail(error);
+  return `Erreur chat${code?` (${code})`:''} : ${message||friendly}`;
+}
 async function ensurePhase2(){
   if(phase2Available!==null) return phase2Available;
   const {error}=await client.rpc('phase2_ready');
@@ -1597,7 +1604,7 @@ async function loadConversations(){
       phase4Available=false;
       box.innerHTML='<div class="emptyState"><div class="emptyIcon">💬</div><h3>Chat pas encore activé</h3><p>Le script phase4.sql doit être exécuté dans Supabase avant d’utiliser le chat.</p></div>';
     }else{
-      box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⚠️</div><h3>Messages indisponibles</h3><p>${escapeHtml(friendlyError(error))}</p></div>`;
+      box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⚠️</div><h3>Messages indisponibles</h3><p>${escapeHtml(chatError(error))}</p></div>`;
     }
     return;
   }
@@ -1698,22 +1705,34 @@ async function loadChatMessages(forceScroll=false){
     }
     $('chatSend').disabled=false;
     const profileId=activeConversation.profile_id;
-    const {data,error}=await client.rpc('list_messages',{p_other_id:profileId,p_limit:100});
+    let {data,error}=await client.rpc('list_messages',{p_other_id:profileId,p_limit:100});
+    if(error&&!isPhase4Missing(error)){
+      // Au retour dans l’onglet, un premier appel peut échouer pendant le
+      // rafraîchissement de session/réseau. Un seul réessai silencieux évite
+      // d’afficher une fausse erreur si le polling suivant réussit.
+      await new Promise(resolve=>setTimeout(resolve,900));
+      if(!activeConversation||activeConversation.profile_id!==profileId) return;
+      await client.auth.getSession().catch(()=>null);
+      ({data,error}=await client.rpc('list_messages',{p_other_id:profileId,p_limit:100}));
+    }
     if(!activeConversation||activeConversation.profile_id!==profileId) return;
     if(error){
       if(isPhase4Missing(error)) phase4Available=false;
-      showMsg('chatMsg',isPhase4Missing(error)
-        ? 'Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.'
-        : friendlyError(error),false);
+      showMsg('chatMsg',chatError(error),false);
       $('chatSend').disabled=true;
       return;
     }
+    hideMsg('chatMsg');
+    $('chatSend').disabled=false;
     chatMessages=data||[];
     renderChatMessages(forceScroll);
     const hasUnread=chatMessages.some(message=>!message.is_mine&&!message.read_at);
     if(hasUnread&&currentView==='messages'&&!document.hidden){
       const {error:readError}=await client.rpc('mark_conversation_read',{p_other_id:profileId});
-      if(!readError){
+      if(readError){
+        showMsg('chatMsg',chatError(readError),false);
+      }else{
+        hideMsg('chatMsg');
         conversationsLoaded=false;conversationsSignature='';
         refreshUnreadCount();
       }
@@ -1751,9 +1770,7 @@ async function sendChatMessage(){
     await loadChatMessages(true);
     input.focus();
   }catch(err){
-    showMsg('chatMsg',isPhase4Missing(err)
-      ? 'Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.'
-      : friendlyError(err),false);
+    showMsg('chatMsg',chatError(err),false);
   }finally{
     button.disabled=false;
   }
@@ -1768,9 +1785,7 @@ async function unmatchConversation(){
   }
   const {error}=await client.rpc('unmatch_profile',{p_other_id:conversation.profile_id});
   if(error){
-    showMsg('chatMsg',isPhase4Missing(error)
-      ? 'Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.'
-      : friendlyError(error),false);
+    showMsg('chatMsg',chatError(error),false);
     return;
   }
   activeConversation=null;chatMessages=[];chatSignature='';
