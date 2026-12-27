@@ -26,9 +26,12 @@ Exécuter les scripts dans l’ordre dans le SQL Editor du projet Supabase sépa
 2. `supabase/phase2.sql`
 3. `supabase/phase3.sql`
 4. `supabase/phase4.sql`
+5. `supabase/phase5.sql`
 
 La phase 2 ajoute la découverte, les J’aime, les matchs, les blocages et les médias. Les nouvelles photos et vidéos restent en attente jusqu’à leur approbation par l’administration ou la modération.
 
 La phase 3 ajoute la section Administration (tableau de bord, profils en attente, membres et rôles, médias en attente, signalements confidentiels et journal de modération). Un membre ordinaire ne voit pas l’onglet Admin et les actions sont revérifiées côté serveur. Avant l’exécution de `phase3.sql`, l’onglet Admin affiche que l’administration n’est pas encore activée.
 
 La phase 4 ajoute l’onglet Messages et le chat texte après un match. Une conversation existe seulement si les deux profils sont approuvés, si le match réciproque est actif et s’il n’y a aucun blocage. Les messages sont limités à 1000 caractères et à 20 envois par minute par membre. Bloquer ou retirer le match rend l’historique inaccessible aux deux membres sans le détruire physiquement. Avant l’exécution de `phase4.sql`, Messages affiche « Chat pas encore activé ». Le signalement depuis le chat ne copie pas automatiquement les messages dans le signalement.
+
+La phase 5 ajoute la section ⭐ Premium à 14,99 $/mois : J’aime illimités (gratuit : 20 par 24 heures), voir qui t’a aimé, filtres avancés par ville approximative et envie affichée, profil mis en avant à compatibilité égale, badge Premium, limites médias augmentées (12 photos publiques, 12 photos privées, 6 vidéos privées, toujours modérées) et demandes d’accès privé affichées en priorité. Avant l’exécution de `phase5.sql`, la section affiche « Premium pas encore activé ». Aucun paiement réel n’est branché pour le moment : le bouton indique « Paiement bientôt disponible », aucune carte n’est collectée et aucun renouvellement automatique n’est actif. L’administrateur peut donner ou retirer Premium manuellement depuis Admin > Membres pour tester. Le fournisseur de paiement adapté aux rencontres adultes au Canada, la devise, les taxes et les conditions restent à confirmer avant l’ouverture des paiements.

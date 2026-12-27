@@ -87,6 +87,16 @@ button:disabled{opacity:.55;cursor:wait}
 .chatActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.chatActions button{margin:0;padding:12px 7px;font-size:14px}.chatActions .wide{grid-column:1/-1}
 .privateChoices{display:grid;gap:10px;margin:14px 0}.privateChoice{display:flex;gap:12px;align-items:flex-start;background:#29292f;border:1px solid #ff2a2a66;border-radius:14px;padding:14px;line-height:1.4;cursor:pointer}
 .privateChoice input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#ff2a2a}.privateChoice strong{display:block;font-size:17px}.privateChoice span span{color:#d8d8d8;font-size:14px}
+.premiumBadge{display:inline-block;padding:4px 9px;border-radius:999px;background:linear-gradient(90deg,#ffb300,#ff5a1f);color:#1d1000;font-size:13px;font-weight:900;vertical-align:middle}
+.premiumBox{border:1px solid #ffb30099;background:linear-gradient(160deg,#3a2408,#241016 58%,#17171b);border-radius:20px;padding:18px;margin:18px 0}
+.premiumPrice{font-size:34px;font-weight:900;color:#ffb74d}.premiumGrid{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0}
+@media(min-width:460px){.premiumGrid{grid-template-columns:1fr 1fr}}
+.planCard{background:#17171bd9;border:1px solid #666;border-radius:16px;padding:15px}.planCard.premiumPlan{border-color:#ffb300;box-shadow:0 0 24px #ffb30033}
+.planCard h4{margin:0 0 8px;font-size:20px}.planCard ul{margin:8px 0;padding-left:20px;line-height:1.55;color:#eee}
+.premiumFilters{display:grid;gap:10px;background:#29292f;border:1px solid #ffb30077;border-radius:14px;padding:13px;margin:14px 0}
+.premiumFilters .filterActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.premiumFilters button{margin:0;padding:12px 8px}
+.lockedLikes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.lockedLike{aspect-ratio:1/1;border-radius:16px;background:radial-gradient(circle at 50% 35%,#666,#29292f 70%);display:grid;place-items:center;font-size:42px;filter:blur(1px);opacity:.75}
+.premiumBanner{width:100%;text-align:left;background:linear-gradient(90deg,#5a3500,#8a1c12);border:1px solid #ffb30088}
 </style>
 </head>
 <body>
@@ -123,6 +133,14 @@ button:disabled{opacity:.55;cursor:wait}
 <section id="discoveryCard" class="card hidden">
 <div class="sectionHead"><h2>🔥 Découverte</h2><button id="refreshDiscovery" class="secondary" type="button">Actualiser</button></div>
 <label class="filterBox"><input id="sameDesiresFilter" type="checkbox"><span><strong>🔥 Mêmes envies</strong><span class="small">Montre seulement les profils qui affichent leurs envies et en partagent au moins une avec toi, pour protéger les envies privées.</span></span></label>
+<div class="premiumFilters">
+<strong>⭐ Filtres avancés Premium</strong>
+<span class="small" id="premiumFilterNote">Filtre par ville approximative et par envie affichée sur le profil. Les envies privées restent cachées.</span>
+<input id="premiumCityFilter" type="search" maxlength="60" placeholder="Ville approximative, ex. Montréal">
+<select id="premiumDesireFilter"><option value="">Toutes les envies affichées</option></select>
+<div class="filterActions"><button id="applyPremiumFilters" type="button">⭐ Appliquer les filtres</button><button id="clearPremiumFilters" type="button" class="secondary">Effacer</button></div>
+</div>
+<button type="button" class="premiumBanner" data-open-premium>⭐ Premium 14,99 $/mois — J’aime illimités et voir qui t’a aimé</button>
 <div id="discoveryMsg" class="msg"></div>
 <div id="discoveryContent"></div>
 </section>
@@ -131,6 +149,8 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="sectionHead"><h2>❤️ Matchs</h2><button id="refreshMatches" class="secondary" type="button">Actualiser</button></div>
 <p class="small">Un match existe seulement si vous vous êtes aimés tous les deux. Ses envies et ses limites deviennent alors visibles. Ses photos et vidéos privées approuvées se débloquent seulement si le propriétaire a activé le choix correspondant : après un match, ou sans match après acceptation d’une demande d’accès privé.</p>
 <div id="matchesMsg" class="msg"></div>
+<div class="subSection"><h3>❤️ Qui m’a aimé</h3><div id="whoLikedContent"><p class="small">Chargement…</p></div></div>
+<button type="button" class="premiumBanner" data-open-premium>⭐ Voir Premium — 14,99 $/mois</button>
 <div class="subSection"><h3>🔒 Demandes d’accès privé</h3><p class="small">Ces membres demandent à voir tes photos et vidéos privées approuvées. Rien ne se débloque avant ton acceptation, et tu peux retirer l’accès en tout temps.</p><div id="privateRequestsContent"></div></div>
 <div class="subSection"><h3>🔓 Accès privés débloqués</h3><p class="small">Albums privés approuvés que le propriétaire t’a permis de voir, même sans match.</p><div id="privateAlbumsContent"></div></div>
 <div class="subSection"><h3>❤️ Tes matchs</h3><div id="matchesContent"></div></div>
@@ -204,6 +224,10 @@ button:disabled{opacity:.55;cursor:wait}
 </form>
 
 
+<div class="premiumBox" id="premiumSection">
+<h3>⭐ Membre Premium</h3>
+<div id="premiumContent"><p class="small">Chargement de ton statut Premium…</p></div>
+</div>
 <div class="photoSection">
 <h3>🔐 Qui peut voir mon privé?</h3>
 <p class="small">Tes photos et vidéos privées approuvées restent cachées tant que tu n’actives pas au moins un de ces choix. Tu peux activer un seul choix, les deux, ou aucun. Si tu désactives un choix, l’accès correspondant se coupe immédiatement.</p>
@@ -214,19 +238,19 @@ button:disabled{opacity:.55;cursor:wait}
 </div>
 <div class="photoSection">
 <h3>📸 Photos publiques</h3>
-<p class="small">Visibles seulement aux membres approuvés dans Découverte, après modération de chaque photo. Aucune photo explicite publique. Maximum 6 photos publiques. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
+<p class="small">Visibles seulement aux membres approuvés dans Découverte, après modération de chaque photo. Aucune photo explicite publique. <span id="publicPhotoLimitText">Maximum 6 photos publiques.</span> La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
 <div id="publicPhotos"></div>
 <label class="fileButton mediaUploadButton">📸 Ajouter une photo publique<input id="publicPhotoInput" type="file" accept="image/*"></label>
 </div>
 <div class="photoSection">
 <h3>🔒 Photos privées</h3>
-<p class="small">Jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque photo. Maximum 6 photos privées. La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
+<p class="small">Jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque photo. <span id="privatePhotoLimitText">Maximum 6 photos privées.</span> La photo est redimensionnée et ré-encodée sur ton téléphone pour retirer les métadonnées EXIF/GPS avant l’envoi.</p>
 <div id="privatePhotos"></div>
 <label class="fileButton mediaUploadButton">🔒 Ajouter une photo privée<input id="privatePhotoInput" type="file" accept="image/*"></label>
 </div>
 <div class="photoSection">
 <h3>🎥 Vidéos privées</h3>
-<p class="small">Jamais publiques et jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et 3 vidéos privées.</p>
+<p class="small">Jamais publiques et jamais dans Découverte. Visibles seulement si tu actives le choix correspondant ci-dessus, et après modération de chaque vidéo. Formats MP4, WebM ou MOV, maximum 60 secondes, 25 Mo et <span id="privateVideoLimitText">3 vidéos privées</span>.</p>
 <p class="rules">Adultes de 18 ans et plus seulement. Toutes les personnes filmées doivent être adultes et consentantes. Aucun mineur, aucune vidéo volée ou non consentie. Attention : la vidéo n’est pas ré-encodée par le navigateur, donc ses métadonnées peuvent rester dans le fichier. Le nom original du fichier n’est pas conservé dans le chemin de stockage.</p>
 <div id="privateVideos"></div>
 <label class="fileButton mediaUploadButton">🎥 Ajouter une vidéo privée<input id="privateVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
@@ -311,6 +335,9 @@ let matchesLoaded=false;
 let phase2Available=null;
 let phase3Available=null;
 let phase4Available=null;
+let phase5Available=null;
+let currentSubscription=null;
+let ownMediaCounts={publicPhotos:0,privatePhotos:0,privateVideos:0};
 let adminLoaded=false;
 let conversationsLoaded=false;
 let conversations=[];
@@ -333,6 +360,7 @@ const profileStatusLabels={pending:'⏳ En attente',approved:'✅ Approuvé',rej
 const roleLabels={member:'Membre',moderator:'🛡️ Modérateur',admin:'👑 Administrateur'};
 const reportReasonLabels={'faux-profil':'Faux profil',harcelement:'Harcèlement','media-interdit':'Photo/vidéo interdite','mineur-soupconne':'Mineur soupçonné','spam-arnaque':'Spam/arnaque',autre:'Autre'};
 $('desires').innerHTML=desireOptions.map(d=>`<label class="chip"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
+$('premiumDesireFilter').innerHTML='<option value="">Toutes les envies affichées</option>'+desireOptions.map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
 
 function escapeHtml(value){
   return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -361,6 +389,7 @@ function friendlyError(error,fallback='Une erreur est arrivée. Réessaie dans u
   if(/conversation n’est plus disponible/i.test(message)) return 'Cette conversation n’est plus disponible : le match a été retiré, un blocage existe ou un profil n’est plus approuvé.';
   if(/trop vite/i.test(message)) return 'Tu envoies des messages trop vite. Attends un petit moment.';
   if(/trop long/i.test(message)) return message;
+  if(/limite gratuite|premium requis/i.test(message)) return message;
   return fallback;
 }
 async function ensurePhase2(){
@@ -381,6 +410,88 @@ async function ensurePhase4(force=false){
   phase4Available=!error;
   return phase4Available;
 }
+async function ensurePhase5(force=false){
+  if(phase5Available!==null&&!force) return phase5Available;
+  const {error}=await client.rpc('phase5_ready');
+  phase5Available=!error;
+  return phase5Available;
+}
+function isPremiumMember(){return currentSubscription?.is_premium===true;}
+function premiumBadge(profile){
+  return (profile?.is_premium===true||profile?.requester_is_premium===true||profile?.liker_is_premium===true)
+    ? ' <span class="premiumBadge">⭐ Premium</span>' : '';
+}
+function mediaLimits(){
+  return isPremiumMember()
+    ? {publicPhotos:12,privatePhotos:12,privateVideos:6}
+    : {publicPhotos:6,privatePhotos:6,privateVideos:3};
+}
+function updateMediaLimitTexts(){
+  const limits=mediaLimits();
+  if($('publicPhotoLimitText')) $('publicPhotoLimitText').textContent=`Maximum ${limits.publicPhotos} photos publiques${isPremiumMember()?' avec Premium':''}.`;
+  if($('privatePhotoLimitText')) $('privatePhotoLimitText').textContent=`Maximum ${limits.privatePhotos} photos privées${isPremiumMember()?' avec Premium':''}.`;
+  if($('privateVideoLimitText')) $('privateVideoLimitText').textContent=`${limits.privateVideos} vidéos privées${isPremiumMember()?' avec Premium':''}`;
+}
+function renderPremium(){
+  const box=$('premiumContent'); if(!box) return;
+  const benefits=`<div class="premiumGrid">
+    <div class="planCard"><h4>Gratuit</h4><div class="premiumPrice">0 $</div><ul>
+      <li>Profil modéré et Découverte</li><li>20 J’aime par 24 heures</li>
+      <li>Matchs et chat privé 1-à-1</li><li>Blocage et signalement</li>
+      <li>6 photos publiques, 6 privées, 3 vidéos privées</li></ul></div>
+    <div class="planCard premiumPlan"><h4>⭐ Premium</h4><div class="premiumPrice">14,99 $/mois</div><ul>
+      <li><strong>J’aime illimités</strong></li><li>Voir qui t’a aimé</li>
+      <li>Filtres avancés par ville approximative et envie affichée</li>
+      <li>Profil mis en avant à compatibilité égale</li><li>Badge ⭐ Premium</li>
+      <li>12 photos publiques, 12 privées, 6 vidéos privées, toujours modérées</li>
+      <li>Demandes d’accès privé affichées en priorité</li></ul></div>
+  </div>`;
+  if(phase5Available===false){
+    box.innerHTML=`<div class="lockedBox"><strong>Premium pas encore activé.</strong><br>La section est publiée, mais le script phase5.sql doit encore être exécuté dans Supabase. Aucun paiement n’est demandé et aucune carte n’est collectée.</div>${benefits}<button type="button" disabled>Paiement bientôt disponible</button>`;
+    updateMediaLimitTexts(); return;
+  }
+  const sub=currentSubscription;
+  let statusHtml='<p class="small">Statut actuel : <strong>Gratuit</strong></p>';
+  if(sub?.is_premium){
+    statusHtml=`<p class="status">⭐ Premium actif${sub.current_period_end?` jusqu’au ${escapeHtml(formatDate(sub.current_period_end))}`:''}</p>
+      <p class="small">${sub.source==='manual'?'Activé par l’administration pour les tests. Aucun paiement n’a été pris.':'Abonnement actif.'}</p>`;
+  }else if(sub?.subscription_status==='past_due'){
+    statusHtml='<p class="status">⚠️ Premium en attente de paiement</p><p class="small">Les avantages Premium sont en pause.</p>';
+  }else if(sub?.current_period_end&&['expired','cancelled'].includes(sub.subscription_status)){
+    statusHtml=`<p class="small">Statut actuel : <strong>Gratuit</strong>. Ton Premium s’est terminé le ${escapeHtml(formatDate(sub.current_period_end))}.</p>`;
+  }
+  if(currentProfile?.status&&currentProfile.status!=='approved'){
+    statusHtml+='<p class="small">Ton profil doit être approuvé pour utiliser les avantages Premium.</p>';
+  }
+  box.innerHTML=`${statusHtml}${benefits}
+    <button type="button" disabled>${sub?.is_premium?'⭐ Premium actif':'Paiement bientôt disponible'}</button>
+    <p class="small">Le paiement en ligne n’est pas encore branché : aucun fournisseur n’a été choisi, aucune carte n’est collectée ici et aucun renouvellement automatique n’est actif. La devise, les taxes et les conditions seront confirmées avant l’ouverture des paiements.</p>`;
+  const note=$('premiumFilterNote');
+  if(note) note.textContent=isPremiumMember()
+    ? 'Tes filtres Premium sont actifs : ville approximative et envie affichée sur le profil. Les envies privées restent cachées.'
+    : 'Réservé aux membres Premium : ville approximative et envie affichée sur le profil. Les envies privées restent cachées.';
+  updateMediaLimitTexts();
+}
+async function loadSubscription(force=false){
+  if(!currentUser){currentSubscription=null;renderPremium();return null;}
+  if(!(await ensurePhase5(force))){
+    currentSubscription=null;renderPremium();return null;
+  }
+  const {data,error}=await client.rpc('my_subscription');
+  if(error){
+    if(isMissingFunction(error)) phase5Available=false;
+    currentSubscription=null;renderPremium();return null;
+  }
+  currentSubscription=Array.isArray(data)?data[0]:data;
+  renderPremium();
+  return currentSubscription;
+}
+function openPremium(){
+  showView('profile');
+  loadSubscription();
+  setTimeout(()=>$('premiumSection')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+document.querySelectorAll('[data-open-premium]').forEach(btn=>btn.onclick=openPremium);
 function isTeamMember(){return ['admin','moderator'].includes(currentProfile?.role);}
 function formatDate(value){
   if(!value) return '';
@@ -437,7 +548,7 @@ function showView(view){
     else if(!conversationsLoaded) loadConversations();
     else refreshUnreadCount();
   }
-  if(loggedIn&&view==='profile') loadOwnMedia();
+  if(loggedIn&&view==='profile'){loadSubscription();loadOwnMedia();}
   if(loggedIn&&view==='admin'&&isTeamMember()&&!adminLoaded) loadAdmin();
 }
 document.querySelectorAll('#appNav button').forEach(btn=>btn.onclick=()=>showView(btn.dataset.view));
@@ -447,7 +558,7 @@ async function loadApp(){
   const {data:{user}}=await client.auth.getUser();
   currentUser=user||null;
   if(!currentUser){
-    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;
+    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;currentSubscription=null;
     conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';signedPhotoCache.clear();
     updateUnreadBadge(0);
     showView('discovery');
@@ -459,6 +570,7 @@ async function loadApp(){
   adminLoaded=false;
   conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';
   fillProfileForm();
+  await loadSubscription();
   const approved=currentProfile?.status==='approved';
   showView(approved?'discovery':'profile');
   if(approved) refreshUnreadCount(); else updateUnreadBadge(0);
@@ -566,7 +678,21 @@ async function loadDiscovery(){
     return;
   }
   const sameDesires=$('sameDesiresFilter').checked;
-  const {data,error}=await client.rpc('discovery_profiles',{p_same_desires:sameDesires,p_limit:20});
+  const premiumCity=$('premiumCityFilter')?.value.trim()||'';
+  const premiumDesire=$('premiumDesireFilter')?.value||'';
+  let discoveryResult=await client.rpc('discovery_profiles',{
+    p_same_desires:sameDesires,p_limit:20,p_city:premiumCity,p_desire:premiumDesire
+  });
+  if(discoveryResult.error&&isMissingFunction(discoveryResult.error)){
+    phase5Available=false;renderPremium();
+    if(premiumCity||premiumDesire){
+      discoveryLoaded=true;
+      box.innerHTML='<div class="emptyState"><div class="emptyIcon">⭐</div><h3>Premium pas encore activé</h3><p>Les filtres avancés seront disponibles après l’exécution du script phase5.sql dans Supabase.</p></div>';
+      return;
+    }
+    discoveryResult=await client.rpc('discovery_profiles',{p_same_desires:sameDesires,p_limit:20});
+  }
+  const {data,error}=discoveryResult;
   discoveryLoaded=true;
   if(error){
     box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⚠️</div><h3>Découverte indisponible</h3><p>${escapeHtml(friendlyError(error))}</p></div>`;
@@ -579,8 +705,8 @@ async function renderCandidate(){
   const box=$('discoveryContent');
   const candidate=discoveryQueue[0];
   if(!candidate){
-    const filtered=$('sameDesiresFilter').checked;
-    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>${filtered?'Aucun profil avec les mêmes envies visibles':'Tu as vu tous les profils disponibles'}</h3><p>${filtered?'Le filtre protège les envies privées : il montre seulement les profils qui affichent leurs envies et en partagent au moins une avec toi.':'Reviens plus tard : de nouveaux profils approuvés pourront apparaître ici.'}</p><button type="button" class="secondary" onclick="refreshDiscovery()">Actualiser</button></div>`;
+    const filtered=$('sameDesiresFilter').checked||$('premiumCityFilter').value.trim()||$('premiumDesireFilter').value;
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>${filtered?'Aucun profil avec ces filtres':'Tu as vu tous les profils disponibles'}</h3><p>${filtered?'Les filtres protègent les envies privées : seules les envies affichées sur le profil sont utilisées. Essaie une autre ville ou une autre envie.':'Reviens plus tard : de nouveaux profils approuvés pourront apparaître ici.'}</p><button type="button" class="secondary" onclick="refreshDiscovery()">Actualiser</button></div>`;
     return;
   }
   const photoUrl=await signedPhotoUrl(candidate.public_photo_path);
@@ -600,7 +726,7 @@ async function renderCandidate(){
   box.innerHTML=`
     <article class="candidate">
       ${photoUrl?`<img class="candidatePhoto" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(candidate.pseudo)}">`:`<div class="candidateAvatar" aria-hidden="true">${initial}</div>`}
-      <h3 class="candidateName">${escapeHtml(candidate.pseudo)}, ${Number(candidate.age)} ans</h3>
+      <h3 class="candidateName">${escapeHtml(candidate.pseudo)}, ${Number(candidate.age)} ans${premiumBadge(candidate)}</h3>
       <p class="candidateCity">📍 ${escapeHtml(candidate.city)} <span class="small">(ville approximative)</span></p>
       ${profileMeta(candidate)}
       ${candidate.bio?`<p class="bio">${escapeHtml(candidate.bio)}</p>`:'<p class="small">Aucune présentation pour le moment.</p>'}
@@ -650,6 +776,9 @@ async function handlePrivateAccessButton(candidate){
 }
 async function refreshDiscovery(){discoveryLoaded=false;await loadDiscovery();}
 $('sameDesiresFilter').onchange=refreshDiscovery;
+$('applyPremiumFilters').onclick=refreshDiscovery;
+$('clearPremiumFilters').onclick=async()=>{$('premiumCityFilter').value='';$('premiumDesireFilter').value='';await refreshDiscovery();};
+$('premiumCityFilter').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();refreshDiscovery();}});
 $('refreshDiscovery').onclick=refreshDiscovery;
 
 async function swipeCandidate(action){
@@ -658,7 +787,7 @@ async function swipeCandidate(action){
   document.querySelectorAll('#discoveryContent button').forEach(btn=>btn.disabled=true);
   const {data,error}=await client.rpc('swipe_profile',{p_target_id:candidate.profile_id,p_action:action});
   if(error){
-    showMsg('discoveryMsg',friendlyError(error),false);
+    showMsg('discoveryMsg',friendlyError(error)+(action==='like'?' Va dans Mon profil > ⭐ Membre Premium pour les détails.':''),false);
     document.querySelectorAll('#discoveryContent button').forEach(btn=>btn.disabled=false);
     return;
   }
@@ -724,6 +853,7 @@ async function loadMatches(){
     client.rpc('list_private_access_requests'),
     client.rpc('list_private_albums')
   ]);
+  await loadWhoLiked();
   const {data,error}=matchesResult;
   matchesLoaded=true;
   await renderPrivateRequests(requestsResult);
@@ -745,7 +875,7 @@ async function loadMatches(){
     cards.push(`
       <article class="matchCard">
         ${publicUrl?`<img class="candidatePhoto" src="${escapeHtml(publicUrl)}" alt="Photo publique approuvée de ${escapeHtml(match.pseudo)}">`:`<div class="candidateAvatar" aria-hidden="true">${initial}</div>`}
-        <h3 class="candidateName">❤️ ${escapeHtml(match.pseudo)}, ${Number(match.age)} ans</h3>
+        <h3 class="candidateName">❤️ ${escapeHtml(match.pseudo)}, ${Number(match.age)} ans${premiumBadge(match)}</h3>
         <p class="candidateCity">📍 ${escapeHtml(match.city)} <span class="small">(ville approximative)</span></p>
         ${profileMeta(match)}
         ${match.bio?`<p class="bio">${escapeHtml(match.bio)}</p>`:''}
@@ -813,7 +943,7 @@ async function renderPrivateRequests(result){
     }
     cards.push(`<article class="requestCard">
       ${photoUrl?`<img class="requestAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(request.pseudo)}">`:`<div class="requestAvatar" aria-hidden="true">${initial}</div>`}
-      <div class="requestBody"><h3>${escapeHtml(request.pseudo)}, ${Number(request.age)} ans</h3><p class="small">📍 ${escapeHtml(request.city)} · ${escapeHtml(statusLabels[request.status]||request.status)}</p>${actions}</div>
+      <div class="requestBody"><h3>${escapeHtml(request.pseudo)}, ${Number(request.age)} ans${premiumBadge(request)}</h3><p class="small">📍 ${escapeHtml(request.city)} · ${escapeHtml(statusLabels[request.status]||request.status)}</p>${actions}</div>
     </article>`);
   }
   box.innerHTML=cards.join('');
@@ -849,7 +979,7 @@ async function renderPrivateAlbums(result){
     const initial=escapeHtml((album.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
     cards.push(`<article class="matchCard">
       ${publicUrl?`<img class="candidatePhoto" src="${escapeHtml(publicUrl)}" alt="Photo publique approuvée de ${escapeHtml(album.pseudo)}">`:`<div class="candidateAvatar" aria-hidden="true">${initial}</div>`}
-      <h3 class="candidateName">🔓 ${escapeHtml(album.pseudo)}, ${Number(album.age)} ans</h3>
+      <h3 class="candidateName">🔓 ${escapeHtml(album.pseudo)}, ${Number(album.age)} ans${premiumBadge(album)}</h3>
       <p class="candidateCity">📍 ${escapeHtml(album.city)} <span class="small">(ville approximative)</span></p>
       ${profileMeta(album)}
       ${album.bio?`<p class="bio">${escapeHtml(album.bio)}</p>`:''}
@@ -875,6 +1005,58 @@ async function renderPrivateAlbums(result){
       if(album) blockProfile(album,'matches');
     };
   });
+}
+async function loadWhoLiked(){
+  const box=$('whoLikedContent'); if(!box) return;
+  if(currentProfile?.status!=='approved'){box.innerHTML='';return;}
+  if(!(await ensurePhase5())){
+    box.innerHTML='<div class="lockedBox"><strong>Premium pas encore activé.</strong> Qui m’a aimé sera disponible après l’exécution du script phase5.sql dans Supabase.</div>';
+    return;
+  }
+  const {data,error}=await client.rpc('who_liked_me');
+  if(error){
+    if(isMissingFunction(error)) phase5Available=false;
+    box.innerHTML=`<div class="lockedBox">${escapeHtml(isMissingFunction(error)?'Premium pas encore activé : le script phase5.sql doit être exécuté dans Supabase.':friendlyError(error))}</div>`;
+    return;
+  }
+  const rows=data||[];
+  const first=rows[0]||{is_premium:isPremiumMember(),likes_count:0};
+  const count=Number(first.likes_count)||0;
+  if(!first.is_premium){
+    box.innerHTML=`<div class="lockedBox"><strong>${count} membre${count>1?'s':''} t’a${count>1?'ont':''} aimé.</strong><br>Avec ⭐ Premium, tu verras qui t’a aimé. Sans Premium, aucune identité n’est montrée.</div>
+      ${count?'<div class="lockedLikes" aria-hidden="true"><div class="lockedLike">?</div><div class="lockedLike">?</div><div class="lockedLike">?</div></div>':''}
+      <button type="button" data-open-premium-dynamic>⭐ Découvrir Premium — 14,99 $/mois</button>`;
+    box.querySelector('[data-open-premium-dynamic]').onclick=openPremium;
+    return;
+  }
+  const likers=rows.filter(row=>row.profile_id);
+  if(!likers.length){
+    box.innerHTML='<div class="lockedBox">Personne ne t’a encore aimé en attente de match. Quand ça arrivera, tu le verras ici avec Premium.</div>';
+    return;
+  }
+  const cards=[];
+  for(const liker of likers){
+    const photoUrl=await signedPhotoUrl(liker.public_photo_path);
+    const initial=escapeHtml((liker.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+    cards.push(`<article class="requestCard">
+      ${photoUrl?`<img class="requestAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(liker.pseudo)}">`:`<div class="requestAvatar" aria-hidden="true">${initial}</div>`}
+      <div class="requestBody"><h3>${escapeHtml(liker.pseudo)}, ${Number(liker.age)} ans${premiumBadge(liker)}</h3>
+      <p class="small">📍 ${escapeHtml(liker.city)} · T’a aimé le ${escapeHtml(formatDate(liker.liked_at))}</p>
+      ${liker.bio?`<p class="bio">${escapeHtml(liker.bio)}</p>`:''}
+      <div class="requestActions"><button type="button" data-like-back="${escapeHtml(liker.profile_id)}">❤️ J’aime aussi</button><button type="button" class="secondary" data-pass-liker="${escapeHtml(liker.profile_id)}">Passer</button></div></div>
+    </article>`);
+  }
+  box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-like-back]').forEach(btn=>btn.onclick=()=>swipeFromWhoLiked(btn.dataset.likeBack,'like'));
+  box.querySelectorAll('[data-pass-liker]').forEach(btn=>btn.onclick=()=>swipeFromWhoLiked(btn.dataset.passLiker,'pass'));
+}
+async function swipeFromWhoLiked(profileId,action){
+  const {data,error}=await client.rpc('swipe_profile',{p_target_id:profileId,p_action:action});
+  if(error){showMsg('matchesMsg',friendlyError(error),false);return;}
+  const matched=Array.isArray(data)?data[0]?.matched:data?.matched;
+  discoveryLoaded=false;matchesLoaded=false;conversationsLoaded=false;
+  showMsg('matchesMsg',action==='like'?(matched?'❤️ C’est un match! Vous pouvez maintenant discuter en privé.':'❤️ J’aime envoyé.'):'Profil passé.',true);
+  await loadMatches();
 }
 $('refreshMatches').onclick=async()=>{matchesLoaded=false;await loadMatches();};
 
@@ -957,7 +1139,7 @@ async function loadConversations(){
     return;
   }
   conversations=data||[];
-  const signature=JSON.stringify(conversations.map(item=>[item.profile_id,item.last_message_at,item.last_message_body,item.unread_count,item.pseudo,item.public_photo_path]));
+  const signature=JSON.stringify(conversations.map(item=>[item.profile_id,item.last_message_at,item.last_message_body,item.unread_count,item.pseudo,item.public_photo_path,item.is_premium]));
   const totalUnread=conversations.reduce((sum,item)=>sum+(Number(item.unread_count)||0),0);
   updateUnreadBadge(totalUnread);
   if(signature===conversationsSignature&&box.children.length) return;
@@ -978,7 +1160,7 @@ async function loadConversations(){
     cards.push(`<button type="button" class="conversationCard${unread?' unread':''}" data-conversation="${escapeHtml(conversation.profile_id)}">
       ${photoUrl?`<img class="conversationAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(conversation.pseudo)}">`:`<span class="conversationAvatar" aria-hidden="true">${initial}</span>`}
       <span class="conversationBody">
-        <span class="conversationTop"><span class="conversationName">${escapeHtml(conversation.pseudo)}, ${Number(conversation.age)} ans</span><span class="conversationTime">${escapeHtml(formatChatTime(when))}</span></span>
+        <span class="conversationTop"><span class="conversationName">${escapeHtml(conversation.pseudo)}, ${Number(conversation.age)} ans${premiumBadge(conversation)}</span><span class="conversationTime">${escapeHtml(formatChatTime(when))}</span></span>
         <span class="conversationMeta">📍 ${escapeHtml(conversation.city)}</span>
         <span class="conversationPreview${unread?' unreadText':''}">${escapeHtml(preview)}</span>
       </span>
@@ -1000,7 +1182,7 @@ async function renderChatHeader(){
   const initial=escapeHtml((conversation.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
   $('chatHeader').innerHTML=`
     ${photoUrl?`<img class="conversationAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(conversation.pseudo)}">`:`<span class="conversationAvatar" aria-hidden="true">${initial}</span>`}
-    <div><h3>${escapeHtml(conversation.pseudo)}, ${Number(conversation.age)} ans</h3><p class="small">📍 ${escapeHtml(conversation.city)} <span>(ville approximative)</span></p></div>`;
+    <div><h3>${escapeHtml(conversation.pseudo)}, ${Number(conversation.age)} ans${premiumBadge(conversation)}</h3><p class="small">📍 ${escapeHtml(conversation.city)} <span>(ville approximative)</span></p></div>`;
   $('chatLimits').innerHTML=conversation.limits_text
     ? `<div class="lockedBox"><strong>🛑 Ses limites :</strong><br>${escapeHtml(conversation.limits_text)}</div>`
     : '<div class="lockedBox">🛑 Aucune limite précisée. Demande toujours avant de proposer quoi que ce soit.</div>';
@@ -1012,7 +1194,8 @@ async function openConversation(conversation){
     age:conversation.age,
     city:conversation.city,
     limits_text:conversation.limits_text||'',
-    public_photo_path:conversation.public_photo_path||null
+    public_photo_path:conversation.public_photo_path||null,
+    is_premium:conversation.is_premium===true
   };
   chatMessages=[];chatSignature='';
   hideMsg('chatMsg');
@@ -1228,6 +1411,7 @@ async function loadAdmin(){
     ['adminPendingProfiles','adminMembers','adminPendingMedia','adminReports','adminLog'].forEach(id=>{$(id).innerHTML='';});
     return;
   }
+  await ensurePhase5();
   const search=$('adminMemberSearch')?.value.trim()||'';
   const status=$('adminMemberStatus')?.value||'all';
   const [dashboardResult,pendingResult,membersResult,mediaResult,reportsResult,logResult]=await Promise.all([
@@ -1263,6 +1447,7 @@ function renderAdminDashboard(result){
     <div class="adminStat"><strong>${Number(stats.open_reports||0)}</strong><span>Signalements ouverts</span></div>
     <div class="adminStat"><strong>${Number(stats.approved_members||0)}</strong><span>Membres approuvés</span></div>
     <div class="adminStat"><strong>${Number(stats.suspended_members||0)}</strong><span>Membres suspendus</span></div>
+    ${stats.premium_members!==undefined?`<div class="adminStat"><strong>${Number(stats.premium_members||0)}</strong><span>Membres Premium</span></div>`:''}
   </div>`;
 }
 function adminProfileActions(profile){
@@ -1286,6 +1471,13 @@ function adminProfileActions(profile){
   if(currentProfile?.role==='admin'&&!isSelf&&profile.role==='moderator'){
     actions.push(`<button type="button" class="secondary wide" data-admin-role="member" data-profile-id="${escapeHtml(profile.profile_id)}">Retirer modérateur</button>`);
   }
+  if(currentProfile?.role==='admin'&&phase5Available){
+    if(profile.is_premium){
+      actions.push(`<button type="button" class="secondary wide" data-admin-premium="0" data-profile-id="${escapeHtml(profile.profile_id)}">⭐ Retirer Premium</button>`);
+    }else{
+      actions.push(`<button type="button" class="wide" data-admin-premium="30" data-profile-id="${escapeHtml(profile.profile_id)}">⭐ Donner Premium 1 mois</button>`);
+    }
+  }
   return actions.length?`<div class="adminActions">${actions.join('')}</div>`:'';
 }
 function renderAdminProfiles(box,result,pendingOnly){
@@ -1298,12 +1490,13 @@ function renderAdminProfiles(box,result,pendingOnly){
   }
   box.innerHTML=profiles.map(profile=>`
     <article class="adminCard">
-      <h3>${escapeHtml(profile.pseudo)}, ${Number(profile.age)} ans</h3>
+      <h3>${escapeHtml(profile.pseudo)}, ${Number(profile.age)} ans${premiumBadge(profile)}</h3>
       <p class="small">📍 ${escapeHtml(profile.city)} · ${escapeHtml(profileStatusLabels[profile.status]||profile.status)} · ${escapeHtml(roleLabels[profile.role]||profile.role)}<br>Inscrit le ${escapeHtml(formatDate(profile.created_at))}</p>
       ${profileMeta(profile)}
       <p class="small"><strong>Visibilité des envies :</strong> ${profile.desires_visibility==='profil'?'Sur le profil':'Seulement après un match'}<br>
       <strong>Privé après match :</strong> ${profile.private_unlock_on_match?'Activé':'Désactivé'} ·
-      <strong>Demandes privées :</strong> ${profile.private_requests_enabled?'Activées':'Désactivées'}</p>
+      <strong>Demandes privées :</strong> ${profile.private_requests_enabled?'Activées':'Désactivées'}<br>
+      <strong>⭐ Premium :</strong> ${phase5Available?(profile.is_premium?`Actif${profile.premium_until?` jusqu’au ${escapeHtml(formatDate(profile.premium_until))}`:''}`:`Non (${escapeHtml(profile.subscription_status||'free')})`):'Pas encore activé (phase5.sql)'}</p>
       ${profile.bio?`<h3>Présentation</h3><p class="bio">${escapeHtml(profile.bio)}</p>`:''}
       <h3>🔥 Envies</h3>${chips(profile.desires,'Aucune envie précisée.')}
       <h3>🛑 Limites</h3><p class="bio">${escapeHtml(profile.limits_text||'Aucune limite précisée.')}</p>
@@ -1319,6 +1512,12 @@ function renderAdminProfiles(box,result,pendingOnly){
     btn.onclick=()=>{
       const profile=profiles.find(item=>item.profile_id===btn.dataset.profileId);
       if(profile) adminSetMemberRole(profile,btn.dataset.adminRole);
+    };
+  });
+  box.querySelectorAll('[data-admin-premium]').forEach(btn=>{
+    btn.onclick=()=>{
+      const profile=profiles.find(item=>item.profile_id===btn.dataset.profileId);
+      if(profile) adminSetPremium(profile,Number(btn.dataset.adminPremium));
     };
   });
 }
@@ -1344,6 +1543,23 @@ async function adminSetMemberRole(profile,role){
   if(error){showMsg('adminMsg',friendlyError(error),false);return;}
   adminLoaded=false;
   showMsg('adminMsg',role==='moderator'?`🛡️ ${profile.pseudo} est maintenant modérateur.`:`${profile.pseudo} n’est plus modérateur.`,true);
+  await loadAdmin();
+}
+async function adminSetPremium(profile,days){
+  const question=days>0
+    ? `Donner Premium 1 mois à ${profile.pseudo}? Aucun paiement ne sera pris; c’est une activation manuelle de test.`
+    : `Retirer Premium à ${profile.pseudo} immédiatement?`;
+  if(!confirm(question)) return;
+  const {data,error}=await client.rpc('admin_set_premium',{
+    p_profile_id:profile.profile_id,p_days:days,p_note:''
+  });
+  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  const row=Array.isArray(data)?data[0]:data;
+  discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
+  if(profile.profile_id===currentUser?.id) await loadSubscription(true);
+  showMsg('adminMsg',days>0
+    ? `⭐ Premium donné à ${profile.pseudo}${row?.current_period_end?` jusqu’au ${formatDate(row.current_period_end)}`:''}.`
+    : `Premium retiré à ${profile.pseudo}.`,true);
   await loadAdmin();
 }
 async function renderAdminMedia(result){
@@ -1462,6 +1678,12 @@ async function loadOwnMedia(){
     publicBox.innerHTML=html;privateBox.innerHTML=html;videoBox.innerHTML=html;
     return;
   }
+  ownMediaCounts={
+    publicPhotos:(data||[]).filter(media=>media.media_type==='photo'&&media.visibility==='public').length,
+    privatePhotos:(data||[]).filter(media=>media.media_type==='photo'&&media.visibility==='private').length,
+    privateVideos:(data||[]).filter(media=>media.media_type==='video'&&media.visibility==='private').length
+  };
+  updateMediaLimitTexts();
   await renderOwnMediaSection(publicBox,(data||[]).filter(media=>media.media_type==='photo'&&media.visibility==='public'),'photo publique');
   await renderOwnMediaSection(privateBox,(data||[]).filter(media=>media.media_type==='photo'&&media.visibility==='private'),'photo privée');
   await renderOwnMediaSection(videoBox,(data||[]).filter(media=>media.media_type==='video'&&media.visibility==='private'),'vidéo privée');
@@ -1546,6 +1768,13 @@ async function uploadPhoto(file,visibility){
     return;
   }
   const label=visibility==='public'?'publique':'privée';
+  await loadSubscription();
+  const photoLimit=visibility==='public'?mediaLimits().publicPhotos:mediaLimits().privatePhotos;
+  const photoCount=visibility==='public'?ownMediaCounts.publicPhotos:ownMediaCounts.privatePhotos;
+  if(photoCount>=photoLimit){
+    showMsg('photoMsg',`Tu as atteint la limite de ${photoLimit} photos ${label}s${isPremiumMember()?' avec Premium':' gratuite'}. ${isPremiumMember()?'Supprime une photo pour en ajouter une autre.':'Premium permet 12 photos publiques et 12 photos privées.'}`,false);
+    return;
+  }
   if(!confirm(`Ajouter cette photo ${label}? Elle restera en attente de modération et ne sera visible à personne d’autre avant approbation. Aucune photo explicite publique.`)) return;
   btnBusy(true);
   let storagePath='';
@@ -1599,6 +1828,11 @@ async function uploadVideo(file){
   if(!currentUser||!file) return;
   if(!(await ensurePhase2())){
     showMsg('photoMsg','La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’ajouter des vidéos privées.',false);
+    return;
+  }
+  await loadSubscription();
+  if(ownMediaCounts.privateVideos>=mediaLimits().privateVideos){
+    showMsg('photoMsg',`Tu as atteint la limite de ${mediaLimits().privateVideos} vidéos privées${isPremiumMember()?' avec Premium':' gratuite'}. ${isPremiumMember()?'Supprime une vidéo pour en ajouter une autre.':'Premium permet 6 vidéos privées.'}`,false);
     return;
   }
   const format=videoExtension(file);
