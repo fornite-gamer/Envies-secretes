@@ -27,6 +27,8 @@ button:disabled{opacity:.55;cursor:wait}
 #appNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;width:min(520px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px;background:#17171bd9;border:1px solid #ff2a2a66;border-radius:20px;box-shadow:0 14px 38px #000c;backdrop-filter:blur(12px)}
 #appNav.hidden{display:none!important}
 #appNav button{margin:0;padding:11px 6px;background:#2a2a2f;font-size:15px}
+#appNav.hasAdmin{grid-template-columns:1fr 1fr 1fr 1fr}
+#appNav.hasAdmin button{font-size:13px;padding:11px 3px}
 #appNav button.active{background:linear-gradient(90deg,#d90416,#ff5a1f)}
 .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sectionHead h2{margin:0}.sectionHead button{width:auto;margin:0;padding:10px 13px;font-size:14px}
@@ -47,7 +49,20 @@ button:disabled{opacity:.55;cursor:wait}
 .photoMissing{aspect-ratio:1/1;display:grid;place-items:center;background:#29292f;border-radius:14px;color:#bbb;text-align:center;padding:10px}
 .fileButton{display:block;text-align:center;padding:14px;border-radius:14px;margin-top:12px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,#d90416,#ff5a1f);cursor:pointer}
 .fileButton input{display:none}.rules{font-size:14px;line-height:1.5;color:#ddd}
-@media(max-width:380px){#appNav button{font-size:13px}.candidateName{font-size:24px}}
+@media(max-width:380px){#appNav button{font-size:13px}#appNav.hasAdmin button{font-size:11px}.candidateName{font-size:24px}}
+.adminStats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.adminStat{background:#29292f;border:1px solid #ff2a2a66;border-radius:16px;padding:14px;text-align:center}
+.adminStat strong{display:block;font-size:30px;color:#ff8a5c}.adminStat span{font-size:14px;color:#ddd}
+.adminCard{border:1px solid #ff2a2a55;background:#17171b;border-radius:18px;padding:15px;margin:14px 0}
+.adminCard h3{margin:0 0 6px}.adminActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.adminActions button{margin:0;padding:12px 8px;font-size:15px}.adminActions .wide{grid-column:1/-1}
+.adminToolbar{display:grid;gap:10px;margin:12px 0}.adminToolbar button{margin:0}
+.adminMediaPreview{width:100%;max-height:520px;object-fit:contain;border-radius:16px;background:#000;display:block}
+.adminMediaPreview.video{aspect-ratio:16/10}
+.logItem{border-left:4px solid #ff2a2a;background:#29292f;border-radius:10px;padding:11px 13px;margin:10px 0;line-height:1.45}
+.modalBackdrop{position:fixed;inset:0;z-index:50;background:#000b;display:grid;place-items:end center;padding:12px}
+.modalCard{width:min(520px,100%);max-height:92vh;overflow:auto;background:#1d1d21;border:1px solid #ff2a2a88;border-radius:22px;padding:20px;box-shadow:0 22px 60px #000}
+.modalCard h2{margin-top:0}.modalActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modalActions button{margin-top:14px}
 
 .requestCard{display:flex;gap:12px;align-items:center;border:1px solid #ff2a2a55;background:#17171b;border-radius:16px;padding:12px;margin:12px 0}
 .requestAvatar{width:72px;height:72px;flex:0 0 72px;object-fit:cover;border-radius:14px;background:radial-gradient(circle at 50% 35%,#ff5a1f,#d90416 55%,#3a0a0d);display:grid;place-items:center;font-size:34px;font-weight:900}
@@ -176,10 +191,65 @@ button:disabled{opacity:.55;cursor:wait}
 <button id="logout" class="secondary" type="button">Se déconnecter</button>
 </section>
 
+
+<section id="adminCard" class="card hidden">
+<div class="sectionHead"><h2>🛡️ Administration</h2><button id="refreshAdmin" class="secondary" type="button">Actualiser</button></div>
+<p class="small">Section réservée à l’administrateur et aux modérateurs. Rien ne devient visible avant approbation : profils, photos publiques, photos privées et vidéos privées.</p>
+<div id="adminMsg" class="msg"></div>
+<div id="adminContent">
+  <div class="subSection"><h3>📊 Tableau de bord</h3><div id="adminDashboard"></div></div>
+  <div class="subSection"><h3>👤 Profils en attente</h3><div id="adminPendingProfiles"></div></div>
+  <div class="subSection"><h3>👥 Membres</h3>
+    <div class="adminToolbar">
+      <input id="adminMemberSearch" type="search" placeholder="Rechercher un pseudo">
+      <select id="adminMemberStatus">
+        <option value="all">Tous les statuts</option>
+        <option value="pending">En attente</option>
+        <option value="approved">Approuvés</option>
+        <option value="rejected">Refusés</option>
+        <option value="suspended">Suspendus</option>
+      </select>
+      <button id="adminMemberSearchButton" class="secondary" type="button">Rechercher</button>
+    </div>
+    <div id="adminMembers"></div>
+  </div>
+  <div class="subSection"><h3>📸 Médias en attente</h3>
+    <div class="consentBox">⚠️ Avant d’approuver : aucune photo explicite publique, aucun mineur, aucune personne non consentante, aucune vidéo volée. En cas de doute, refuse le média.</div>
+    <div id="adminPendingMedia"></div>
+  </div>
+  <div class="subSection"><h3>🚨 Signalements ouverts</h3><p class="small">Le membre signalé ne voit jamais qui l’a signalé ni le contenu du signalement.</p><div id="adminReports"></div></div>
+  <div class="subSection"><h3>🧾 Journal de modération</h3><div id="adminLog"></div></div>
+</div>
+</section>
+
+<div id="reportModal" class="modalBackdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="modalCard">
+    <h2 id="reportTitle">🚨 Signaler ce membre</h2>
+    <p class="small" id="reportTargetText"></p>
+    <label for="reportReason">Raison</label>
+    <select id="reportReason">
+      <option value="faux-profil">Faux profil</option>
+      <option value="harcelement">Harcèlement</option>
+      <option value="media-interdit">Photo/vidéo interdite</option>
+      <option value="mineur-soupconne">Mineur soupçonné</option>
+      <option value="spam-arnaque">Spam/arnaque</option>
+      <option value="autre">Autre</option>
+    </select>
+    <label for="reportDetail">Détail (optionnel)</label>
+    <textarea id="reportDetail" maxlength="500" placeholder="Explique simplement ce qui s’est passé. Ne mets pas d’adresse exacte."></textarea>
+    <div id="reportMsg" class="msg"></div>
+    <div class="modalActions">
+      <button id="reportCancel" class="secondary" type="button">Annuler</button>
+      <button id="reportSubmit" type="button">Envoyer le signalement</button>
+    </div>
+  </div>
+</div>
+
 <nav id="appNav" class="hidden" aria-label="Navigation principale">
 <button type="button" data-view="discovery">🔥 Découverte</button>
 <button type="button" data-view="matches">❤️ Matchs</button>
 <button type="button" data-view="profile">👤 Mon profil</button>
+<button type="button" data-view="admin" id="adminNavButton" class="hidden">🛡️ Admin</button>
 </nav>
 </main>
 <script>
@@ -194,11 +264,18 @@ let discoveryQueue=[];
 let discoveryLoaded=false;
 let matchesLoaded=false;
 let phase2Available=null;
+let phase3Available=null;
+let adminLoaded=false;
+let reportTarget=null;
+let reportMessageId='discoveryMsg';
 const $=id=>document.getElementById(id);
 const desireOptions=['Discussion coquine','Rencontre discrète','Massage','Jeux de rôle','Domination douce','Soumission douce','Exhibition discrète','Voyeurisme','Fétichisme','Nouveautés à explorer'];
 const intentionLabels={discuter:'Discuter',rencontre:'Une rencontre',fantasme:'Explorer un fantasme',relation:'Une relation'};
 const discretionLabels={discret:'Discret','tres-discret':'Très discret',ouvert:'Ouvert'};
 const mediaStatusLabels={pending:'⏳ En attente de modération',approved:'✅ Approuvée',rejected:'❌ Refusée'};
+const profileStatusLabels={pending:'⏳ En attente',approved:'✅ Approuvé',rejected:'❌ Refusé',suspended:'🚫 Suspendu'};
+const roleLabels={member:'Membre',moderator:'🛡️ Modérateur',admin:'👑 Administrateur'};
+const reportReasonLabels={'faux-profil':'Faux profil',harcelement:'Harcèlement','media-interdit':'Photo/vidéo interdite','mineur-soupconne':'Mineur soupçonné','spam-arnaque':'Spam/arnaque',autre:'Autre'};
 $('desires').innerHTML=desireOptions.map(d=>`<label class="chip"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
 
 function escapeHtml(value){
@@ -209,12 +286,14 @@ function showMsg(id,text,ok){
   el.textContent=text; el.className='msg '+(ok?'ok':'err');
 }
 function hideMsg(id){const el=$(id); if(el){el.textContent='';el.className='msg';}}
-function isPhase2Missing(error){
+function isMissingFunction(error){
   const text=`${error?.code||''} ${error?.message||''} ${error?.details||''}`.toLowerCase();
   return text.includes('pgrst202')||text.includes('could not find the function')||text.includes('function public.')||text.includes('schema cache');
 }
+function isPhase2Missing(error){return isMissingFunction(error);}
+function isPhase3Missing(error){return isMissingFunction(error);}
 function friendlyError(error,fallback='Une erreur est arrivée. Réessaie dans un moment.'){
-  if(isPhase2Missing(error)) return 'La phase 2 n’est pas encore activée dans Supabase. Le script phase2.sql doit être exécuté avant d’utiliser Découverte, les matchs, les photos et les vidéos privées.';
+  if(isMissingFunction(error)) return 'Cette fonction n’est pas encore activée dans Supabase. Le script de la phase correspondante doit être exécuté avant de l’utiliser.';
   const message=String(error?.message||'');
   if(/invalid login credentials/i.test(message)) return 'Courriel ou mot de passe incorrect.';
   if(/email not confirmed/i.test(message)) return 'Confirme d’abord ton courriel, puis reviens te connecter.';
@@ -229,6 +308,18 @@ async function ensurePhase2(){
   const {error}=await client.rpc('phase2_ready');
   phase2Available=!error;
   return phase2Available;
+}
+async function ensurePhase3(){
+  if(phase3Available!==null) return phase3Available;
+  const {error}=await client.rpc('phase3_ready');
+  phase3Available=!error;
+  return phase3Available;
+}
+function isTeamMember(){return ['admin','moderator'].includes(currentProfile?.role);}
+function formatDate(value){
+  if(!value) return '';
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?'':date.toLocaleString('fr-CA',{dateStyle:'medium',timeStyle:'short'});
 }
 function setMode(next){
   mode=next;
@@ -258,17 +349,22 @@ $('authForm').onsubmit=async e=>{
 };
 
 function showView(view){
+  if(view==='admin'&&!isTeamMember()) view='profile';
   currentView=view;
   const loggedIn=!!currentUser;
   $('authCard').classList.toggle('hidden',loggedIn);
   $('appNav').classList.toggle('hidden',!loggedIn);
+  $('appNav').classList.toggle('hasAdmin',loggedIn&&isTeamMember());
+  $('adminNavButton').classList.toggle('hidden',!loggedIn||!isTeamMember());
   $('discoveryCard').classList.toggle('hidden',!loggedIn||view!=='discovery');
   $('matchesCard').classList.toggle('hidden',!loggedIn||view!=='matches');
   $('profileCard').classList.toggle('hidden',!loggedIn||view!=='profile');
+  $('adminCard').classList.toggle('hidden',!loggedIn||view!=='admin'||!isTeamMember());
   document.querySelectorAll('#appNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===view));
   if(loggedIn&&view==='discovery'&&!discoveryLoaded) loadDiscovery();
   if(loggedIn&&view==='matches'&&!matchesLoaded) loadMatches();
   if(loggedIn&&view==='profile') loadOwnMedia();
+  if(loggedIn&&view==='admin'&&isTeamMember()&&!adminLoaded) loadAdmin();
 }
 document.querySelectorAll('#appNav button').forEach(btn=>btn.onclick=()=>showView(btn.dataset.view));
 
@@ -276,13 +372,14 @@ async function loadApp(){
   const {data:{user}}=await client.auth.getUser();
   currentUser=user||null;
   if(!currentUser){
-    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;phase2Available=null;
+    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;
     showView('discovery');
     return;
   }
   const {data,error}=await client.from('member_profiles').select('*').eq('id',currentUser.id).maybeSingle();
   if(error){showMsg('profileMsg',friendlyError(error),false);}
   currentProfile=data||null;
+  adminLoaded=false;
   fillProfileForm();
   const approved=currentProfile?.status==='approved';
   showView(approved?'discovery':'profile');
@@ -347,9 +444,9 @@ $('profileForm').onsubmit=async e=>{
 };
 $('logout').onclick=async()=>{await client.auth.signOut();await loadApp();};
 
-async function signedPhotoUrl(path){
+async function signedPhotoUrl(path,seconds=3600){
   if(!path) return '';
-  const {data,error}=await client.storage.from('member-media').createSignedUrl(path,3600);
+  const {data,error}=await client.storage.from('member-media').createSignedUrl(path,seconds);
   return error?'':(data?.signedUrl||'');
 }
 async function signedPhotoUrls(paths){
@@ -429,12 +526,14 @@ async function renderCandidate(){
         <button type="button" id="likeButton">❤️ J’aime</button>
       </div>
       ${privateAccessButton(candidate)}
+      <button type="button" class="dangerGhost" id="reportCandidateButton">🚨 Signaler ce profil</button>
       <button type="button" class="dangerGhost" id="blockCandidateButton">🚫 Bloquer ce profil</button>
     </article>`;
   $('passButton').onclick=()=>swipeCandidate('pass');
   $('likeButton').onclick=()=>swipeCandidate('like');
   const privateButton=$('privateAccessButton');
   if(privateButton) privateButton.onclick=()=>handlePrivateAccessButton(candidate);
+  $('reportCandidateButton').onclick=()=>openReport(candidate,'discoveryMsg');
   $('blockCandidateButton').onclick=()=>blockProfile(candidate,'discovery');
 }
 
@@ -573,10 +672,17 @@ async function loadMatches(){
         `:'<div class="lockedBox">🔒 Ce match n’a pas activé « Montrer mon privé après un match ». Son album privé reste caché.</div>'}
         <div class="consentBox">🤝 Consentement d’abord : un match n’est pas un oui automatique. Respecte ses limites, demande clairement et accepte un non sans insister.</div>
         <p class="small">Le chat privé viendra dans une prochaine phase.</p>
+        <button type="button" class="dangerGhost" data-report-match="${escapeHtml(match.profile_id)}">🚨 Signaler ce profil</button>
         <button type="button" class="dangerGhost" data-block-match="${escapeHtml(match.profile_id)}">🚫 Bloquer ce profil</button>
       </article>`);
   }
   box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-report-match]').forEach(btn=>{
+    btn.onclick=()=>{
+      const match=data.find(item=>item.profile_id===btn.dataset.reportMatch);
+      if(match) openReport(match,'matchesMsg');
+    };
+  });
   box.querySelectorAll('[data-block-match]').forEach(btn=>{
     btn.onclick=()=>{
       const match=data.find(item=>item.profile_id===btn.dataset.blockMatch);
@@ -656,10 +762,17 @@ async function renderPrivateAlbums(result){
       <h3>🎥 Vidéos privées</h3>
       ${privateVideoUrls.length?`<div class="videoGrid">${privateVideoUrls.map((url,index)=>`<video controls playsinline preload="metadata" src="${escapeHtml(url)}" aria-label="Vidéo privée approuvée ${index+1} de ${escapeHtml(album.pseudo)}"></video>`).join('')}</div>`:'<div class="lockedBox">Aucune vidéo privée approuvée pour le moment.</div>'}
       <div class="consentBox">🤝 Le propriétaire t’a accordé cet accès et peut le retirer en tout temps. Respecte sa vie privée : ne copie pas et ne partage pas ces médias.</div>
+      <button type="button" class="dangerGhost" data-report-album="${escapeHtml(album.profile_id)}">🚨 Signaler ce profil</button>
       <button type="button" class="dangerGhost" data-block-album="${escapeHtml(album.profile_id)}">🚫 Bloquer ce profil</button>
     </article>`);
   }
   box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-report-album]').forEach(btn=>{
+    btn.onclick=()=>{
+      const album=albums.find(item=>item.profile_id===btn.dataset.reportAlbum);
+      if(album) openReport(album,'matchesMsg');
+    };
+  });
   box.querySelectorAll('[data-block-album]').forEach(btn=>{
     btn.onclick=()=>{
       const album=albums.find(item=>item.profile_id===btn.dataset.blockAlbum);
@@ -668,6 +781,279 @@ async function renderPrivateAlbums(result){
   });
 }
 $('refreshMatches').onclick=async()=>{matchesLoaded=false;await loadMatches();};
+
+
+function openReport(profile,messageId){
+  reportTarget=profile;
+  reportMessageId=messageId||'discoveryMsg';
+  $('reportTargetText').textContent=`Tu signales ${profile.pseudo}. La modération verra ton signalement, mais ${profile.pseudo} ne saura pas que ça vient de toi.`;
+  $('reportReason').value='faux-profil';
+  $('reportDetail').value='';
+  hideMsg('reportMsg');
+  $('reportModal').classList.remove('hidden');
+}
+function closeReport(){
+  $('reportModal').classList.add('hidden');
+  reportTarget=null;
+}
+$('reportCancel').onclick=closeReport;
+$('reportModal').addEventListener('click',event=>{
+  if(event.target===$('reportModal')) closeReport();
+});
+$('reportSubmit').onclick=async()=>{
+  if(!reportTarget) return;
+  const button=$('reportSubmit');
+  button.disabled=true;
+  try{
+    if(!(await ensurePhase3())){
+      showMsg('reportMsg','Les signalements ne sont pas encore activés. L’administration doit d’abord exécuter le script phase3.sql dans Supabase.',false);
+      return;
+    }
+    const {error}=await client.rpc('report_member',{
+      p_target_id:reportTarget.profile_id,
+      p_reason:$('reportReason').value,
+      p_detail:$('reportDetail').value.trim()
+    });
+    if(error) throw error;
+    const pseudo=reportTarget.pseudo;
+    closeReport();
+    showMsg(reportMessageId,`🚨 Signalement envoyé pour ${pseudo}. Merci, la modération va vérifier.`,true);
+  }catch(err){
+    showMsg('reportMsg',isPhase3Missing(err)
+      ? 'Les signalements ne sont pas encore activés. L’administration doit d’abord exécuter le script phase3.sql dans Supabase.'
+      : friendlyError(err),false);
+  }finally{
+    button.disabled=false;
+  }
+};
+
+async function loadAdmin(){
+  if(!isTeamMember()) return;
+  hideMsg('adminMsg');
+  const dashboard=$('adminDashboard');
+  dashboard.innerHTML='<p class="small">Chargement de l’administration…</p>';
+  if(!(await ensurePhase3())){
+    adminLoaded=true;
+    dashboard.innerHTML=`<div class="emptyState"><div class="emptyIcon">🛡️</div><h3>Administration pas encore activée</h3><p>La section Administration est publiée, mais le script phase3.sql doit encore être exécuté dans le projet Supabase Envies-secretes. Découverte, Matchs et Mon profil continuent de fonctionner normalement.</p></div>`;
+    ['adminPendingProfiles','adminMembers','adminPendingMedia','adminReports','adminLog'].forEach(id=>{$(id).innerHTML='';});
+    return;
+  }
+  const search=$('adminMemberSearch')?.value.trim()||'';
+  const status=$('adminMemberStatus')?.value||'all';
+  const [dashboardResult,pendingResult,membersResult,mediaResult,reportsResult,logResult]=await Promise.all([
+    client.rpc('admin_dashboard'),
+    client.rpc('admin_list_profiles',{p_status:'pending',p_search:'',p_limit:50}),
+    client.rpc('admin_list_profiles',{p_status:status,p_search:search,p_limit:50}),
+    client.rpc('admin_list_pending_media',{p_limit:50}),
+    client.rpc('admin_list_reports',{p_status:'open',p_limit:50}),
+    client.rpc('admin_list_moderation_log',{p_limit:50})
+  ]);
+  adminLoaded=true;
+  const firstError=[dashboardResult,pendingResult,membersResult,mediaResult,reportsResult,logResult].find(result=>result.error)?.error;
+  if(firstError){
+    showMsg('adminMsg',isPhase3Missing(firstError)
+      ? 'Administration pas encore activée : le script phase3.sql doit être exécuté dans Supabase.'
+      : friendlyError(firstError),false);
+  }
+  renderAdminDashboard(dashboardResult);
+  renderAdminProfiles($('adminPendingProfiles'),pendingResult,true);
+  renderAdminProfiles($('adminMembers'),membersResult,false);
+  await renderAdminMedia(mediaResult);
+  renderAdminReports(reportsResult);
+  renderAdminLog(logResult);
+}
+function renderAdminDashboard(result){
+  const box=$('adminDashboard');
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  const stats=Array.isArray(result.data)?result.data[0]:result.data;
+  if(!stats){box.innerHTML='<p class="small">Aucune statistique pour le moment.</p>';return;}
+  box.innerHTML=`<div class="adminStats">
+    <div class="adminStat"><strong>${Number(stats.pending_profiles||0)}</strong><span>Profils en attente</span></div>
+    <div class="adminStat"><strong>${Number(stats.pending_media||0)}</strong><span>Médias en attente</span></div>
+    <div class="adminStat"><strong>${Number(stats.open_reports||0)}</strong><span>Signalements ouverts</span></div>
+    <div class="adminStat"><strong>${Number(stats.approved_members||0)}</strong><span>Membres approuvés</span></div>
+    <div class="adminStat"><strong>${Number(stats.suspended_members||0)}</strong><span>Membres suspendus</span></div>
+  </div>`;
+}
+function adminProfileActions(profile){
+  const isSelf=profile.profile_id===currentUser?.id;
+  const targetIsTeam=['admin','moderator'].includes(profile.role);
+  const moderatorBlocked=currentProfile?.role==='moderator'&&targetIsTeam;
+  const actions=[];
+  if(!moderatorBlocked){
+    if(profile.status==='pending'){
+      actions.push(`<button type="button" data-admin-status="approved" data-profile-id="${escapeHtml(profile.profile_id)}">✅ Approuver</button>`);
+      actions.push(`<button type="button" class="dangerGhost" data-admin-status="rejected" data-profile-id="${escapeHtml(profile.profile_id)}">❌ Refuser</button>`);
+    }else if(profile.status==='approved'&&!isSelf){
+      actions.push(`<button type="button" class="dangerGhost wide" data-admin-status="suspended" data-profile-id="${escapeHtml(profile.profile_id)}">🚫 Suspendre</button>`);
+    }else if(profile.status==='suspended'||profile.status==='rejected'){
+      actions.push(`<button type="button" class="wide" data-admin-status="approved" data-profile-id="${escapeHtml(profile.profile_id)}">✅ ${profile.status==='suspended'?'Réactiver':'Approuver'}</button>`);
+    }
+  }
+  if(currentProfile?.role==='admin'&&!isSelf&&profile.role==='member'&&profile.status==='approved'){
+    actions.push(`<button type="button" class="secondary wide" data-admin-role="moderator" data-profile-id="${escapeHtml(profile.profile_id)}">🛡️ Promouvoir modérateur</button>`);
+  }
+  if(currentProfile?.role==='admin'&&!isSelf&&profile.role==='moderator'){
+    actions.push(`<button type="button" class="secondary wide" data-admin-role="member" data-profile-id="${escapeHtml(profile.profile_id)}">Retirer modérateur</button>`);
+  }
+  return actions.length?`<div class="adminActions">${actions.join('')}</div>`:'';
+}
+function renderAdminProfiles(box,result,pendingOnly){
+  if(!box) return;
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  const profiles=result.data||[];
+  if(!profiles.length){
+    box.innerHTML=`<div class="lockedBox">${pendingOnly?'Aucun profil en attente. 🎉':'Aucun membre trouvé.'}</div>`;
+    return;
+  }
+  box.innerHTML=profiles.map(profile=>`
+    <article class="adminCard">
+      <h3>${escapeHtml(profile.pseudo)}, ${Number(profile.age)} ans</h3>
+      <p class="small">📍 ${escapeHtml(profile.city)} · ${escapeHtml(profileStatusLabels[profile.status]||profile.status)} · ${escapeHtml(roleLabels[profile.role]||profile.role)}<br>Inscrit le ${escapeHtml(formatDate(profile.created_at))}</p>
+      ${profileMeta(profile)}
+      <p class="small"><strong>Visibilité des envies :</strong> ${profile.desires_visibility==='profil'?'Sur le profil':'Seulement après un match'}<br>
+      <strong>Privé après match :</strong> ${profile.private_unlock_on_match?'Activé':'Désactivé'} ·
+      <strong>Demandes privées :</strong> ${profile.private_requests_enabled?'Activées':'Désactivées'}</p>
+      ${profile.bio?`<h3>Présentation</h3><p class="bio">${escapeHtml(profile.bio)}</p>`:''}
+      <h3>🔥 Envies</h3>${chips(profile.desires,'Aucune envie précisée.')}
+      <h3>🛑 Limites</h3><p class="bio">${escapeHtml(profile.limits_text||'Aucune limite précisée.')}</p>
+      ${adminProfileActions(profile)}
+    </article>`).join('');
+  box.querySelectorAll('[data-admin-status]').forEach(btn=>{
+    btn.onclick=()=>{
+      const profile=profiles.find(item=>item.profile_id===btn.dataset.profileId);
+      if(profile) adminSetProfileStatus(profile,btn.dataset.adminStatus);
+    };
+  });
+  box.querySelectorAll('[data-admin-role]').forEach(btn=>{
+    btn.onclick=()=>{
+      const profile=profiles.find(item=>item.profile_id===btn.dataset.profileId);
+      if(profile) adminSetMemberRole(profile,btn.dataset.adminRole);
+    };
+  });
+}
+async function adminSetProfileStatus(profile,status){
+  const labels={approved:'approuver',rejected:'refuser',suspended:'suspendre'};
+  if(status!=='approved'&&!confirm(`Veux-tu vraiment ${labels[status]} le profil de ${profile.pseudo}?`)) return;
+  const {error}=await client.rpc('admin_set_profile_status',{
+    p_profile_id:profile.profile_id,p_status:status,p_note:''
+  });
+  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
+  showMsg('adminMsg',`✅ ${profile.pseudo} : ${profileStatusLabels[status]||status}.`,true);
+  await loadAdmin();
+}
+async function adminSetMemberRole(profile,role){
+  const question=role==='moderator'
+    ? `Promouvoir ${profile.pseudo} modérateur? Il pourra approuver/refuser des profils et des médias, traiter des signalements et suspendre des membres ordinaires.`
+    : `Retirer le rôle de modérateur à ${profile.pseudo}?`;
+  if(!confirm(question)) return;
+  const {error}=await client.rpc('admin_set_member_role',{
+    p_profile_id:profile.profile_id,p_role:role
+  });
+  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  adminLoaded=false;
+  showMsg('adminMsg',role==='moderator'?`🛡️ ${profile.pseudo} est maintenant modérateur.`:`${profile.pseudo} n’est plus modérateur.`,true);
+  await loadAdmin();
+}
+async function renderAdminMedia(result){
+  const box=$('adminPendingMedia');
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  const media=result.data||[];
+  if(!media.length){box.innerHTML='<div class="lockedBox">Aucun média en attente. 🎉</div>';return;}
+  const cards=[];
+  for(const item of media){
+    const url=await signedPhotoUrl(item.storage_path,600);
+    const typeLabel=item.media_type==='video'
+      ? `🎥 Vidéo privée${item.duration_seconds?` · ${Number(item.duration_seconds)} s`:''}`
+      : item.visibility==='public'?'📸 Photo publique':'🔒 Photo privée';
+    cards.push(`<article class="adminCard">
+      ${url
+        ? (item.media_type==='video'
+          ? `<video class="adminMediaPreview video" controls playsinline preload="metadata" src="${escapeHtml(url)}" aria-label="Vidéo en attente de ${escapeHtml(item.owner_pseudo)}"></video>`
+          : `<img class="adminMediaPreview" src="${escapeHtml(url)}" alt="Média en attente de ${escapeHtml(item.owner_pseudo)}">`)
+        : '<div class="photoMissing">Aperçu indisponible</div>'}
+      <h3>${typeLabel}</h3>
+      <p class="small">Propriétaire : <strong>${escapeHtml(item.owner_pseudo)}</strong> · ${escapeHtml(profileStatusLabels[item.owner_status]||item.owner_status)}<br>Envoyé le ${escapeHtml(formatDate(item.created_at))}</p>
+      <div class="adminActions">
+        <button type="button" data-admin-media-status="approved" data-media-id="${escapeHtml(item.media_id)}">✅ Approuver</button>
+        <button type="button" class="dangerGhost" data-admin-media-status="rejected" data-media-id="${escapeHtml(item.media_id)}">❌ Refuser</button>
+      </div>
+    </article>`);
+  }
+  box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-admin-media-status]').forEach(btn=>{
+    btn.onclick=()=>{
+      const item=media.find(entry=>entry.media_id===btn.dataset.mediaId);
+      if(item) adminReviewMedia(item,btn.dataset.adminMediaStatus);
+    };
+  });
+}
+async function adminReviewMedia(item,status){
+  if(status==='rejected'&&!confirm(`Refuser ce média de ${item.owner_pseudo}? Il ne sera visible par aucun membre.`)) return;
+  const {error}=await client.rpc('admin_review_media',{
+    p_media_id:item.media_id,p_status:status,p_note:''
+  });
+  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
+  showMsg('adminMsg',status==='approved'?'✅ Média approuvé.':'❌ Média refusé et caché des membres.',true);
+  await loadAdmin();
+}
+function renderAdminReports(result){
+  const box=$('adminReports');
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  const reports=result.data||[];
+  if(!reports.length){box.innerHTML='<div class="lockedBox">Aucun signalement ouvert. 🎉</div>';return;}
+  box.innerHTML=reports.map(report=>`
+    <article class="adminCard">
+      <h3>🚨 ${escapeHtml(reportReasonLabels[report.reason]||report.reason)}</h3>
+      <p class="small">Signalé : <strong>${escapeHtml(report.reported_pseudo)}</strong> · ${escapeHtml(profileStatusLabels[report.reported_status]||report.reported_status)} · ${escapeHtml(roleLabels[report.reported_role]||report.reported_role)}<br>
+      Signaleur : ${escapeHtml(report.reporter_pseudo)}<br>
+      Reçu le ${escapeHtml(formatDate(report.created_at))}</p>
+      ${report.detail?`<p class="bio">${escapeHtml(report.detail)}</p>`:''}
+      <div class="adminActions">
+        <button type="button" data-admin-report-action="resolved" data-report-id="${escapeHtml(report.report_id)}">✅ Marquer traité</button>
+        <button type="button" class="secondary" data-admin-report-action="dismissed" data-report-id="${escapeHtml(report.report_id)}">Rejeter le signalement</button>
+        <button type="button" class="dangerGhost wide" data-admin-report-action="suspend" data-report-id="${escapeHtml(report.report_id)}">🚫 Suspendre le membre signalé</button>
+      </div>
+    </article>`).join('');
+  box.querySelectorAll('[data-admin-report-action]').forEach(btn=>{
+    btn.onclick=()=>{
+      const report=reports.find(item=>item.report_id===btn.dataset.reportId);
+      if(report) adminReviewReport(report,btn.dataset.adminReportAction);
+    };
+  });
+}
+async function adminReviewReport(report,action){
+  if(action==='suspend'&&!confirm(`Suspendre ${report.reported_pseudo} et marquer ce signalement comme traité?`)) return;
+  if(action==='dismissed'&&!confirm('Rejeter ce signalement sans action contre le membre signalé?')) return;
+  const {error}=await client.rpc('admin_review_report',{
+    p_report_id:report.report_id,p_action:action,p_note:''
+  });
+  if(error){showMsg('adminMsg',friendlyError(error),false);return;}
+  discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;
+  const messages={resolved:'✅ Signalement marqué traité.',dismissed:'Signalement rejeté.',suspend:`🚫 ${report.reported_pseudo} est suspendu et le signalement est traité.`};
+  showMsg('adminMsg',messages[action]||'Signalement mis à jour.',true);
+  await loadAdmin();
+}
+function renderAdminLog(result){
+  const box=$('adminLog');
+  if(result.error){box.innerHTML=`<p class="small">${escapeHtml(friendlyError(result.error))}</p>`;return;}
+  const entries=result.data||[];
+  if(!entries.length){box.innerHTML='<div class="lockedBox">Aucune action de modération pour le moment.</div>';return;}
+  box.innerHTML=entries.map(entry=>`
+    <div class="logItem">
+      <strong>${escapeHtml(entry.action)}</strong>${entry.target_pseudo?` — ${escapeHtml(entry.target_pseudo)}`:''}<br>
+      <span class="small">Par ${escapeHtml(entry.actor_pseudo)} (${escapeHtml(roleLabels[entry.actor_role]||entry.actor_role)}) · ${escapeHtml(formatDate(entry.created_at))}</span>
+      ${entry.note?`<br>${escapeHtml(entry.note)}`:''}
+    </div>`).join('');
+}
+$('refreshAdmin').onclick=async()=>{adminLoaded=false;await loadAdmin();};
+$('adminMemberSearchButton').onclick=async()=>{adminLoaded=false;await loadAdmin();};
+$('adminMemberStatus').onchange=async()=>{adminLoaded=false;await loadAdmin();};
+$('adminMemberSearch').addEventListener('keydown',async event=>{
+  if(event.key==='Enter'){event.preventDefault();adminLoaded=false;await loadAdmin();}
+});
 
 async function loadOwnMedia(){
   if(!currentUser) return;
