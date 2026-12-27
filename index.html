@@ -24,11 +24,11 @@ button{width:100%;padding:14px;border:0;border-radius:14px;margin-top:16px;font-
 
 main{padding-bottom:118px}
 button:disabled{opacity:.55;cursor:wait}
-#appNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;width:min(520px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px;background:#17171bd9;border:1px solid #ff2a2a66;border-radius:20px;box-shadow:0 14px 38px #000c;backdrop-filter:blur(12px)}
+#appNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;width:min(520px,calc(100% - 20px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:8px;background:#17171bd9;border:1px solid #ff2a2a66;border-radius:20px;box-shadow:0 14px 38px #000c;backdrop-filter:blur(12px)}
 #appNav.hidden{display:none!important}
-#appNav button{margin:0;padding:11px 6px;background:#2a2a2f;font-size:15px}
-#appNav.hasAdmin{grid-template-columns:1fr 1fr 1fr 1fr}
-#appNav.hasAdmin button{font-size:13px;padding:11px 3px}
+#appNav button{position:relative;margin:0;padding:11px 3px;background:#2a2a2f;font-size:13px;white-space:nowrap;overflow:hidden}
+#appNav.hasAdmin button{font-size:12px;padding:11px 2px}
+.navBadge{position:absolute;top:3px;right:3px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#fff;color:#d90416;font-size:12px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 2px 8px #0009}
 #appNav button.active{background:linear-gradient(90deg,#d90416,#ff5a1f)}
 .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sectionHead h2{margin:0}.sectionHead button{width:auto;margin:0;padding:10px 13px;font-size:14px}
@@ -49,7 +49,7 @@ button:disabled{opacity:.55;cursor:wait}
 .photoMissing{aspect-ratio:1/1;display:grid;place-items:center;background:#29292f;border-radius:14px;color:#bbb;text-align:center;padding:10px}
 .fileButton{display:block;text-align:center;padding:14px;border-radius:14px;margin-top:12px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,#d90416,#ff5a1f);cursor:pointer}
 .fileButton input{display:none}.rules{font-size:14px;line-height:1.5;color:#ddd}
-@media(max-width:380px){#appNav button{font-size:13px}#appNav.hasAdmin button{font-size:11px}.candidateName{font-size:24px}}
+@media(max-width:380px){#appNav button{font-size:11px}#appNav.hasAdmin button{font-size:10px}.candidateName{font-size:24px}}
 .adminStats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .adminStat{background:#29292f;border:1px solid #ff2a2a66;border-radius:16px;padding:14px;text-align:center}
 .adminStat strong{display:block;font-size:30px;color:#ff8a5c}.adminStat span{font-size:14px;color:#ddd}
@@ -69,6 +69,22 @@ button:disabled{opacity:.55;cursor:wait}
 .requestBody{flex:1;min-width:0}.requestBody h3{margin:0 0 4px}.requestActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.requestActions button{margin:0;padding:11px 8px;font-size:14px}
 .subSection{margin-top:24px}.subSection>h3{font-size:21px;margin-bottom:6px}
 
+.conversationCard{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#17171b;border:1px solid #ff2a2a55;border-radius:16px;padding:12px;margin:12px 0;font-weight:400}
+.conversationCard.unread{border-color:#ff2a2a;background:#2a1116}
+.conversationAvatar{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:14px;background:radial-gradient(circle at 50% 35%,#ff5a1f,#d90416 55%,#3a0a0d);display:grid;place-items:center;font-size:30px;font-weight:900}
+.conversationBody{flex:1;min-width:0}.conversationTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.conversationName{font-size:18px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conversationMeta{color:#c9c9c9;font-size:13px;margin:2px 0}
+.conversationPreview{color:#eee;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conversationPreview.unreadText{font-weight:900;color:#fff}
+.conversationTime{color:#bbb;font-size:12px;white-space:nowrap}.unreadBadge{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#ff2a2a;color:#fff;font-weight:900;display:grid;place-items:center}
+.chatHeader{display:flex;gap:12px;align-items:center}.chatHeader h3{margin:0;font-size:24px}.chatHeader .conversationAvatar{width:58px;height:58px;flex-basis:58px}
+.chatMessages{display:flex;flex-direction:column;gap:9px;max-height:58vh;overflow-y:auto;padding:14px 4px;margin:12px 0;scroll-behavior:smooth}
+.chatBubble{max-width:84%;padding:11px 13px;border-radius:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.chatBubble.mine{align-self:flex-end;background:linear-gradient(135deg,#d90416,#ff5a1f);border-bottom-right-radius:6px}
+.chatBubble.other{align-self:flex-start;background:#333;border:1px solid #555;border-bottom-left-radius:6px}
+.chatTime{display:block;margin-top:6px;font-size:11px;color:#ffffffcc}.chatSeen{align-self:flex-end;color:#c9c9c9;font-size:12px;margin-top:-4px}
+.chatComposer{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}.chatComposer textarea{min-height:52px;max-height:140px}
+.chatComposer button{width:auto;margin:0;padding:14px 16px}.chatCount{color:#bbb;font-size:12px;text-align:right;margin-top:5px}
+.chatActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.chatActions button{margin:0;padding:12px 7px;font-size:14px}.chatActions .wide{grid-column:1/-1}
 .privateChoices{display:grid;gap:10px;margin:14px 0}.privateChoice{display:flex;gap:12px;align-items:flex-start;background:#29292f;border:1px solid #ff2a2a66;border-radius:14px;padding:14px;line-height:1.4;cursor:pointer}
 .privateChoice input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#ff2a2a}.privateChoice strong{display:block;font-size:17px}.privateChoice span span{color:#d8d8d8;font-size:14px}
 </style>
@@ -118,6 +134,34 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="subSection"><h3>🔒 Demandes d’accès privé</h3><p class="small">Ces membres demandent à voir tes photos et vidéos privées approuvées. Rien ne se débloque avant ton acceptation, et tu peux retirer l’accès en tout temps.</p><div id="privateRequestsContent"></div></div>
 <div class="subSection"><h3>🔓 Accès privés débloqués</h3><p class="small">Albums privés approuvés que le propriétaire t’a permis de voir, même sans match.</p><div id="privateAlbumsContent"></div></div>
 <div class="subSection"><h3>❤️ Tes matchs</h3><div id="matchesContent"></div></div>
+</section>
+
+
+<section id="messagesCard" class="card hidden">
+<div id="conversationListView">
+<div class="sectionHead"><h2>💬 Messages</h2><button id="refreshMessages" class="secondary" type="button">Actualiser</button></div>
+<p class="small">Tu peux discuter seulement avec tes matchs réciproques. Texte seulement pour le moment : les photos et vidéos restent dans les albums privés, selon les choix du propriétaire.</p>
+<div id="messagesMsg" class="msg"></div>
+<div id="conversationsContent"></div>
+</div>
+<div id="conversationThreadView" class="hidden">
+<button id="backToConversations" class="secondary" type="button">← Retour aux conversations</button>
+<div id="chatHeader" class="chatHeader" style="margin-top:16px"></div>
+<div class="consentBox">🤝 Consentement d’abord : respecte ses limites et accepte un non sans insister. Ne partage pas ton adresse exacte, ton mot de passe ou d’argent.</div>
+<div id="chatLimits"></div>
+<div id="chatMsg" class="msg"></div>
+<div id="chatMessages" class="chatMessages" aria-live="polite"></div>
+<div class="chatComposer">
+<textarea id="chatInput" maxlength="1000" rows="2" placeholder="Écris ton message…"></textarea>
+<button id="chatSend" type="button">Envoyer</button>
+</div>
+<div class="chatCount"><span id="chatCount">0</span>/1000 · Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne</div>
+<div class="chatActions">
+<button id="chatReport" type="button" class="dangerGhost">🚨 Signaler</button>
+<button id="chatBlock" type="button" class="dangerGhost">🚫 Bloquer</button>
+<button id="chatUnmatch" type="button" class="dangerGhost wide">💔 Retirer le match</button>
+</div>
+</div>
 </section>
 
 <section id="profileCard" class="card hidden">
@@ -248,6 +292,7 @@ button:disabled{opacity:.55;cursor:wait}
 <nav id="appNav" class="hidden" aria-label="Navigation principale">
 <button type="button" data-view="discovery">🔥 Découverte</button>
 <button type="button" data-view="matches">❤️ Matchs</button>
+<button type="button" data-view="messages" id="messagesNavButton" class="hidden">💬 Messages<span id="messagesNavBadge" class="navBadge hidden">0</span></button>
 <button type="button" data-view="profile">👤 Mon profil</button>
 <button type="button" data-view="admin" id="adminNavButton" class="hidden">🛡️ Admin</button>
 </nav>
@@ -265,7 +310,18 @@ let discoveryLoaded=false;
 let matchesLoaded=false;
 let phase2Available=null;
 let phase3Available=null;
+let phase4Available=null;
 let adminLoaded=false;
+let conversationsLoaded=false;
+let conversations=[];
+let activeConversation=null;
+let chatMessages=[];
+let chatSignature='';
+let conversationsSignature='';
+let chatPollTimer=null;
+let unreadPollTimer=null;
+let chatLoading=false;
+const signedPhotoCache=new Map();
 let reportTarget=null;
 let reportMessageId='discoveryMsg';
 const $=id=>document.getElementById(id);
@@ -292,6 +348,7 @@ function isMissingFunction(error){
 }
 function isPhase2Missing(error){return isMissingFunction(error);}
 function isPhase3Missing(error){return isMissingFunction(error);}
+function isPhase4Missing(error){return isMissingFunction(error);}
 function friendlyError(error,fallback='Une erreur est arrivée. Réessaie dans un moment.'){
   if(isMissingFunction(error)) return 'Cette fonction n’est pas encore activée dans Supabase. Le script de la phase correspondante doit être exécuté avant de l’utiliser.';
   const message=String(error?.message||'');
@@ -301,6 +358,9 @@ function friendlyError(error,fallback='Une erreur est arrivée. Réessaie dans u
   if(/row-level security|permission denied|not authorized/i.test(message)) return 'Cette action n’est pas autorisée pour ton compte présentement.';
   if(/payload too large|file size|exceeded/i.test(message)) return 'Cette photo est trop lourde. Choisis une photo plus petite.';
   if(/mime|invalid file type/i.test(message)) return 'Ce type de photo n’est pas accepté. Choisis une image JPG, PNG ou WebP.';
+  if(/conversation n’est plus disponible/i.test(message)) return 'Cette conversation n’est plus disponible : le match a été retiré, un blocage existe ou un profil n’est plus approuvé.';
+  if(/trop vite/i.test(message)) return 'Tu envoies des messages trop vite. Attends un petit moment.';
+  if(/trop long/i.test(message)) return message;
   return fallback;
 }
 async function ensurePhase2(){
@@ -314,6 +374,12 @@ async function ensurePhase3(){
   const {error}=await client.rpc('phase3_ready');
   phase3Available=!error;
   return phase3Available;
+}
+async function ensurePhase4(force=false){
+  if(phase4Available!==null&&!force) return phase4Available;
+  const {error}=await client.rpc('phase4_ready');
+  phase4Available=!error;
+  return phase4Available;
 }
 function isTeamMember(){return ['admin','moderator'].includes(currentProfile?.role);}
 function formatDate(value){
@@ -350,29 +416,40 @@ $('authForm').onsubmit=async e=>{
 
 function showView(view){
   if(view==='admin'&&!isTeamMember()) view='profile';
+  if(view==='messages'&&currentProfile?.status!=='approved') view='profile';
   currentView=view;
   const loggedIn=!!currentUser;
   $('authCard').classList.toggle('hidden',loggedIn);
   $('appNav').classList.toggle('hidden',!loggedIn);
   $('appNav').classList.toggle('hasAdmin',loggedIn&&isTeamMember());
   $('adminNavButton').classList.toggle('hidden',!loggedIn||!isTeamMember());
+  $('messagesNavButton').classList.toggle('hidden',!loggedIn||currentProfile?.status!=='approved');
   $('discoveryCard').classList.toggle('hidden',!loggedIn||view!=='discovery');
   $('matchesCard').classList.toggle('hidden',!loggedIn||view!=='matches');
+  $('messagesCard').classList.toggle('hidden',!loggedIn||view!=='messages');
   $('profileCard').classList.toggle('hidden',!loggedIn||view!=='profile');
   $('adminCard').classList.toggle('hidden',!loggedIn||view!=='admin'||!isTeamMember());
   document.querySelectorAll('#appNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===view));
   if(loggedIn&&view==='discovery'&&!discoveryLoaded) loadDiscovery();
   if(loggedIn&&view==='matches'&&!matchesLoaded) loadMatches();
+  if(loggedIn&&view==='messages'){
+    if(activeConversation) loadChatMessages(true);
+    else if(!conversationsLoaded) loadConversations();
+    else refreshUnreadCount();
+  }
   if(loggedIn&&view==='profile') loadOwnMedia();
   if(loggedIn&&view==='admin'&&isTeamMember()&&!adminLoaded) loadAdmin();
 }
 document.querySelectorAll('#appNav button').forEach(btn=>btn.onclick=()=>showView(btn.dataset.view));
+startChatPolling();
 
 async function loadApp(){
   const {data:{user}}=await client.auth.getUser();
   currentUser=user||null;
   if(!currentUser){
-    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;
+    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;
+    conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';signedPhotoCache.clear();
+    updateUnreadBadge(0);
     showView('discovery');
     return;
   }
@@ -380,9 +457,11 @@ async function loadApp(){
   if(error){showMsg('profileMsg',friendlyError(error),false);}
   currentProfile=data||null;
   adminLoaded=false;
+  conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';
   fillProfileForm();
   const approved=currentProfile?.status==='approved';
   showView(approved?'discovery':'profile');
+  if(approved) refreshUnreadCount(); else updateUnreadBadge(0);
 }
 function fillProfileForm(){
   const data=currentProfile;
@@ -430,7 +509,7 @@ $('profileForm').onsubmit=async e=>{
       result=await client.from('member_profiles').insert({id:currentUser.id,...fields,status:'pending',role:'member'});
     }
     if(result.error) throw result.error;
-    discoveryLoaded=false;matchesLoaded=false;
+    discoveryLoaded=false;matchesLoaded=false;conversationsLoaded=false;
     await loadApp();
     showView('profile');
     const status=currentProfile?.status;
@@ -446,8 +525,13 @@ $('logout').onclick=async()=>{await client.auth.signOut();await loadApp();};
 
 async function signedPhotoUrl(path,seconds=3600){
   if(!path) return '';
+  const cacheKey=path+':'+seconds;
+  const cached=signedPhotoCache.get(cacheKey);
+  if(cached&&cached.expiresAt>Date.now()) return cached.url;
   const {data,error}=await client.storage.from('member-media').createSignedUrl(path,seconds);
-  return error?'':(data?.signedUrl||'');
+  const url=error?'':(data?.signedUrl||'');
+  if(url) signedPhotoCache.set(cacheKey,{url,expiresAt:Date.now()+Math.max(60,seconds-300)*1000});
+  return url;
 }
 async function signedPhotoUrls(paths){
   const clean=(paths||[]).filter(Boolean);
@@ -581,7 +665,7 @@ async function swipeCandidate(action){
   discoveryQueue.shift();
   const matched=Array.isArray(data)?data[0]?.matched:data?.matched;
   if(action==='like'&&matched){
-    matchesLoaded=false;
+    matchesLoaded=false;conversationsLoaded=false;
     showMsg('discoveryMsg',`❤️ C’est un match avec ${candidate.pseudo}! Vous vous êtes aimés tous les deux. Va voir tes matchs pour découvrir ses envies et ses limites.`,true);
   }else if(action==='like'){
     showMsg('discoveryMsg','❤️ J’aime envoyé. Si cette personne t’aime aussi, ce sera un match.',true);
@@ -592,17 +676,23 @@ async function swipeCandidate(action){
   else await loadDiscovery();
 }
 async function blockProfile(profile,fromView){
-  if(!confirm(`Bloquer ${profile.pseudo}? Vous ne vous verrez plus et un match existant sera retiré.`)) return;
+  if(!confirm(`Bloquer ${profile.pseudo}? Vous ne vous verrez plus, le match sera retiré et la conversation ne sera plus accessible.`)) return;
   const {error}=await client.rpc('block_profile',{p_target_id:profile.profile_id});
   if(error){
-    showMsg(fromView==='matches'?'matchesMsg':'discoveryMsg',friendlyError(error),false);
+    showMsg(fromView==='matches'?'matchesMsg':fromView==='messages'?'chatMsg':'discoveryMsg',friendlyError(error),false);
     return;
   }
-  matchesLoaded=false;
+  matchesLoaded=false;conversationsLoaded=false;discoveryLoaded=false;
   if(fromView==='discovery'){
     discoveryQueue=discoveryQueue.filter(item=>item.profile_id!==profile.profile_id);
     showMsg('discoveryMsg','Profil bloqué. Il ne réapparaîtra plus dans ta Découverte.',true);
     if(discoveryQueue.length) await renderCandidate(); else await loadDiscovery();
+  }else if(fromView==='messages'){
+    activeConversation=null;chatMessages=[];chatSignature='';
+    showConversationList();
+    showMsg('messagesMsg','Profil bloqué. Le match et la conversation ont été retirés.',true);
+    await loadConversations();
+    refreshUnreadCount();
   }else{
     showMsg('matchesMsg','Profil bloqué. Le match a été retiré.',true);
     await loadMatches();
@@ -671,12 +761,18 @@ async function loadMatches(){
         ${privateVideoUrls.length?`<div class="videoGrid">${privateVideoUrls.map((url,index)=>`<video controls playsinline preload="metadata" src="${escapeHtml(url)}" aria-label="Vidéo privée approuvée ${index+1} de ${escapeHtml(match.pseudo)}"></video>`).join('')}</div>`:'<div class="lockedBox">🔒 Aucune vidéo privée approuvée pour le moment.</div>'}
         `:'<div class="lockedBox">🔒 Ce match n’a pas activé « Montrer mon privé après un match ». Son album privé reste caché.</div>'}
         <div class="consentBox">🤝 Consentement d’abord : un match n’est pas un oui automatique. Respecte ses limites, demande clairement et accepte un non sans insister.</div>
-        <p class="small">Le chat privé viendra dans une prochaine phase.</p>
+        <button type="button" data-chat-match="${escapeHtml(match.profile_id)}">💬 Discuter</button>
         <button type="button" class="dangerGhost" data-report-match="${escapeHtml(match.profile_id)}">🚨 Signaler ce profil</button>
         <button type="button" class="dangerGhost" data-block-match="${escapeHtml(match.profile_id)}">🚫 Bloquer ce profil</button>
       </article>`);
   }
   box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-chat-match]').forEach(btn=>{
+    btn.onclick=()=>{
+      const match=data.find(item=>item.profile_id===btn.dataset.chatMatch);
+      if(match) openConversation(match);
+    };
+  });
   box.querySelectorAll('[data-report-match]').forEach(btn=>{
     btn.onclick=()=>{
       const match=data.find(item=>item.profile_id===btn.dataset.reportMatch);
@@ -781,6 +877,300 @@ async function renderPrivateAlbums(result){
   });
 }
 $('refreshMatches').onclick=async()=>{matchesLoaded=false;await loadMatches();};
+
+
+// ---------------------------------------------------------------------------
+// Phase 4 : chat privé après un match (texte seulement, polling court)
+// ---------------------------------------------------------------------------
+function updateUnreadBadge(count){
+  const badge=$('messagesNavBadge');
+  const total=Math.max(0,Number(count)||0);
+  badge.textContent=total>99?'99+':String(total);
+  badge.classList.toggle('hidden',total===0);
+}
+async function refreshUnreadCount(){
+  if(!currentUser||currentProfile?.status!=='approved'){
+    updateUnreadBadge(0);
+    return 0;
+  }
+  if(!(await ensurePhase4())){
+    updateUnreadBadge(0);
+    return 0;
+  }
+  const {data,error}=await client.rpc('unread_messages_count');
+  if(error){
+    if(isPhase4Missing(error)){phase4Available=false;updateUnreadBadge(0);}
+    return 0;
+  }
+  updateUnreadBadge(data);
+  return Number(data)||0;
+}
+function formatChatTime(value){
+  if(!value) return '';
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime())) return '';
+  const now=new Date();
+  const sameDay=date.toDateString()===now.toDateString();
+  const yesterday=new Date(now);yesterday.setDate(now.getDate()-1);
+  if(sameDay) return date.toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'});
+  if(date.toDateString()===yesterday.toDateString()) return 'Hier';
+  return date.toLocaleDateString('fr-CA',{day:'numeric',month:'short'});
+}
+function formatMessageTime(value){
+  if(!value) return '';
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString('fr-CA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function showConversationList(){
+  $('conversationThreadView').classList.add('hidden');
+  $('conversationListView').classList.remove('hidden');
+}
+function showConversationThread(){
+  $('conversationListView').classList.add('hidden');
+  $('conversationThreadView').classList.remove('hidden');
+}
+async function loadConversations(){
+  const box=$('conversationsContent');
+  hideMsg('messagesMsg');
+  if(currentProfile?.status!=='approved'){
+    conversationsLoaded=true;
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">⏳</div><h3>Profil en attente d’approbation</h3><p>Ton profil doit être approuvé avant de discuter avec tes matchs.</p></div>';
+    return;
+  }
+  if(!conversations.length) box.innerHTML='<p class="small">Chargement de tes conversations…</p>';
+  if(!(await ensurePhase4(phase4Available!==true))){
+    conversationsLoaded=true;conversations=[];conversationsSignature='';
+    updateUnreadBadge(0);
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">💬</div><h3>Chat pas encore activé</h3><p>La section Messages est publiée, mais le script phase4.sql doit encore être exécuté dans le projet Supabase Envies-secretes. Découverte, Matchs, Mon profil et Admin continuent de fonctionner normalement.</p></div>';
+    return;
+  }
+  const {data,error}=await client.rpc('list_conversations');
+  conversationsLoaded=true;
+  if(error){
+    if(isPhase4Missing(error)){
+      phase4Available=false;
+      box.innerHTML='<div class="emptyState"><div class="emptyIcon">💬</div><h3>Chat pas encore activé</h3><p>Le script phase4.sql doit être exécuté dans Supabase avant d’utiliser le chat.</p></div>';
+    }else{
+      box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⚠️</div><h3>Messages indisponibles</h3><p>${escapeHtml(friendlyError(error))}</p></div>`;
+    }
+    return;
+  }
+  conversations=data||[];
+  const signature=JSON.stringify(conversations.map(item=>[item.profile_id,item.last_message_at,item.last_message_body,item.unread_count,item.pseudo,item.public_photo_path]));
+  const totalUnread=conversations.reduce((sum,item)=>sum+(Number(item.unread_count)||0),0);
+  updateUnreadBadge(totalUnread);
+  if(signature===conversationsSignature&&box.children.length) return;
+  conversationsSignature=signature;
+  if(!conversations.length){
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">💬</div><h3>Aucune conversation pour le moment</h3><p>Quand vous vous aimerez tous les deux dans Découverte, votre conversation apparaîtra ici.</p></div>';
+    return;
+  }
+  const cards=[];
+  for(const conversation of conversations){
+    const photoUrl=await signedPhotoUrl(conversation.public_photo_path);
+    const initial=escapeHtml((conversation.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+    const unread=Number(conversation.unread_count)||0;
+    const preview=conversation.last_message_body
+      ? `${conversation.last_message_sender_id===currentUser.id?'Toi : ':''}${conversation.last_message_body}`
+      : 'Nouveau match — dis bonjour 👋';
+    const when=conversation.last_message_at||conversation.matched_at;
+    cards.push(`<button type="button" class="conversationCard${unread?' unread':''}" data-conversation="${escapeHtml(conversation.profile_id)}">
+      ${photoUrl?`<img class="conversationAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(conversation.pseudo)}">`:`<span class="conversationAvatar" aria-hidden="true">${initial}</span>`}
+      <span class="conversationBody">
+        <span class="conversationTop"><span class="conversationName">${escapeHtml(conversation.pseudo)}, ${Number(conversation.age)} ans</span><span class="conversationTime">${escapeHtml(formatChatTime(when))}</span></span>
+        <span class="conversationMeta">📍 ${escapeHtml(conversation.city)}</span>
+        <span class="conversationPreview${unread?' unreadText':''}">${escapeHtml(preview)}</span>
+      </span>
+      ${unread?`<span class="unreadBadge">${unread>99?'99+':unread}</span>`:''}
+    </button>`);
+  }
+  box.innerHTML=cards.join('');
+  box.querySelectorAll('[data-conversation]').forEach(btn=>{
+    btn.onclick=()=>{
+      const conversation=conversations.find(item=>item.profile_id===btn.dataset.conversation);
+      if(conversation) openConversation(conversation);
+    };
+  });
+}
+async function renderChatHeader(){
+  const conversation=activeConversation;
+  if(!conversation) return;
+  const photoUrl=await signedPhotoUrl(conversation.public_photo_path);
+  const initial=escapeHtml((conversation.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+  $('chatHeader').innerHTML=`
+    ${photoUrl?`<img class="conversationAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(conversation.pseudo)}">`:`<span class="conversationAvatar" aria-hidden="true">${initial}</span>`}
+    <div><h3>${escapeHtml(conversation.pseudo)}, ${Number(conversation.age)} ans</h3><p class="small">📍 ${escapeHtml(conversation.city)} <span>(ville approximative)</span></p></div>`;
+  $('chatLimits').innerHTML=conversation.limits_text
+    ? `<div class="lockedBox"><strong>🛑 Ses limites :</strong><br>${escapeHtml(conversation.limits_text)}</div>`
+    : '<div class="lockedBox">🛑 Aucune limite précisée. Demande toujours avant de proposer quoi que ce soit.</div>';
+}
+async function openConversation(conversation){
+  activeConversation={
+    profile_id:conversation.profile_id,
+    pseudo:conversation.pseudo,
+    age:conversation.age,
+    city:conversation.city,
+    limits_text:conversation.limits_text||'',
+    public_photo_path:conversation.public_photo_path||null
+  };
+  chatMessages=[];chatSignature='';
+  hideMsg('chatMsg');
+  $('chatInput').value='';updateChatCount();
+  $('chatMessages').innerHTML='<p class="small">Chargement de la conversation…</p>';
+  showView('messages');
+  showConversationThread();
+  await renderChatHeader();
+  await loadChatMessages(true);
+}
+function renderChatMessages(forceScroll=false){
+  const box=$('chatMessages');
+  const signature=JSON.stringify(chatMessages.map(item=>[item.message_id,item.read_at,item.body]));
+  if(signature===chatSignature&&box.children.length&&!forceScroll) return;
+  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<140;
+  chatSignature=signature;
+  if(!chatMessages.length){
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">💬</div><h3>C’est un match!</h3><p>Dis bonjour simplement, avec respect. Un match n’est pas un oui automatique.</p></div>';
+    return;
+  }
+  let lastMineIndex=-1;
+  chatMessages.forEach((message,index)=>{if(message.is_mine) lastMineIndex=index;});
+  box.innerHTML=chatMessages.map((message,index)=>`
+    <div class="chatBubble ${message.is_mine?'mine':'other'}">${escapeHtml(message.body)}<span class="chatTime">${escapeHtml(formatMessageTime(message.created_at))}</span></div>
+    ${index===lastMineIndex?`<div class="chatSeen">${message.read_at?'✓✓ Vu · '+escapeHtml(formatMessageTime(message.read_at)):'✓ Envoyé'}</div>`:''}
+  `).join('');
+  if(forceScroll||nearBottom) box.scrollTop=box.scrollHeight;
+}
+async function loadChatMessages(forceScroll=false){
+  if(!activeConversation||chatLoading) return;
+  chatLoading=true;
+  try{
+    if(!(await ensurePhase4(phase4Available!==true))){
+      $('chatMessages').innerHTML='<div class="emptyState"><div class="emptyIcon">💬</div><h3>Chat pas encore activé</h3><p>Le script phase4.sql doit être exécuté dans Supabase avant d’utiliser le chat.</p></div>';
+      $('chatSend').disabled=true;
+      return;
+    }
+    $('chatSend').disabled=false;
+    const profileId=activeConversation.profile_id;
+    const {data,error}=await client.rpc('list_messages',{p_other_id:profileId,p_limit:100});
+    if(!activeConversation||activeConversation.profile_id!==profileId) return;
+    if(error){
+      if(isPhase4Missing(error)) phase4Available=false;
+      showMsg('chatMsg',isPhase4Missing(error)
+        ? 'Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.'
+        : friendlyError(error),false);
+      $('chatSend').disabled=true;
+      return;
+    }
+    chatMessages=data||[];
+    renderChatMessages(forceScroll);
+    const hasUnread=chatMessages.some(message=>!message.is_mine&&!message.read_at);
+    if(hasUnread&&currentView==='messages'&&!document.hidden){
+      const {error:readError}=await client.rpc('mark_conversation_read',{p_other_id:profileId});
+      if(!readError){
+        conversationsLoaded=false;conversationsSignature='';
+        refreshUnreadCount();
+      }
+    }
+  }finally{
+    chatLoading=false;
+  }
+}
+function updateChatCount(){
+  $('chatCount').textContent=String($('chatInput').value.length);
+}
+async function sendChatMessage(){
+  if(!activeConversation) return;
+  const input=$('chatInput');
+  const body=input.value.trim();
+  if(!body){
+    showMsg('chatMsg','Écris un message avant de l’envoyer.',false);
+    return;
+  }
+  if(body.length>1000){
+    showMsg('chatMsg','Ton message est trop long (1000 caractères maximum).',false);
+    return;
+  }
+  const button=$('chatSend');
+  button.disabled=true;
+  try{
+    if(!(await ensurePhase4(phase4Available!==true))){
+      showMsg('chatMsg','Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.',false);
+      return;
+    }
+    const {error}=await client.rpc('send_message',{p_other_id:activeConversation.profile_id,p_body:body});
+    if(error) throw error;
+    input.value='';updateChatCount();hideMsg('chatMsg');
+    conversationsLoaded=false;conversationsSignature='';
+    await loadChatMessages(true);
+    input.focus();
+  }catch(err){
+    showMsg('chatMsg',isPhase4Missing(err)
+      ? 'Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.'
+      : friendlyError(err),false);
+  }finally{
+    button.disabled=false;
+  }
+}
+async function unmatchConversation(){
+  if(!activeConversation) return;
+  const conversation=activeConversation;
+  if(!confirm(`Retirer le match avec ${conversation.pseudo}? Le chat se fermera, l’accès privé lié au match se coupera et les messages ne seront plus accessibles. Ce n’est pas un blocage.`)) return;
+  if(!(await ensurePhase4(phase4Available!==true))){
+    showMsg('chatMsg','Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.',false);
+    return;
+  }
+  const {error}=await client.rpc('unmatch_profile',{p_other_id:conversation.profile_id});
+  if(error){
+    showMsg('chatMsg',isPhase4Missing(error)
+      ? 'Chat pas encore activé : le script phase4.sql doit être exécuté dans Supabase.'
+      : friendlyError(error),false);
+    return;
+  }
+  activeConversation=null;chatMessages=[];chatSignature='';
+  matchesLoaded=false;conversationsLoaded=false;conversationsSignature='';discoveryLoaded=false;
+  showConversationList();
+  showMsg('messagesMsg',`💔 Match avec ${conversation.pseudo} retiré. La conversation n’est plus accessible.`,true);
+  await loadConversations();
+  refreshUnreadCount();
+}
+function startChatPolling(){
+  if(chatPollTimer) clearInterval(chatPollTimer);
+  if(unreadPollTimer) clearInterval(unreadPollTimer);
+  chatPollTimer=setInterval(()=>{
+    if(!currentUser||document.hidden||currentView!=='messages') return;
+    if(activeConversation) loadChatMessages(false);
+    else loadConversations();
+  },5000);
+  unreadPollTimer=setInterval(()=>{
+    if(!currentUser||document.hidden) return;
+    if(currentView!=='messages') refreshUnreadCount();
+  },30000);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||!currentUser) return;
+  if(currentView==='messages'&&activeConversation) loadChatMessages(false);
+  else if(currentView==='messages') loadConversations();
+  else refreshUnreadCount();
+});
+$('refreshMessages').onclick=async()=>{conversationsLoaded=false;conversationsSignature='';await loadConversations();};
+$('backToConversations').onclick=async()=>{
+  activeConversation=null;chatMessages=[];chatSignature='';
+  showConversationList();
+  conversationsLoaded=false;
+  await loadConversations();
+};
+$('chatInput').addEventListener('input',updateChatCount);
+$('chatInput').addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&!event.shiftKey){
+    event.preventDefault();
+    sendChatMessage();
+  }
+});
+$('chatSend').onclick=sendChatMessage;
+$('chatReport').onclick=()=>{if(activeConversation) openReport(activeConversation,'chatMsg');};
+$('chatBlock').onclick=()=>{if(activeConversation) blockProfile(activeConversation,'messages');};
+$('chatUnmatch').onclick=unmatchConversation;
 
 
 function openReport(profile,messageId){
