@@ -126,8 +126,11 @@ relus, puis publiés. Le courriel de soutien public y est maintenant indiqué :
         orientation optionnelle).
   - [ ] Photos et vidéos (publiques modérées; privées modérées).
   - [ ] Messages (chat privé 1-à-1).
-  - [ ] Localisation **approximative** seulement (ville, secteur postal
-        3 caractères, position fortement arrondie optionnelle) — jamais précise.
+  - [ ] Localisation **approximative** (ville, secteur postal 3 caractères,
+        position fortement arrondie optionnelle) et localisation **précise
+        optionnelle** seulement après activation de l'interrupteur et partage
+        explicite pour 1 heure; coordonnées jamais montrées aux membres,
+        distance exacte seulement si les deux membres ont consenti.
   - [ ] Activité dans l'app : likes, matchs, blocages, signalements.
   - [ ] Aucune donnée financière (aucun paiement branché pour l'instant).
   - [ ] Chiffrement en transit : oui (HTTPS). Suppression de compte offerte :
@@ -216,7 +219,7 @@ ou à renforcer :
 | Harcèlement / non-consentement | Chat privé 1-à-1 après match seulement, blocage, signalement, règles écrites dans les conditions. |
 | Suppression de compte absente ou incomplète | Suppression dans l'app (Mon profil > Supprimer mon compte) + page web publique `suppression-compte.html` + déclaration Data safety cohérente. Tester de bout en bout. |
 | Réviseur incapable d'entrer dans l'app | Compte test approuvé + deuxième profil + instructions (section 6). |
-| Données sensibles mal déclarées | Data safety alignée sur `confidentialite.html` : localisation approximative seulement, courriel jamais partagé aux membres, hébergement Supabase (Ohio) déclaré dans la politique. |
+| Données sensibles mal déclarées | Data safety alignée sur `confidentialite.html` : localisation approximative et précise optionnelle déclarées honnêtement, courriel jamais partagé aux membres, hébergement Supabase (Ohio) déclaré dans la politique. |
 | Paiement hors Google Play | Lancer sans achat ou utiliser Play Billing; aucun lien de paiement externe dans l'app (section 9). |
 | Fiche trompeuse ou trop suggestive | Description honnête, captures propres avec profils fictifs, pas de promesses sexuelles. |
 

@@ -163,6 +163,7 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="rangeRow"><input id="searchDistance" type="range" min="5" max="500" step="5" value="50"><output id="searchDistanceValue">50 km</output></div>
 <label class="check"><input id="searchDistanceUnlimited" type="checkbox" checked> Distance illimitée</label>
 <p class="small" id="searchPhaseNote">La distance est approximative et calculée sans adresse exacte, à partir de la ville approximative, du secteur postal de 3 caractères ou d’une position de téléphone fortement arrondie, selon ce que chaque membre choisit.</p>
+<p class="small">🎯 Distance exacte en mètres ou kilomètres seulement si vous avez tous les deux activé l’interrupteur dans Mon profil et partagé une position récente. Sinon, la distance approximative s’affiche.</p>
 <div class="searchActions"><button id="applyMemberSearch" type="button">🔎 Rechercher</button><button id="resetMemberSearch" type="button" class="secondary">Réinitialiser</button></div>
 </div>
 <div class="premiumFilters">
@@ -253,6 +254,15 @@ button:disabled{opacity:.55;cursor:wait}
 <button id="removePhoneLocation" class="secondary" type="button">Retirer ma position de téléphone</button>
 </div>
 <p class="small" id="phoneLocationStatus">Aucune position de téléphone enregistrée.</p>
+<h3 style="margin-top:18px">🎯 Distance exacte (optionnel)</h3>
+<p class="rules">⚠️ <strong>Attention :</strong> une distance exacte répétée depuis plusieurs endroits peut aider quelqu’un à trianguler ton adresse, même si tes coordonnées ne sont jamais montrées. Active cette fonction seulement si tu acceptes ce risque.</p>
+<label class="check"><input id="exactDistanceEnabled" type="checkbox"> Montrer ma distance exacte</label>
+<p class="small">Désactivé par défaut. La distance exacte en mètres ou kilomètres s’affiche seulement si l’autre membre a aussi activé l’interrupteur et si vous avez tous les deux partagé une position récente. Ta position précise n’est jamais montrée aux autres membres : le calcul se fait sur le serveur. Elle expire après 1 heure et tu peux la retirer en tout temps.</p>
+<div class="locationActions">
+<button id="sharePrecisePosition" class="secondary" type="button">📍 Partager ma position précise pour 1 heure</button>
+<button id="removePrecisePosition" class="secondary" type="button">🗑️ Retirer ma position précise</button>
+</div>
+<p class="small" id="exactDistanceStatus">Distance exacte désactivée.</p>
 </div>
 <label for="bio">Présentation</label>
 <textarea id="bio" maxlength="500" placeholder="Présente-toi simplement, sans adresse exacte."></textarea>
@@ -429,6 +439,8 @@ let suppressionAvailable=null;
 let myDeletionRequest=null;
 let searchPrefs=null;
 let pendingLocation={mode:'keep'};
+let preciseDistanceAvailable=null;
+let preciseDistanceStatus=null;
 let searchDefaultsApplied=false;
 let currentSubscription=null;
 let ownMediaCounts={publicPhotos:0,privatePhotos:0,privateVideos:0};
@@ -556,6 +568,120 @@ $('usePhoneLocation').onclick=()=>{
 $('removePhoneLocation').onclick=()=>{
   pendingLocation={mode:'remove'};
   updatePhoneLocationStatus();
+};
+function renderPreciseDistanceStatus(){
+  const toggle=$('exactDistanceEnabled');
+  const statusBox=$('exactDistanceStatus');
+  const shareButton=$('sharePrecisePosition');
+  const removeButton=$('removePrecisePosition');
+  if(!toggle||!statusBox) return;
+  if(preciseDistanceAvailable===false){
+    toggle.checked=false;
+    toggle.disabled=true;
+    if(shareButton) shareButton.disabled=true;
+    if(removeButton) removeButton.disabled=true;
+    statusBox.textContent='⚠️ Distance exacte pas encore activée : le script distance-exacte.sql doit être exécuté dans Supabase.';
+    return;
+  }
+  toggle.disabled=false;
+  const enabled=preciseDistanceStatus?.enabled===true;
+  toggle.checked=enabled;
+  if(shareButton) shareButton.disabled=!enabled;
+  if(removeButton) removeButton.disabled=!enabled&&preciseDistanceStatus?.has_recent_position!==true;
+  if(!enabled){
+    statusBox.textContent='Distance exacte désactivée. Aucune position précise n’est partagée.';
+  }else if(preciseDistanceStatus?.has_recent_position){
+    const accuracy=preciseDistanceStatus.accuracy_m!==null&&preciseDistanceStatus.accuracy_m!==undefined
+      ? ` Précision GPS d’environ ${Math.round(Number(preciseDistanceStatus.accuracy_m))} m.` : '';
+    statusBox.textContent=`✅ Position précise partagée jusqu’à ${formatDate(preciseDistanceStatus.expires_at)}.${accuracy} Elle s’affichera en distance exacte seulement avec un membre qui a aussi activé l’interrupteur et partagé une position récente.`;
+  }else{
+    statusBox.textContent='Interrupteur activé, mais aucune position récente. Touche « Partager ma position précise pour 1 heure » quand tu veux l’utiliser.';
+  }
+}
+async function loadPreciseDistanceStatus(){
+  if(!currentUser){
+    preciseDistanceAvailable=null;preciseDistanceStatus=null;renderPreciseDistanceStatus();return false;
+  }
+  const {data,error}=await client.rpc('my_precise_distance_status');
+  if(error){
+    preciseDistanceAvailable=false;preciseDistanceStatus=null;renderPreciseDistanceStatus();return false;
+  }
+  preciseDistanceAvailable=true;
+  preciseDistanceStatus=Array.isArray(data)?(data[0]||null):data;
+  renderPreciseDistanceStatus();
+  return true;
+}
+function preciseDistanceError(error){
+  if(isMissingFunction(error)) return 'Distance exacte pas encore activée : le script distance-exacte.sql doit être exécuté dans Supabase.';
+  return friendlyError(error);
+}
+$('exactDistanceEnabled').addEventListener('change',async event=>{
+  const enabled=event.target.checked;
+  if(enabled&&!confirm('Activer la distance exacte? Une distance exacte répétée depuis plusieurs endroits peut aider quelqu’un à trianguler ton adresse, même si tes coordonnées ne sont jamais montrées.')) {
+    event.target.checked=false;return;
+  }
+  event.target.disabled=true;
+  const {data,error}=await client.rpc('set_precise_distance_consent',{p_enabled:enabled});
+  if(error){
+    if(isMissingFunction(error)) preciseDistanceAvailable=false;
+    event.target.checked=!enabled;
+    renderPreciseDistanceStatus();
+    showMsg('profileMsg',preciseDistanceError(error),false);
+    return;
+  }
+  preciseDistanceAvailable=true;
+  preciseDistanceStatus=Array.isArray(data)?(data[0]||null):data;
+  discoveryLoaded=false;matchesLoaded=false;
+  renderPreciseDistanceStatus();
+  showMsg('profileMsg',enabled?'🎯 Distance exacte activée. Partage maintenant ta position précise pour 1 heure si tu veux l’utiliser.':'Distance exacte désactivée et position précise effacée.',true);
+});
+$('sharePrecisePosition').onclick=()=>{
+  if(preciseDistanceStatus?.enabled!==true){
+    showMsg('profileMsg','Active d’abord « Montrer ma distance exacte ».',false);return;
+  }
+  if(!navigator.geolocation){
+    showMsg('profileMsg','La géolocalisation n’est pas disponible sur cet appareil.',false);return;
+  }
+  const button=$('sharePrecisePosition');
+  button.disabled=true;
+  navigator.geolocation.getCurrentPosition(async position=>{
+    const {data,error}=await client.rpc('share_precise_position',{
+      p_lat:position.coords.latitude,
+      p_lng:position.coords.longitude,
+      p_accuracy_m:Number.isFinite(position.coords.accuracy)?position.coords.accuracy:null
+    });
+    if(error){
+      if(isMissingFunction(error)) preciseDistanceAvailable=false;
+      renderPreciseDistanceStatus();
+      showMsg('profileMsg',preciseDistanceError(error),false);
+      return;
+    }
+    preciseDistanceAvailable=true;
+    preciseDistanceStatus=Array.isArray(data)?(data[0]||null):data;
+    discoveryLoaded=false;matchesLoaded=false;
+    renderPreciseDistanceStatus();
+    showMsg('profileMsg','📍 Position précise partagée pour 1 heure. Tes coordonnées ne sont pas montrées aux autres membres.',true);
+  },()=>{
+    renderPreciseDistanceStatus();
+    showMsg('profileMsg','Position précise non autorisée ou introuvable. Rien n’a été partagé.',false);
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+$('removePrecisePosition').onclick=async()=>{
+  if(!confirm('Retirer ta position précise et désactiver la distance exacte?')) return;
+  const button=$('removePrecisePosition');
+  button.disabled=true;
+  const {data,error}=await client.rpc('clear_precise_position');
+  if(error){
+    if(isMissingFunction(error)) preciseDistanceAvailable=false;
+    renderPreciseDistanceStatus();
+    showMsg('profileMsg',preciseDistanceError(error),false);
+    return;
+  }
+  preciseDistanceAvailable=true;
+  preciseDistanceStatus=Array.isArray(data)?(data[0]||null):data;
+  discoveryLoaded=false;matchesLoaded=false;
+  renderPreciseDistanceStatus();
+  showMsg('profileMsg','🗑️ Position précise retirée et distance exacte désactivée.',true);
 };
 syncSearchControls();
 syncProfileSearchControls();
@@ -899,7 +1025,7 @@ async function loadApp(){
   const {data:{user}}=await client.auth.getUser();
   currentUser=user||null;
   if(!currentUser){
-    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;phase6Available=null;suppressionAvailable=null;myDeletionRequest=null;searchPrefs=null;pendingLocation={mode:'keep'};searchDefaultsApplied=false;currentSubscription=null;
+    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;phase6Available=null;suppressionAvailable=null;myDeletionRequest=null;searchPrefs=null;pendingLocation={mode:'keep'};preciseDistanceAvailable=null;preciseDistanceStatus=null;searchDefaultsApplied=false;currentSubscription=null;
     conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';signedPhotoCache.clear();
     updateUnreadBadge(0);
     showView('discovery');
@@ -908,7 +1034,8 @@ async function loadApp(){
   const {data,error}=await client.from('member_profiles').select('*').eq('id',currentUser.id).maybeSingle();
   if(error){showMsg('profileMsg',friendlyError(error),false);}
   currentProfile=data||null;
-  searchPrefs=null;pendingLocation={mode:'keep'};searchDefaultsApplied=false;
+  searchPrefs=null;pendingLocation={mode:'keep'};preciseDistanceAvailable=null;preciseDistanceStatus=null;searchDefaultsApplied=false;
+  await loadPreciseDistanceStatus();
   if(await ensurePhase6()){
     const {data:prefsData,error:prefsError}=await client.from('member_search_profiles')
       .select('*').eq('member_id',currentUser.id).maybeSingle();
@@ -940,6 +1067,7 @@ function fillProfileForm(){
   $('postalPrefix').value=prefs.postal_prefix||'';
   syncProfileSearchControls();
   updatePhoneLocationStatus();
+  renderPreciseDistanceStatus();
   if(!searchDefaultsApplied){
     setCheckedValues('searchIdentity',prefs.sought_identity_tags?.length?prefs.sought_identity_tags:identityOptions.map(item=>item.value));
     $('searchAgeMin').value=prefs.sought_age_min??18;
@@ -1061,11 +1189,26 @@ function chips(values,emptyText){
   if(!values?.length) return `<p class="small">${escapeHtml(emptyText)}</p>`;
   return `<div class="tagList">${values.map(value=>`<span class="tag">${escapeHtml(value)}</span>`).join('')}</div>`;
 }
+function formatExactDistance(meters){
+  const value=Number(meters);
+  if(!Number.isFinite(value)||value<0) return '';
+  if(value<1000) return `${Math.round(value)} m`;
+  const km=value<10000?(value/1000).toFixed(2):(value/1000).toFixed(1);
+  return `${km.replace('.',',')} km`;
+}
+function distanceTag(profile){
+  if(profile.exact_distance_m!==null&&profile.exact_distance_m!==undefined){
+    return `<span class="tag">🎯 à ${formatExactDistance(profile.exact_distance_m)} (distance exacte)</span>`;
+  }
+  if(profile.approx_distance_km!==null&&profile.approx_distance_km!==undefined){
+    return `<span class="tag">📍 ${Number(profile.approx_distance_km)<=5?'à moins de 5 km':`à environ ${Number(profile.approx_distance_km)} km`}</span>`;
+  }
+  return '';
+}
 function profileMeta(profile){
   const identity=profile.identity_visible&&profile.identity_tags?.length
     ? `<span class="tag">🏳️‍🌈 ${profile.identity_tags.map(tag=>escapeHtml(identityLabels[tag]||tag)).join(', ')}</span>` : '';
-  const distance=profile.approx_distance_km!==null&&profile.approx_distance_km!==undefined
-    ? `<span class="tag">📍 ${Number(profile.approx_distance_km)<=5?'à moins de 5 km':`à environ ${Number(profile.approx_distance_km)} km`}</span>` : '';
+  const distance=distanceTag(profile);
   const radius=profile.travel_radius_km!==undefined
     ? `<span class="tag">🚗 Peut se déplacer ${profile.travel_radius_km===null?'sans limite':`jusqu’à ${Number(profile.travel_radius_km)} km`}</span>` : '';
   const soughtAge=profile.sought_age_min!==undefined&&profile.sought_age_max!==undefined
@@ -1513,6 +1656,7 @@ async function loadWhoLiked(){
       ${photoUrl?`<img class="requestAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(liker.pseudo)}">`:`<div class="requestAvatar" aria-hidden="true">${initial}</div>`}
       <div class="requestBody"><h3>${escapeHtml(liker.pseudo)}, ${Number(liker.age)} ans${premiumBadge(liker)}</h3>
       <p class="small">📍 ${escapeHtml(liker.city)} · T’a aimé le ${escapeHtml(formatDate(liker.liked_at))}</p>
+      ${distanceTag(liker)?`<div class="tagList">${distanceTag(liker)}</div>`:''}
       ${liker.bio?`<p class="bio">${escapeHtml(liker.bio)}</p>`:''}
       <div class="requestActions"><button type="button" data-like-back="${escapeHtml(liker.profile_id)}">❤️ J’aime aussi</button><button type="button" class="secondary" data-pass-liker="${escapeHtml(liker.profile_id)}">Passer</button></div></div>
     </article>`);

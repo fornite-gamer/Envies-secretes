@@ -1,6 +1,6 @@
 -- Envies secrètes — Vérification Supabase en lecture seule
 -- À exécuter dans une nouvelle requête du SQL Editor du projet
--- Envies-secretes, après les phases 1 à 6 et les scripts correctifs.
+-- Envies-secretes, après les phases 1 à 6, la distance exacte et les scripts correctifs.
 --
 -- IMPORTANT : ce script vérifie les objets réellement installés dans la
 -- base (tables, colonnes, fonctions, protections et droits). Il ne peut pas
@@ -26,7 +26,8 @@ with expected_tables(ord, table_name, label) as (
     (9, 'member_auto_mutes', 'Sourdines automatiques'),
     (10, 'member_messages', 'Messages privés'),
     (11, 'member_subscriptions', 'Abonnements Premium'),
-    (12, 'member_search_profiles', 'Recherche et distance')
+    (12, 'member_search_profiles', 'Recherche et distance'),
+    (13, 'member_precise_locations', 'Distance exacte avec consentement')
 ),
 table_checks as (
   select
@@ -149,7 +150,16 @@ expected_columns(table_name, column_name) as (
     ('member_search_profiles', 'approx_lat'),
     ('member_search_profiles', 'approx_lng'),
     ('member_search_profiles', 'created_at'),
-    ('member_search_profiles', 'updated_at')
+    ('member_search_profiles', 'updated_at'),
+    ('member_precise_locations', 'member_id'),
+    ('member_precise_locations', 'enabled'),
+    ('member_precise_locations', 'precise_lat'),
+    ('member_precise_locations', 'precise_lng'),
+    ('member_precise_locations', 'accuracy_m'),
+    ('member_precise_locations', 'shared_at'),
+    ('member_precise_locations', 'expires_at'),
+    ('member_precise_locations', 'created_at'),
+    ('member_precise_locations', 'updated_at')
 ),
 column_checks as (
   select
@@ -182,7 +192,7 @@ default_checks as (
     'Valeurs par défaut sensibles' as verification,
     case when count(*) filter (where not ok) = 0 then '✅ OK' else '⚠️ À VÉRIFIER' end as statut,
     case when count(*) filter (where not ok) = 0
-      then 'Profil en attente/membre, privé désactivé, Premium 1499, recherche 18-99 et rayon 50'
+      then 'Profil en attente/membre, privé et distance exacte désactivés, Premium 1499, recherche 18-99 et rayon 50'
       else 'À revoir : ' || string_agg(label, ', ' order by label) filter (where not ok)
     end as detail
   from (
@@ -228,6 +238,12 @@ default_checks as (
           and d.adnum = (select attnum from pg_catalog.pg_attribute
             where attrelid = to_regclass('public.member_search_profiles') and attname = 'sought_age_max')), '')
         like '%99%'
+    union all select 'distance exacte désactivée par défaut',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_precise_locations')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_precise_locations') and attname = 'enabled')), '')
+        like '%false%'
     union all select 'rayon par défaut',
       coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
         where d.adrelid = to_regclass('public.member_search_profiles')
@@ -262,6 +278,11 @@ expected_functions(category, signature, security_definer_expected) as (
     ('RPC membres', 'public.my_subscription()', true),
     ('RPC membres', 'public.who_liked_me()', true),
     ('RPC membres', 'public.phase6_ready()', true),
+    ('RPC membres', 'public.precise_distance_ready()', true),
+    ('RPC membres', 'public.my_precise_distance_status()', true),
+    ('RPC membres', 'public.set_precise_distance_consent(boolean)', true),
+    ('RPC membres', 'public.share_precise_position(numeric,numeric,numeric)', true),
+    ('RPC membres', 'public.clear_precise_position()', true),
     ('RPC Admin', 'public.admin_dashboard()', true),
     ('RPC Admin', 'public.admin_list_profiles(text,text,integer)', true),
     ('RPC Admin', 'public.admin_list_pending_media(integer)', true),
@@ -287,6 +308,10 @@ expected_functions(category, signature, security_definer_expected) as (
     ('Fonctions internes', 'public.postal_approx_point(text)', false),
     ('Fonctions internes', 'public.profile_search_point(uuid)', true),
     ('Fonctions internes', 'public.approx_distance_km(numeric,numeric,numeric,numeric)', false),
+    ('Fonctions internes', 'public.normalize_member_precise_location()', true),
+    ('Fonctions internes', 'public.clear_precise_position_on_profile_change()', true),
+    ('Fonctions internes', 'public.cleanup_expired_precise_positions()', true),
+    ('Fonctions internes', 'public.exact_distance_m_between(uuid,uuid)', true),
     ('Fonction de rôle des policies', 'public.current_member_role()', true)
 ),
 function_rows as (
@@ -418,7 +443,9 @@ expected_triggers(table_name, trigger_name, function_name) as (
   values
     ('member_profiles', 'protect_member_profile_trigger', 'protect_member_profile'),
     ('member_media', 'protect_member_media_trigger', 'protect_member_media'),
-    ('member_search_profiles', 'normalize_member_search_profile_trigger', 'normalize_member_search_profile')
+    ('member_search_profiles', 'normalize_member_search_profile_trigger', 'normalize_member_search_profile'),
+    ('member_precise_locations', 'normalize_member_precise_location_trigger', 'normalize_member_precise_location'),
+    ('member_profiles', 'clear_precise_position_on_profile_change_trigger', 'clear_precise_position_on_profile_change')
 ),
 trigger_checks as (
   select
@@ -426,7 +453,7 @@ trigger_checks as (
     'Triggers de protection' as verification,
     case when count(*) filter (where t.oid is null) = 0 then '✅ OK' else '❌ MANQUANT' end as statut,
     case when count(*) filter (where t.oid is null) = 0
-      then 'Profil, média et recherche protégés par leurs triggers'
+      then 'Profil, média, recherche et distance exacte protégés par leurs triggers'
       else 'Manquants : ' || string_agg(e.trigger_name, ', ' order by e.trigger_name)
         filter (where t.oid is null)
     end as detail
@@ -507,7 +534,12 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Préfixe postal de 3 caractères', 'member_search_profiles', '\[A-Z\]\[0-9\]\[A-Z\]', ''),
     ('Latitude approximative bornée', 'member_search_profiles', '(approx_lat\s*>=\s*\(?''?41(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?approx_lat\s*<=\s*\(?''?84(\.0+)?''?\)?(::numeric)?|approx_lat\s+between\s+\(?''?41(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?''?84(\.0+)?''?\)?(::numeric)?\)?)', ''),
     ('Longitude approximative bornée', 'member_search_profiles', '(approx_lng\s*>=\s*\(?''?-142(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?approx_lng\s*<=\s*\(?''?-52(\.0+)?''?\)?(::numeric)?|approx_lng\s+between\s+\(?''?-142(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?''?-52(\.0+)?''?\)?(::numeric)?\)?)', ''),
-    ('Coordonnées arrondies à 1 décimale', 'member_search_profiles', 'round\(\s*approx_lat\s*,\s*1\s*\)', 'round\(\s*approx_lng\s*,\s*1\s*\)')
+    ('Coordonnées arrondies à 1 décimale', 'member_search_profiles', 'round\(\s*approx_lat\s*,\s*1\s*\)', 'round\(\s*approx_lng\s*,\s*1\s*\)'),
+    ('Latitude précise bornée', 'member_precise_locations', '(precise_lat\s*>=\s*\(?-90\)?\s+and\s+\(?precise_lat\s*<=\s*\(?90\)?|precise_lat\s+between\s+-90\s+and\s+90)', ''),
+    ('Longitude précise bornée', 'member_precise_locations', '(precise_lng\s*>=\s*\(?-180\)?\s+and\s+\(?precise_lng\s*<=\s*\(?180\)?|precise_lng\s+between\s+-180\s+and\s+180)', ''),
+    ('Précision GPS bornée', 'member_precise_locations', '(accuracy_m\s*>=\s*\(?0\)?\s+and\s+\(?accuracy_m\s*<=\s*\(?1000\)?|accuracy_m\s+between\s+0\s+and\s+1000)', ''),
+    ('Position précise seulement avec consentement', 'member_precise_locations', 'enabled', 'precise_lat is not null'),
+    ('Expiration position précise 1 heure maximum', 'member_precise_locations', 'expires_at > shared_at', 'expires_at <= \(?shared_at \+ ''01:00:00''::interval\)?')
 ),
 constraint_checks as (
   select
@@ -538,6 +570,48 @@ constraint_checks as (
     else 'Introuvable ou différente sur public.' || e.table_name end as detail
   from expected_constraints e
 ),
+precise_privacy_check as (
+  select
+    340 as ord,
+    'Distance exacte : coordonnées jamais retournées' as verification,
+    case
+      when to_regclass('public.member_precise_locations') is null then '❌ MANQUANT'
+      when has_table_privilege('anon', 'public.member_precise_locations', 'select')
+        or has_table_privilege('authenticated', 'public.member_precise_locations', 'select')
+        or has_table_privilege('authenticated', 'public.member_precise_locations', 'insert')
+        or has_table_privilege('authenticated', 'public.member_precise_locations', 'update')
+        or has_table_privilege('authenticated', 'public.member_precise_locations', 'delete')
+        or exists (
+          select 1 from pg_catalog.pg_policies policy_row
+          where policy_row.schemaname = 'public'
+            and policy_row.tablename = 'member_precise_locations'
+        )
+        or exists (
+          select 1
+          from (values
+            ('public.precise_distance_ready()'),
+            ('public.my_precise_distance_status()'),
+            ('public.set_precise_distance_consent(boolean)'),
+            ('public.share_precise_position(numeric,numeric,numeric)'),
+            ('public.clear_precise_position()'),
+            ('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer)'),
+            ('public.who_liked_me()'),
+            ('public.list_matches()'),
+            ('public.list_private_albums()')
+          ) as rpc(signature)
+          where to_regprocedure(rpc.signature) is null
+             or pg_get_function_result(to_regprocedure(rpc.signature))
+                  ~* '\mprecise_(lat|lng)\M'
+        )
+      then '⚠️ À VÉRIFIER'
+      else '✅ OK'
+    end as statut,
+    case
+      when to_regclass('public.member_precise_locations') is null
+        then 'Table member_precise_locations introuvable; exécuter distance-exacte.sql'
+      else 'Aucun accès direct navigateur, aucune policy et aucun champ de coordonnée précise dans les résultats RPC'
+    end as detail
+),
 all_checks as (
   select ord, verification, statut, detail from table_checks
   union all select ord, verification, statut, detail from column_checks
@@ -548,6 +622,7 @@ all_checks as (
   union all select ord, verification, statut, detail from trigger_checks
   union all select ord, verification, statut, detail from bucket_check
   union all select ord, verification, statut, detail from swipe_check
+  union all select ord, verification, statut, detail from precise_privacy_check
   union all select ord, verification, statut, detail from constraint_checks
 ),
 summary as (

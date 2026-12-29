@@ -108,7 +108,7 @@
       que tu es prêt à faire depuis chez toi.</li>
   </ul>
 
-  <h3>2.3 Ta localisation approximative (optionnelle)</h3>
+  <h3>2.3 Ta localisation et la distance exacte (optionnelles)</h3>
   <p>Nous ne demandons <strong>jamais ton adresse exacte</strong>. Pour calculer des
   distances approximatives entre membres, tu peux choisir de fournir :</p>
   <ul>
@@ -119,8 +119,20 @@
       Cette position n'est captée que si tu fais toi-même le geste de l'activer
       dans l'application; elle n'est pas suivie en continu.</li>
   </ul>
-  <p>Les autres membres voient seulement une <strong>distance approximative</strong>,
-  jamais ta position précise, ton code postal complet ni ton adresse.</p>
+  <p><strong>Distance exacte optionnelle :</strong> elle est désactivée par défaut.
+  Si tu actives l'interrupteur « Montrer ma distance exacte » et que tu touches
+  ensuite le bouton de partage, nous recevons temporairement ta
+  <strong>position précise</strong> pour calculer la distance sur le serveur.
+  La distance exacte en mètres ou kilomètres est montrée seulement si l'autre
+  membre a aussi activé l'interrupteur et partagé une position récente.
+  Tes coordonnées précises ne sont jamais montrées aux autres membres ni à
+  l'équipe dans l'application. La position expire après <strong>1 heure</strong>,
+  aucun historique n'est gardé, et tu peux la retirer ou désactiver
+  l'interrupteur en tout temps. Attention : une distance exacte répétée depuis
+  plusieurs endroits peut aider quelqu'un à trianguler ton adresse.</p>
+  <p>Sinon, les autres membres voient seulement une
+  <strong>distance approximative</strong>. Ton code postal complet et ton adresse
+  ne sont jamais montrés.</p>
 
   <h3>2.4 Tes photos et vidéos</h3>
   <ul>
@@ -169,7 +181,7 @@
   <ul>
     <li>Créer et sécuriser ton compte, et te permettre de te connecter.</li>
     <li>Afficher ton profil aux membres approuvés et te proposer des profils
-      selon tes critères (âge recherché, distance approximative, orientation si tu la partages).</li>
+      selon tes critères (âge recherché, distance approximative ou exacte si vous l’avez tous les deux consentie, orientation si tu la partages).</li>
     <li>Permettre les likes, les matchs, les blocages et le chat privé après un match.</li>
     <li>Modérer les profils, les photos et les vidéos <strong>avant</strong> leur visibilité,
       traiter les signalements et appliquer les règles (voir les
@@ -213,9 +225,11 @@
         si un message est signalé, pour évaluer le signalement et protéger les membres.</td>
     </tr>
     <tr>
-      <td>Ta distance approximative</td>
-      <td>Les membres approuvés voient une distance approximative, jamais ta
-        position exacte, ton adresse ou ton code postal complet.</td>
+      <td>Ta distance</td>
+      <td>Les membres approuvés voient une distance approximative, ou une
+        distance exacte seulement si vous avez tous les deux activé
+        l'interrupteur et partagé une position récente. Tes coordonnées
+        précises, ton adresse et ton code postal complet ne sont jamais montrés.</td>
     </tr>
     <tr>
       <td>Signalements et journal de modération</td>
@@ -252,6 +266,10 @@
       compte d'authentification, ton profil, tes médias, tes messages, tes matchs et
       tes préférences sont supprimés. Voir la page
       <a href="suppression-compte.html">Supprimer mon compte</a> pour le détail.</li>
+    <li><strong>Position précise optionnelle</strong> : elle expire après
+      <strong>1 heure</strong> et n'est plus utilisée après ce délai. Elle est
+      effacée quand tu la retires, désactives l'interrupteur, perds le statut
+      approuvé ou supprimes ton compte; aucun historique n'est gardé.</li>
     <li><strong>Signalements et journal de modération</strong> : une trace limitée peut
       être conservée après la fermeture d'un compte, pour la sécurité des membres et
       pour empêcher le retour d'une personne exclue. Durée proposée :
@@ -273,7 +291,7 @@
       <a href="suppression-compte.html">Supprimer mon compte</a>);</li>
     <li><strong>Retirer ton consentement</strong> aux éléments optionnels, par exemple
       masquer ton orientation, désactiver les options d'accès privé, ou cesser de
-      partager ta position approximative. Retirer un consentement ne change pas
+      partager ta position approximative ou précise. Retirer un consentement ne change pas
       ce qui a été fait avant le retrait.</li>
   </ul>
   <p>Pour exercer ces droits, écris-nous depuis l'adresse courriel de ton compte à :

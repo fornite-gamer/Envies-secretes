@@ -104,7 +104,8 @@ Règles pour toutes les captures :
 | Courriel (identifiant de compte) | Oui | Non (jamais montré aux autres membres) | Obligatoire pour le compte | Création du compte, connexion, confirmation du courriel, sécurité |
 | Profil : pseudo, âge (18+), ville approximative, envies, limites, texte de présentation | Oui | Visible par les membres approuvés seulement, selon les réglages | Obligatoire pour un profil approuvé (sauf champs marqués optionnels dans l'app) | Fonctionnement des rencontres et de la modération |
 | Orientation / identité (bi, trans, gay, queer, hétéro) et préférences de recherche (âge recherché, distance) | Oui | Visible/filtrable selon les réglages du membre | **Optionnel** | Filtres de découverte choisis par le membre |
-| Localisation approximative (ville, position arrondie ou préfixe postal de 3 caractères, selon ce que le membre fournit) | Oui, si fournie | Distance approximative seulement; jamais d'adresse exacte | **Optionnel** | Montrer une distance approximative et filtrer par distance |
+| Localisation approximative (ville, position arrondie ou préfixe postal de 3 caractères, selon ce que le membre fournit) | Oui, si fournie | Distance approximative; jamais d'adresse exacte | **Optionnel** | Montrer une distance approximative et filtrer par distance |
+| Localisation précise temporaire | Oui, seulement si le membre active l'interrupteur et touche le bouton de partage | Coordonnées jamais montrées; distance exacte seulement si l'autre membre a aussi consenti et partagé une position récente | **Optionnel, désactivé par défaut, expire après 1 heure** | Montrer une distance exacte en mètres/km entre membres consentants |
 | Photos publiques (visage, aucun nu, modérées) | Oui | Visibles par les membres approuvés après modération | Selon les limites du compte | Profil et découverte |
 | Photos et vidéos privées (modérées) | Oui | Visibles seulement après match ou demande d'accès acceptée, si le membre a activé l'option | **Optionnel** | Album privé contrôlé par le membre |
 | Messages du chat privé 1-à-1 | Oui | Seulement avec le membre matché | Optionnel (seulement si le membre écrit) | Messagerie entre membres matchés; pas de lecture de routine par l'équipe |
@@ -113,7 +114,7 @@ Règles pour toutes les captures :
 
 ### Précisions à déclarer
 
-- Aucune donnée de localisation précise (GPS exact) n'est demandée pour la découverte; seule une localisation **approximative** optionnelle sert à la distance.
+- La localisation **précise** est optionnelle, désactivée par défaut et demandée seulement après activation de l'interrupteur puis toucher du bouton de partage. Elle expire après 1 heure, les coordonnées ne sont jamais montrées aux membres et la distance exacte exige le consentement et une position récente des deux côtés.
 - Les courriels ne sont **jamais** affichés aux autres membres et ne sont pas partagés entre membres.
 - Aucun achat intégré au lancement (voir section 10), donc aucune donnée de paiement collectée par l'application au lancement. Si Google Play Billing est ajouté plus tard, mettre à jour cette section et la fiche avant la mise en vente.
 - Suppression : le membre peut demander la suppression de son compte et de ses données; **chemin dans l'application : Mon profil > Supprimer mon compte; URL web : https://enviessecretes.app/suppression-compte.html (parcours à tester avant déclaration)**. Certaines données de modération/sécurité peuvent devoir être conservées un temps limité si la loi ou la prévention des abus l'exige — à écrire clairement dans la politique de confidentialité, sans promesse contraire.
@@ -127,7 +128,7 @@ Réponses brouillon attendues :
 - **Type d'application** : application de rencontres / réseau social avec interactions entre utilisateurs.
 - **Contenu généré par les utilisateurs** : **oui** (profils, photos, vidéos privées, messages). Modération avant publication pour les profils et les médias; signalement et blocage offerts.
 - **Interactions entre utilisateurs** : **oui** (découverte, matchs, chat privé 1-à-1 entre membres matchés).
-- **Partage de localisation** : localisation **approximative** optionnelle seulement, pour la distance; pas d'adresse exacte partagée.
+- **Partage de localisation** : localisation approximative optionnelle et localisation précise optionnelle temporaire avec consentement des deux membres pour la distance exacte; pas d'adresse exacte ni de coordonnées partagées.
 - **Contenu sexuel** : thème de rencontres entre adultes, **contenu sexuel suggéré** possible dans les envies/limites et les échanges privés entre adultes consentants; **aucune nudité dans les photos publiques** (visage obligatoire, aucun nu, modération). Répondre « oui » aux questions sur les références sexuelles / le contenu suggestif si le libellé le couvre, même si la fiche elle-même reste sobre.
 - **Violence, langage grossier imposé par l'app, drogues, jeux d'argent** : non, sauf ce que des utilisateurs pourraient écrire entre eux — déclarer selon le libellé exact (contenu généré par les utilisateurs).
 - **Achats intégrés** : **non au lancement** (voir section 10). À changer avant toute vente dans l'application.
