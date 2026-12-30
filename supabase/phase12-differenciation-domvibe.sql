@@ -833,7 +833,7 @@ $$;
 
 drop function if exists public.propose_domvibe_event(
   text,text,text,text,text,timestamptz,timestamptz,integer,text);
-create function public.propose_domvibe_event(
+create or replace function public.propose_domvibe_event(
   p_title text,
   p_description text,
   p_category text,
