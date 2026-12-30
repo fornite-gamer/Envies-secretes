@@ -24,11 +24,14 @@ create table if not exists public.member_precise_locations (
     references public.member_profiles(id) on delete cascade,
   enabled boolean not null default false,
   precise_lat numeric(8,5)
-    check (precise_lat is null or precise_lat between -90 and 90),
+    constraint member_precise_locations_precise_lat_range
+      check (precise_lat is null or precise_lat between -90 and 90),
   precise_lng numeric(9,5)
-    check (precise_lng is null or precise_lng between -180 and 180),
+    constraint member_precise_locations_precise_lng_range
+      check (precise_lng is null or precise_lng between -180 and 180),
   accuracy_m numeric(7,1)
-    check (accuracy_m is null or accuracy_m between 0 and 1000),
+    constraint member_precise_locations_accuracy_m_range
+      check (accuracy_m is null or accuracy_m between 0 and 1000),
   shared_at timestamptz,
   expires_at timestamptz,
   created_at timestamptz not null default now(),
