@@ -1,6 +1,6 @@
 -- Envies secrètes — Vérification Supabase en lecture seule
 -- À exécuter dans une nouvelle requête du SQL Editor du projet
--- Envies-secretes, après les phases 1 à 11, la distance exacte et les scripts correctifs.
+-- Envies-secretes, après les phases 1 à 11, la distance exacte, les préférences DomVibe et les scripts correctifs.
 --
 -- IMPORTANT : ce script vérifie les objets réellement installés dans la
 -- base (tables, colonnes, fonctions, protections et droits). Il ne peut pas
@@ -39,7 +39,8 @@ with expected_tables(ord, table_name, label) as (
     (22, 'group_reports', 'Signalements de groupes'),
     (23, 'video_calls', 'Appels caméra Premium'),
     (24, 'call_signals', 'Signalisation des appels'),
-    (25, 'member_preferences', 'International et Pride')
+    (25, 'member_preferences', 'International et Pride'),
+    (26, 'member_position_preferences', 'Préférences DomVibe du profil')
 ),
 table_checks as (
   select
@@ -203,7 +204,17 @@ expected_columns(table_name, column_name) as (
     ('member_preferences', 'timezone'),
     ('member_preferences', 'currency'),
     ('member_preferences', 'pride_badge'),
-    ('member_preferences', 'pride_theme')
+    ('member_preferences', 'pride_theme'),
+    ('member_position_preferences', 'member_id'),
+    ('member_position_preferences', 'sexual_position'),
+    ('member_position_preferences', 'position_visible'),
+    ('member_position_preferences', 'sought_positions'),
+    ('member_position_preferences', 'domination_role'),
+    ('member_position_preferences', 'domination_visible'),
+    ('member_position_preferences', 'sought_domination_roles'),
+    ('member_position_preferences', 'sexual_practice'),
+    ('member_position_preferences', 'practice_visible'),
+    ('member_position_preferences', 'sought_practices')
 ),
 column_checks as (
   select
@@ -299,7 +310,7 @@ default_checks as (
 expected_functions(category, signature, security_definer_expected) as (
   values
     ('RPC membres', 'public.phase2_ready()', true),
-    ('RPC membres', 'public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer)', true),
+    ('RPC membres', 'public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[])', true),
     ('RPC membres', 'public.swipe_profile(uuid,text)', true),
     ('RPC membres', 'public.list_matches()', true),
     ('RPC membres', 'public.block_profile(uuid)', true),
@@ -399,6 +410,9 @@ expected_functions(category, signature, security_definer_expected) as (
     ('RPC membres', 'public.my_preferences()', true),
     ('RPC membres', 'public.set_my_preferences(text,text,text,text,boolean,text)', true),
     ('RPC membres', 'public.pride_badges(uuid[])', true),
+    ('RPC membres', 'public.position_profile_ready()', true),
+    ('RPC membres', 'public.my_position_preferences()', true),
+    ('RPC membres', 'public.set_my_position_preferences(text,boolean,text[],text,boolean,text[],text,boolean,text[])', true),
     ('Fonctions internes', 'public.require_approved_member()', true),
     ('Fonctions internes', 'public.approx_sector(numeric,numeric,numeric,numeric)', false),
     ('Fonctions internes', 'public.can_video_call(uuid,uuid)', true),
@@ -507,7 +521,11 @@ expected_policies(schema_name, table_name, policy_name, cmd) as (
     ('public', 'member_search_profiles', 'Je vois mes preferences de recherche', 'SELECT'),
     ('public', 'member_search_profiles', 'Je cree mes preferences de recherche', 'INSERT'),
     ('public', 'member_search_profiles', 'Je modifie mes preferences de recherche', 'UPDATE'),
-    ('public', 'member_search_profiles', 'Je supprime mes preferences de recherche', 'DELETE')
+    ('public', 'member_search_profiles', 'Je supprime mes preferences de recherche', 'DELETE'),
+    ('public', 'member_position_preferences', 'Je vois mes preferences DomVibe', 'SELECT'),
+    ('public', 'member_position_preferences', 'Je cree mes preferences DomVibe', 'INSERT'),
+    ('public', 'member_position_preferences', 'Je modifie mes preferences DomVibe', 'UPDATE'),
+    ('public', 'member_position_preferences', 'Je supprime mes preferences DomVibe', 'DELETE')
 ),
 policy_checks as (
   select
@@ -534,6 +552,7 @@ expected_triggers(table_name, trigger_name, function_name) as (
     ('member_profiles', 'protect_member_profile_trigger', 'protect_member_profile'),
     ('member_media', 'protect_member_media_trigger', 'protect_member_media'),
     ('member_search_profiles', 'normalize_member_search_profile_trigger', 'normalize_member_search_profile'),
+    ('member_position_preferences', 'normalize_member_position_preferences_trigger', 'normalize_member_position_preferences'),
     ('member_precise_locations', 'normalize_member_precise_location_trigger', 'normalize_member_precise_location'),
     ('member_profiles', 'clear_precise_position_on_profile_change_trigger', 'clear_precise_position_on_profile_change')
 ),
@@ -543,7 +562,7 @@ trigger_checks as (
     'Triggers de protection' as verification,
     case when count(*) filter (where t.oid is null) = 0 then '✅ OK' else '❌ MANQUANT' end as statut,
     case when count(*) filter (where t.oid is null) = 0
-      then 'Profil, média, recherche et distance exacte protégés par leurs triggers'
+      then 'Profil, média, recherche, préférences DomVibe et distance exacte protégés par leurs triggers'
       else 'Manquants : ' || string_agg(e.trigger_name, ', ' order by e.trigger_name)
         filter (where t.oid is null)
     end as detail
@@ -629,7 +648,13 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Longitude précise bornée', 'member_precise_locations', '(precise_lng\s*>=\s*\(?''?-180''?\)?(::numeric)?\s+and\s+\(?precise_lng\s*<=\s*\(?''?180''?\)?(::numeric)?|precise_lng\s+between\s+\(?''?-180''?\)?(::numeric)?\s+and\s+\(?''?180''?\)?(::numeric)?)', ''),
     ('Précision GPS bornée', 'member_precise_locations', '(accuracy_m\s*>=\s*\(?''?0''?\)?(::numeric)?\s+and\s+\(?accuracy_m\s*<=\s*\(?''?1000''?\)?(::numeric)?|accuracy_m\s+between\s+\(?''?0''?\)?(::numeric)?\s+and\s+\(?''?1000''?\)?(::numeric)?)', ''),
     ('Position précise seulement avec consentement', 'member_precise_locations', 'enabled', 'precise_lat is not null'),
-    ('Expiration position précise 1 heure maximum', 'member_precise_locations', 'expires_at > shared_at', 'expires_at <= \(?shared_at \+ ''01:00:00''::interval\)?')
+    ('Expiration position précise 1 heure maximum', 'member_precise_locations', 'expires_at > shared_at', 'expires_at <= \(?shared_at \+ ''01:00:00''::interval\)?'),
+    ('Position DomVibe permise', 'member_position_preferences', 'top.*versatile.*bottom', ''),
+    ('Rôle DomVibe permis', 'member_position_preferences', 'dom.*soumis.*switch', ''),
+    ('Pratique DomVibe permise', 'member_position_preferences', 'safe.*bareback.*both', ''),
+    ('Affichage position exige un choix', 'member_position_preferences', 'position_visible.*sexual_position is not null', ''),
+    ('Affichage rôle exige un choix', 'member_position_preferences', 'domination_visible.*domination_role is not null', ''),
+    ('Affichage pratique exige un choix', 'member_position_preferences', 'practice_visible.*sexual_practice is not null', '')
 ),
 constraint_checks as (
   select
@@ -684,7 +709,7 @@ precise_privacy_check as (
             ('public.set_precise_distance_consent(boolean)'),
             ('public.share_precise_position(numeric,numeric,numeric)'),
             ('public.clear_precise_position()'),
-            ('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer)'),
+            ('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[])'),
             ('public.who_liked_me()'),
             ('public.list_matches()'),
             ('public.list_private_albums()')

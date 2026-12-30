@@ -123,7 +123,9 @@ relus, puis publiés. Le courriel de soutien public y est maintenant indiqué :
       Pour Envies secrètes, prévoir notamment :
   - [ ] Informations personnelles : adresse courriel, pseudo/identifiant,
         autres informations de profil (âge, présentation, envies/limites,
-        orientation optionnelle).
+        orientation optionnelle; préférences DomVibe optionnelles
+        Top/Versatile/Bottom, Dom/Soumis/Switch et Safe/Bareback/Les deux,
+        avec mode Discrétion par catégorie et aucun statut médical demandé).
   - [ ] Photos et vidéos (publiques modérées; privées modérées).
   - [ ] Messages (chat privé 1-à-1).
   - [ ] Localisation **approximative** (ville, secteur postal 3 caractères,
@@ -281,10 +283,13 @@ attendant.
 - [ ] Exécuter dans Supabase, dans l'ordre : distance-exacte.sql (si pas
   fait), phase7-carte-proches.sql, phase8-stories-fil.sql,
   phase9-groupes.sql, phase10-appels-video.sql,
-  phase11-international-pride.sql, puis verification.sql.
+  phase11-international-pride.sql, position-profil.sql, puis
+  verification.sql.
 - [ ] Tester avec Gayboy (admin) et Gayboyx : carte réciproque, story/fil
   approuvés, groupe approuvé + message approuvé, appel caméra entre les
-  deux comptes Premium, préférences/badge Pride.
+  deux comptes Premium, préférences/badge Pride, badges et filtres
+  Top/Versatile/Bottom, Dom/Soumis/Switch et Safe/Bareback/Les deux,
+  y compris le mode Discrétion qui cache le badge et exclut des filtres précis.
 - [ ] Décider DomVibe (domaine, marques) avant tout renommage; aperçu
   réversible seulement pour le moment.
 - [ ] Live vidéo : décision + budget + fournisseur SFU/TURN avant tout

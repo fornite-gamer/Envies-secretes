@@ -157,6 +157,16 @@ button:disabled{opacity:.55;cursor:wait}
 <span class="small">Pour tous les membres approuvés. L’orientation masquée n’est jamais révélée par un filtre. Ton courriel n’est jamais montré aux autres membres, même en privé ou après un match.</span>
 <label>Orientation / identité recherchée</label>
 <div class="grid" id="searchIdentity"></div>
+<label>Position recherchée</label>
+<div class="grid" id="searchPosition"></div>
+<p class="small">La position masquée n’est jamais révélée par un filtre.</p>
+<label>Rôle recherché</label>
+<div class="grid" id="searchDomination"></div>
+<p class="small">Le rôle Dom / Soumis / Switch masqué n’est jamais révélé par un filtre.</p>
+<label>Pratique sexuelle recherchée</label>
+<div class="grid" id="searchPractice"></div>
+<p class="small">La pratique masquée n’est jamais révélée par un filtre. Aucun statut médical n’est demandé.</p>
+<p class="small" id="positionPhaseNote"></p>
 <label for="searchAgeMin">Tranche d’âge recherchée</label>
 <div class="rangeRow"><input id="searchAgeMin" type="range" min="18" max="99" step="1" value="18"><output id="searchAgeMinValue">18 ans</output></div>
 <div class="rangeRow"><input id="searchAgeMax" type="range" min="18" max="99" step="1" value="99"><output id="searchAgeMaxValue">99 ans</output></div>
@@ -237,6 +247,24 @@ button:disabled{opacity:.55;cursor:wait}
 <div class="grid" id="identityTags"></div>
 <label class="check"><input id="identityVisible" type="checkbox"> Afficher mon orientation / identité sur ma carte Découverte</label>
 <p class="small">Si tu ne coches pas cette case, ton orientation reste masquée et un filtre d’orientation restreint ne te montrera pas, pour ne rien révéler.</p>
+<label>Ma position (ou Discrétion)</label>
+<div class="grid" id="sexualPosition"></div>
+<label class="check"><input id="positionVisible" type="checkbox"> Afficher ma position sur mon profil (décoché = Discrétion / Ne pas afficher)</label>
+<p class="small">Masquée par défaut. Si tu ne coches pas cette case, ta position reste masquée et un filtre de position restreint ne te montrera pas, pour ne rien révéler. Tu peux la changer ou la retirer en tout temps.</p>
+<label>Position que je recherche</label>
+<div class="grid" id="soughtPositionTags"></div>
+<label>Mon rôle (ou Discrétion)</label>
+<div class="grid" id="dominationRole"></div>
+<label class="check"><input id="dominationVisible" type="checkbox"> Afficher mon rôle Dom / Soumis / Switch sur mon profil (décoché = Discrétion / Ne pas afficher)</label>
+<p class="small">Masqué par défaut. Si tu ne coches pas cette case, ton rôle reste masqué et un filtre de rôle restreint ne te montrera pas, pour ne rien révéler. Tu peux le changer ou le retirer en tout temps.</p>
+<label>Rôle que je recherche</label>
+<div class="grid" id="soughtDominationTags"></div>
+<label>Ma pratique sexuelle (ou Discrétion)</label>
+<div class="grid" id="sexualPractice"></div>
+<label class="check"><input id="practiceVisible" type="checkbox"> Afficher ma pratique sexuelle sur mon profil (décoché = Discrétion / Ne pas afficher)</label>
+<p class="small">Masquée par défaut. Aucun statut médical, diagnostic, traitement ou résultat de test ne t’est demandé. Si tu ne coches pas cette case, ta pratique reste masquée et un filtre de pratique restreint ne te montrera pas, pour ne rien révéler. Tu peux la changer ou la retirer en tout temps.</p>
+<label>Pratique sexuelle que je recherche</label>
+<div class="grid" id="soughtPracticeTags"></div>
 <label>Je recherche</label>
 <div class="grid" id="soughtIdentityTags"></div>
 <label for="soughtAgeMin">Tranche d’âge que je recherche</label>
@@ -439,6 +467,8 @@ let phase6Available=null;
 let suppressionAvailable=null;
 let myDeletionRequest=null;
 let searchPrefs=null;
+let positionPrefs=null;
+let positionAvailable=null;
 let pendingLocation={mode:'keep'};
 let preciseDistanceAvailable=null;
 let preciseDistanceStatus=null;
@@ -470,6 +500,27 @@ const identityOptions=[
   {value:'queer',label:'Queer'},{value:'hetero',label:'Hétéro'}
 ];
 const identityLabels=Object.fromEntries(identityOptions.map(item=>[item.value,item.label]));
+const positionOptions=[
+  {value:'top',label:'Top',badge:'👑 Top'},
+  {value:'versatile',label:'Versatile',badge:'🔄 Versatile'},
+  {value:'bottom',label:'Bottom',badge:'🔥 Bottom'}
+];
+const positionLabels=Object.fromEntries(positionOptions.map(item=>[item.value,item.label]));
+const positionBadges=Object.fromEntries(positionOptions.map(item=>[item.value,item.badge]));
+const dominationOptions=[
+  {value:'dom',label:'Dom',badge:'👑 Dom'},
+  {value:'soumis',label:'Soumis',badge:'⛓️ Soumis'},
+  {value:'switch',label:'Switch',badge:'🔄 Switch'}
+];
+const dominationLabels=Object.fromEntries(dominationOptions.map(item=>[item.value,item.label]));
+const dominationBadges=Object.fromEntries(dominationOptions.map(item=>[item.value,item.badge]));
+const practiceOptions=[
+  {value:'safe',label:'Safe',badge:'🛡️ Safe'},
+  {value:'bareback',label:'Bareback',badge:'🔥 Bareback'},
+  {value:'both',label:'Les deux',badge:'🔄 Les deux'}
+];
+const practiceLabels=Object.fromEntries(practiceOptions.map(item=>[item.value,item.label]));
+const practiceBadges=Object.fromEntries(practiceOptions.map(item=>[item.value,item.badge]));
 const reportReasonLabels={'faux-profil':'Faux profil',harcelement:'Harcèlement','media-interdit':'Photo/vidéo interdite','mineur-soupconne':'Mineur soupçonné','prostitution-escorte':'🚫 Prostitution / escorte / services payants','spam-arnaque':'Spam/arnaque',autre:'Autre'};
 $('desires').innerHTML=desireOptions.map(d=>`<label class="chip"><input type="checkbox" value="${d}"> ${d}</label>`).join('');
 function renderIdentityChips(containerId,includeNone=false){
@@ -481,6 +532,40 @@ renderIdentityChips('identityTags',true);
 renderIdentityChips('soughtIdentityTags');
 renderIdentityChips('searchIdentity');
 document.querySelectorAll('#soughtIdentityTags input,#searchIdentity input').forEach(cb=>cb.checked=true);
+function renderPositionChips(containerId){
+  const box=$(containerId); if(!box) return;
+  box.innerHTML=positionOptions.map(item=>`<label class="chip"><input type="checkbox" value="${item.value}"> ${item.label}</label>`).join('');
+}
+renderPositionChips('soughtPositionTags');
+renderPositionChips('searchPosition');
+document.querySelectorAll('#soughtPositionTags input,#searchPosition input').forEach(cb=>cb.checked=true);
+$('sexualPosition').innerHTML=positionOptions.map(item=>`<label class="chip"><input type="radio" name="sexualPosition" value="${item.value}"> ${item.label}</label>`).join('')
+  +'<label class="chip"><input type="radio" name="sexualPosition" value="none" checked> 🤫 Discrétion / Ne pas choisir</label>';
+document.querySelectorAll('input[name="sexualPosition"]').forEach(radio=>{
+  radio.addEventListener('change',()=>{
+    if(radio.value==='none'&&radio.checked) $('positionVisible').checked=false;
+  });
+});
+function renderPreferenceChips(containerId,options){
+  const box=$(containerId); if(!box) return;
+  box.innerHTML=options.map(item=>`<label class="chip"><input type="checkbox" value="${item.value}"> ${item.label}</label>`).join('');
+}
+renderPreferenceChips('soughtDominationTags',dominationOptions);
+renderPreferenceChips('searchDomination',dominationOptions);
+renderPreferenceChips('soughtPracticeTags',practiceOptions);
+renderPreferenceChips('searchPractice',practiceOptions);
+document.querySelectorAll('#soughtDominationTags input,#searchDomination input,#soughtPracticeTags input,#searchPractice input').forEach(cb=>cb.checked=true);
+function renderPreferenceRadios(containerId,name,options,visibleId){
+  $(containerId).innerHTML=options.map(item=>`<label class="chip"><input type="radio" name="${name}" value="${item.value}"> ${item.label}</label>`).join('')
+    +`<label class="chip"><input type="radio" name="${name}" value="none" checked> 🤫 Discrétion / Ne pas choisir</label>`;
+  document.querySelectorAll(`input[name="${name}"]`).forEach(radio=>{
+    radio.addEventListener('change',()=>{
+      if(radio.value==='none'&&radio.checked) $(visibleId).checked=false;
+    });
+  });
+}
+renderPreferenceRadios('dominationRole','dominationRole',dominationOptions,'dominationVisible');
+renderPreferenceRadios('sexualPractice','sexualPractice',practiceOptions,'practiceVisible');
 function checkedValues(containerId){
   return [...document.querySelectorAll(`#${containerId} input:checked`)].map(cb=>cb.value);
 }
@@ -778,6 +863,16 @@ async function ensurePhase6(force=false){
   return phase6Available;
 }
 
+async function ensurePositionProfile(force=false){
+  if(positionAvailable!==null&&!force) return positionAvailable;
+  const {error}=await client.rpc('position_profile_ready');
+  positionAvailable=!error;
+  const note=$('positionPhaseNote');
+  if(note){
+    note.textContent=positionAvailable?'':'⚠️ Les choix Top / Versatile / Bottom, Dom / Soumis / Switch et Safe / Bareback / Les deux doivent encore être activés par le script position-profil.sql dans Supabase. Découverte continue de fonctionner sans ces nouveaux filtres.';
+  }
+  return positionAvailable;
+}
 async function ensureSuppressionCompte(force=false){
   if(suppressionAvailable!==null&&!force) return suppressionAvailable;
   const {error}=await client.rpc('suppression_compte_ready');
@@ -1026,7 +1121,7 @@ async function loadApp(){
   const {data:{user}}=await client.auth.getUser();
   currentUser=user||null;
   if(!currentUser){
-    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;phase6Available=null;suppressionAvailable=null;myDeletionRequest=null;searchPrefs=null;pendingLocation={mode:'keep'};preciseDistanceAvailable=null;preciseDistanceStatus=null;searchDefaultsApplied=false;currentSubscription=null;
+    currentProfile=null;discoveryQueue=[];discoveryLoaded=false;matchesLoaded=false;adminLoaded=false;phase2Available=null;phase3Available=null;phase4Available=null;phase5Available=null;phase6Available=null;suppressionAvailable=null;myDeletionRequest=null;searchPrefs=null;positionPrefs=null;positionAvailable=null;pendingLocation={mode:'keep'};preciseDistanceAvailable=null;preciseDistanceStatus=null;searchDefaultsApplied=false;currentSubscription=null;
     conversationsLoaded=false;conversations=[];activeConversation=null;chatMessages=[];chatSignature='';conversationsSignature='';signedPhotoCache.clear();
     updateUnreadBadge(0);
     showView('discovery');
@@ -1035,7 +1130,7 @@ async function loadApp(){
   const {data,error}=await client.from('member_profiles').select('*').eq('id',currentUser.id).maybeSingle();
   if(error){showMsg('profileMsg',friendlyError(error),false);}
   currentProfile=data||null;
-  searchPrefs=null;pendingLocation={mode:'keep'};preciseDistanceAvailable=null;preciseDistanceStatus=null;searchDefaultsApplied=false;
+  searchPrefs=null;positionPrefs=null;positionAvailable=null;pendingLocation={mode:'keep'};preciseDistanceAvailable=null;preciseDistanceStatus=null;searchDefaultsApplied=false;
   await loadPreciseDistanceStatus();
   if(await ensurePhase6()){
     const {data:prefsData,error:prefsError}=await client.from('member_search_profiles')
@@ -1044,6 +1139,14 @@ async function loadApp(){
       if(isMissingFunction(prefsError)||/member_search_profiles|schema cache/i.test(prefsError.message||'')) phase6Available=false;
     }else{
       searchPrefs=prefsData||null;
+    }
+  }
+  if(await ensurePositionProfile()){
+    const {data:positionData,error:positionError}=await client.rpc('my_position_preferences');
+    if(positionError){
+      if(isMissingFunction(positionError)) positionAvailable=false;
+    }else{
+      positionPrefs=Array.isArray(positionData)?(positionData[0]||null):positionData;
     }
   }
   adminLoaded=false;
@@ -1061,6 +1164,18 @@ function fillProfileForm(){
   setCheckedValues('identityTags',identity.length?identity:['none']);
   $('identityVisible').checked=prefs.identity_visible===true&&identity.length>0;
   setCheckedValues('soughtIdentityTags',prefs.sought_identity_tags?.length?prefs.sought_identity_tags:identityOptions.map(item=>item.value));
+  const ownPosition=positionPrefs?.sexual_position||'none';
+  document.querySelectorAll('input[name="sexualPosition"]').forEach(radio=>radio.checked=radio.value===ownPosition);
+  $('positionVisible').checked=positionPrefs?.position_visible===true&&ownPosition!=='none';
+  setCheckedValues('soughtPositionTags',positionPrefs?.sought_positions?.length?positionPrefs.sought_positions:positionOptions.map(item=>item.value));
+  const ownDomination=positionPrefs?.domination_role||'none';
+  document.querySelectorAll('input[name="dominationRole"]').forEach(radio=>radio.checked=radio.value===ownDomination);
+  $('dominationVisible').checked=positionPrefs?.domination_visible===true&&ownDomination!=='none';
+  setCheckedValues('soughtDominationTags',positionPrefs?.sought_domination_roles?.length?positionPrefs.sought_domination_roles:dominationOptions.map(item=>item.value));
+  const ownPractice=positionPrefs?.sexual_practice||'none';
+  document.querySelectorAll('input[name="sexualPractice"]').forEach(radio=>radio.checked=radio.value===ownPractice);
+  $('practiceVisible').checked=positionPrefs?.practice_visible===true&&ownPractice!=='none';
+  setCheckedValues('soughtPracticeTags',positionPrefs?.sought_practices?.length?positionPrefs.sought_practices:practiceOptions.map(item=>item.value));
   $('soughtAgeMin').value=prefs.sought_age_min??18;
   $('soughtAgeMax').value=prefs.sought_age_max??99;
   $('travelRadiusUnlimited').checked=searchPrefs!==null&&prefs.travel_radius_km===null;
@@ -1071,6 +1186,9 @@ function fillProfileForm(){
   renderPreciseDistanceStatus();
   if(!searchDefaultsApplied){
     setCheckedValues('searchIdentity',prefs.sought_identity_tags?.length?prefs.sought_identity_tags:identityOptions.map(item=>item.value));
+    setCheckedValues('searchPosition',positionPrefs?.sought_positions?.length?positionPrefs.sought_positions:positionOptions.map(item=>item.value));
+    setCheckedValues('searchDomination',positionPrefs?.sought_domination_roles?.length?positionPrefs.sought_domination_roles:dominationOptions.map(item=>item.value));
+    setCheckedValues('searchPractice',positionPrefs?.sought_practices?.length?positionPrefs.sought_practices:practiceOptions.map(item=>item.value));
     $('searchAgeMin').value=prefs.sought_age_min??18;
     $('searchAgeMax').value=prefs.sought_age_max??99;
     $('searchDistanceUnlimited').checked=searchPrefs!==null&&prefs.travel_radius_km===null;
@@ -1106,17 +1224,48 @@ $('profileForm').onsubmit=async e=>{
   };
   const identityTags=checkedValues('identityTags').filter(value=>value!=='none');
   const soughtIdentityTags=checkedValues('soughtIdentityTags');
+  const sexualPosition=document.querySelector('input[name="sexualPosition"]:checked')?.value||'none';
+  const soughtPositions=checkedValues('soughtPositionTags');
+  const dominationRole=document.querySelector('input[name="dominationRole"]:checked')?.value||'none';
+  const soughtDominationRoles=checkedValues('soughtDominationTags');
+  const sexualPractice=document.querySelector('input[name="sexualPractice"]:checked')?.value||'none';
+  const soughtPractices=checkedValues('soughtPracticeTags');
   const soughtAge=syncAgeRange('soughtAgeMin','soughtAgeMax','soughtAgeMinValue','soughtAgeMaxValue');
   const travelRadiusKm=syncDistanceRange('travelRadius','travelRadiusUnlimited','travelRadiusValue');
   const postalPrefix=$('postalPrefix').value.trim().toUpperCase();
   if(!soughtIdentityTags.length){
     showMsg('profileMsg','Choisis au moins une orientation / identité dans « Je recherche ».',false);return;
   }
+  if(showPosition&&sexualPosition==='none'){
+    showMsg('profileMsg','⚠️ Choisis Top, Versatile ou Bottom, ou décoche l’affichage pour rester en mode Discrétion.',false);
+    $('sexualPosition').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  if(showDomination&&dominationRole==='none'){
+    showMsg('profileMsg','⚠️ Choisis Dom, Soumis ou Switch, ou décoche l’affichage pour rester en mode Discrétion.',false);
+    $('dominationRole').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  if(showPractice&&sexualPractice==='none'){
+    showMsg('profileMsg','⚠️ Choisis Safe, Bareback ou Les deux, ou décoche l’affichage pour rester en mode Discrétion.',false);
+    $('sexualPractice').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  if(!soughtPositions.length){
+    showMsg('profileMsg','Choisis au moins une position dans « Position que je recherche ».',false);return;
+  }
+  if(!soughtDominationRoles.length){
+    showMsg('profileMsg','Choisis au moins un rôle dans « Rôle que je recherche ».',false);return;
+  }
+  if(!soughtPractices.length){
+    showMsg('profileMsg','Choisis au moins une pratique dans « Pratique sexuelle que je recherche ».',false);return;
+  }
   if(postalPrefix&&!/^[A-Z][0-9][A-Z]$/.test(postalPrefix)){
     showMsg('profileMsg','Le secteur postal doit contenir seulement les 3 premiers caractères, par exemple H2X.',false);return;
   }
   const phase2Ready=await ensurePhase2();
   const phase6Ready=await ensurePhase6();
+  const positionReady=await ensurePositionProfile();
   if(phase2Ready){
     fields.private_unlock_on_match=$('privateUnlockOnMatch').checked;
     fields.private_requests_enabled=$('privateRequestsEnabled').checked;
@@ -1155,6 +1304,21 @@ $('profileForm').onsubmit=async e=>{
       pendingLocation={mode:'keep'};
       searchDefaultsApplied=false;
     }
+    if(positionReady){
+      const positionResult=await client.rpc('set_my_position_preferences',{
+        p_sexual_position:sexualPosition==='none'?null:sexualPosition,
+        p_position_visible:sexualPosition!=='none'&&$('positionVisible').checked,
+        p_sought_positions:soughtPositions,
+        p_domination_role:dominationRole==='none'?null:dominationRole,
+        p_domination_visible:dominationRole!=='none'&&$('dominationVisible').checked,
+        p_sought_domination_roles:soughtDominationRoles,
+        p_sexual_practice:sexualPractice==='none'?null:sexualPractice,
+        p_practice_visible:sexualPractice!=='none'&&$('practiceVisible').checked,
+        p_sought_practices:soughtPractices
+      });
+      if(positionResult.error) throw positionResult.error;
+      searchDefaultsApplied=false;
+    }
     discoveryLoaded=false;matchesLoaded=false;conversationsLoaded=false;
     await loadApp();
     showView('profile');
@@ -1164,7 +1328,7 @@ $('profileForm').onsubmit=async e=>{
       : status==='pending'
         ? 'Profil enregistré. Il est en attente d’approbation par la modération.'
         : 'Profil enregistré. Ton statut actuel est conservé.';
-    showMsg('profileMsg',message+(!phase2Ready?' Tes choix d’accès privé seront enregistrés après l’activation de la phase 2 dans Supabase.':'')+(!phase6Ready?' Ta recherche par orientation, âge et distance sera enregistrée après l’activation du script phase6-recherche.sql dans Supabase.':''),true);
+    showMsg('profileMsg',message+(!phase2Ready?' Tes choix d’accès privé seront enregistrés après l’activation de la phase 2 dans Supabase.':'')+(!phase6Ready?' Ta recherche par orientation, âge et distance sera enregistrée après l’activation du script phase6-recherche.sql dans Supabase.':'')+(!positionReady?' Tes choix Top / Versatile / Bottom, Dom / Soumis / Switch et Safe / Bareback / Les deux seront enregistrés après l’activation du script position-profil.sql dans Supabase.':''),true);
   }catch(err){showMsg('profileMsg',friendlyError(err),false);}
 };
 $('logout').onclick=async()=>{await client.auth.signOut();await loadApp();};
@@ -1206,16 +1370,32 @@ function distanceTag(profile){
   }
   return '';
 }
+function positionTag(profile){
+  return profile.position_visible&&positionBadges[profile.sexual_position]
+    ? `<span class="tag">${escapeHtml(positionBadges[profile.sexual_position])}</span>` : '';
+}
+function dominationTag(profile){
+  return profile.domination_visible&&dominationBadges[profile.domination_role]
+    ? `<span class="tag">${escapeHtml(dominationBadges[profile.domination_role])}</span>` : '';
+}
+function practiceTag(profile){
+  return profile.practice_visible&&practiceBadges[profile.sexual_practice]
+    ? `<span class="tag">${escapeHtml(practiceBadges[profile.sexual_practice])}</span>` : '';
+}
+function preferenceTags(profile){
+  return positionTag(profile)+dominationTag(profile)+practiceTag(profile);
+}
 function profileMeta(profile){
   const identity=profile.identity_visible&&profile.identity_tags?.length
     ? `<span class="tag">🏳️‍🌈 ${profile.identity_tags.map(tag=>escapeHtml(identityLabels[tag]||tag)).join(', ')}</span>` : '';
+  const position=preferenceTags(profile);
   const distance=distanceTag(profile);
   const radius=profile.travel_radius_km!==undefined
     ? `<span class="tag">🚗 Peut se déplacer ${profile.travel_radius_km===null?'sans limite':`jusqu’à ${Number(profile.travel_radius_km)} km`}</span>` : '';
   const soughtAge=profile.sought_age_min!==undefined&&profile.sought_age_max!==undefined
     ? `<span class="tag">🎂 Recherche ${Number(profile.sought_age_min)} à ${Number(profile.sought_age_max)} ans</span>` : '';
   return `<div class="tagList">
-    ${identity}${distance}${radius}${soughtAge}
+    ${identity}${position}${distance}${radius}${soughtAge}
     <span class="tag">🎯 ${escapeHtml(intentionLabels[profile.intention]||profile.intention)}</span>
     <span class="tag">🤫 ${escapeHtml(discretionLabels[profile.discretion]||profile.discretion)}</span>
   </div>`;
@@ -1229,6 +1409,7 @@ async function loadDiscovery(){
     box.innerHTML=`<div class="emptyState"><div class="emptyIcon">⏳</div><h3>Profil en attente d’approbation</h3><p>Ton profil doit être approuvé par la modération avant de voir les autres membres ou d’apparaître en Découverte.</p></div>`;
     return;
   }
+  await ensurePositionProfile();
   box.innerHTML='<p class="small">Chargement des profils…</p>';
   if(!(await ensurePhase2())){
     discoveryLoaded=true;
@@ -1239,6 +1420,9 @@ async function loadDiscovery(){
   const premiumCity=$('premiumCityFilter')?.value.trim()||'';
   const premiumDesire=$('premiumDesireFilter')?.value||'';
   const searchIdentity=checkedValues('searchIdentity');
+  const searchPosition=checkedValues('searchPosition');
+  const searchDomination=checkedValues('searchDomination');
+  const searchPractice=checkedValues('searchPractice');
   const searchAge=syncAgeRange('searchAgeMin','searchAgeMax','searchAgeMinValue','searchAgeMaxValue');
   const searchDistance=syncDistanceRange('searchDistance','searchDistanceUnlimited','searchDistanceValue');
   if(!searchIdentity.length){
@@ -1246,16 +1430,47 @@ async function loadDiscovery(){
     box.innerHTML='<div class="emptyState"><div class="emptyIcon">🔎</div><h3>Choisis au moins une orientation</h3><p>Coche Gay, Bi, Trans, Queer ou Hétéro, puis touche Rechercher.</p></div>';
     return;
   }
+  if(!searchPosition.length){
+    discoveryLoaded=true;
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">🔎</div><h3>Choisis au moins une position</h3><p>Coche Top, Versatile ou Bottom, puis touche Rechercher.</p></div>';
+    return;
+  }
+  if(!searchDomination.length){
+    discoveryLoaded=true;
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">🔎</div><h3>Choisis au moins un rôle</h3><p>Coche Dom, Soumis ou Switch, puis touche Rechercher.</p></div>';
+    return;
+  }
+  if(!searchPractice.length){
+    discoveryLoaded=true;
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">🔎</div><h3>Choisis au moins une pratique</h3><p>Coche Safe, Bareback ou Les deux, puis touche Rechercher.</p></div>';
+    return;
+  }
   let discoveryResult;
   let phase6Warning=false;
+  let positionWarning=false;
   if(await ensurePhase6()){
-    discoveryResult=await client.rpc('discovery_profiles',{
-      p_same_desires:sameDesires,p_limit:20,p_city:premiumCity,p_desire:premiumDesire,
-      p_identity_tags:searchIdentity,p_age_min:searchAge.min,p_age_max:searchAge.max,
-      p_max_distance_km:searchDistance
-    });
-    if(discoveryResult.error&&isMissingFunction(discoveryResult.error)){
-      phase6Available=false;phase6Warning=true;discoveryResult=null;
+    const positionReady=await ensurePositionProfile();
+    if(positionReady){
+      discoveryResult=await client.rpc('discovery_profiles',{
+        p_same_desires:sameDesires,p_limit:20,p_city:premiumCity,p_desire:premiumDesire,
+        p_identity_tags:searchIdentity,p_age_min:searchAge.min,p_age_max:searchAge.max,
+        p_max_distance_km:searchDistance,p_position_tags:searchPosition,p_domination_tags:searchDomination,p_practice_tags:searchPractice
+      });
+      if(discoveryResult.error&&isMissingFunction(discoveryResult.error)){
+        positionAvailable=false;positionWarning=true;discoveryResult=null;
+      }
+    }else{
+      positionWarning=true;
+    }
+    if(!discoveryResult){
+      discoveryResult=await client.rpc('discovery_profiles',{
+        p_same_desires:sameDesires,p_limit:20,p_city:premiumCity,p_desire:premiumDesire,
+        p_identity_tags:searchIdentity,p_age_min:searchAge.min,p_age_max:searchAge.max,
+        p_max_distance_km:searchDistance
+      });
+      if(discoveryResult.error&&isMissingFunction(discoveryResult.error)){
+        phase6Available=false;phase6Warning=true;discoveryResult=null;
+      }
     }
   }else{
     phase6Warning=true;
@@ -1276,6 +1491,8 @@ async function loadDiscovery(){
   }
   if(phase6Warning){
     showMsg('discoveryMsg','⚠️ La recherche par orientation, âge et distance doit encore être activée par le script phase6-recherche.sql dans Supabase. Les profils ci-dessous ne sont pas filtrés par cette nouvelle recherche.',false);
+  }else if(positionWarning&&(searchPosition.length<3||searchDomination.length<3||searchPractice.length<3)){
+    showMsg('discoveryMsg','⚠️ Les filtres Top / Versatile / Bottom, Dom / Soumis / Switch et Safe / Bareback / Les deux doivent encore être activés par le script position-profil.sql dans Supabase. Les profils ci-dessous ne sont pas filtrés par ces préférences.',false);
   }
   const {data,error}=discoveryResult;
   discoveryLoaded=true;
@@ -1290,8 +1507,8 @@ async function renderCandidate(){
   const box=$('discoveryContent');
   const candidate=discoveryQueue[0];
   if(!candidate){
-    const filtered=$('sameDesiresFilter').checked||$('premiumCityFilter').value.trim()||$('premiumDesireFilter').value||checkedValues('searchIdentity').length<5||Number($('searchAgeMin').value)>18||Number($('searchAgeMax').value)<99||!$('searchDistanceUnlimited').checked;
-    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>${filtered?'Aucun profil avec ces filtres':'Tu as vu tous les profils disponibles'}</h3><p>${filtered?'Les filtres protègent les envies et l’orientation masquées. Essaie une autre orientation, une tranche d’âge plus large ou une distance plus grande. Si la distance est inconnue, complète ta ville approximative, ton secteur postal de 3 caractères ou ta position approximative dans Mon profil.':'Reviens plus tard : de nouveaux profils approuvés pourront apparaître ici.'}</p><button type="button" class="secondary" onclick="refreshDiscovery()">Actualiser</button></div>`;
+    const filtered=$('sameDesiresFilter').checked||$('premiumCityFilter').value.trim()||$('premiumDesireFilter').value||checkedValues('searchIdentity').length<5||checkedValues('searchPosition').length<3||checkedValues('searchDomination').length<3||checkedValues('searchPractice').length<3||Number($('searchAgeMin').value)>18||Number($('searchAgeMax').value)<99||!$('searchDistanceUnlimited').checked;
+    box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>${filtered?'Aucun profil avec ces filtres':'Tu as vu tous les profils disponibles'}</h3><p>${filtered?'Les filtres protègent les envies et les préférences masquées. Essaie une autre orientation, une autre position, un autre rôle, une autre pratique, une tranche d’âge plus large ou une distance plus grande. Si la distance est inconnue, complète ta ville approximative, ton secteur postal de 3 caractères ou ta position approximative dans Mon profil.':'Reviens plus tard : de nouveaux profils approuvés pourront apparaître ici.'}</p><button type="button" class="secondary" onclick="refreshDiscovery()">Actualiser</button></div>`;
     return;
   }
   const photoUrl=await signedPhotoUrl(candidate.public_photo_path);
@@ -1370,6 +1587,9 @@ $('refreshDiscovery').onclick=refreshDiscovery;
 $('applyMemberSearch').onclick=refreshDiscovery;
 $('resetMemberSearch').onclick=async()=>{
   setCheckedValues('searchIdentity',identityOptions.map(item=>item.value));
+  setCheckedValues('searchPosition',positionOptions.map(item=>item.value));
+  setCheckedValues('searchDomination',dominationOptions.map(item=>item.value));
+  setCheckedValues('searchPractice',practiceOptions.map(item=>item.value));
   $('searchAgeMin').value=18;$('searchAgeMax').value=99;
   $('searchDistance').value=50;$('searchDistanceUnlimited').checked=true;
   syncSearchControls();
@@ -1657,7 +1877,7 @@ async function loadWhoLiked(){
       ${photoUrl?`<img class="requestAvatar" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(liker.pseudo)}">`:`<div class="requestAvatar" aria-hidden="true">${initial}</div>`}
       <div class="requestBody"><h3>${escapeHtml(liker.pseudo)}, ${Number(liker.age)} ans${premiumBadge(liker)}</h3>
       <p class="small">📍 ${escapeHtml(liker.city)} · T’a aimé le ${escapeHtml(formatDate(liker.liked_at))}</p>
-      ${distanceTag(liker)?`<div class="tagList">${distanceTag(liker)}</div>`:''}
+      ${(distanceTag(liker)||preferenceTags(liker))?`<div class="tagList">${preferenceTags(liker)}${distanceTag(liker)}</div>`:''}
       ${liker.bio?`<p class="bio">${escapeHtml(liker.bio)}</p>`:''}
       <div class="requestActions"><button type="button" data-like-back="${escapeHtml(liker.profile_id)}">❤️ J’aime aussi</button><button type="button" class="secondary" data-pass-liker="${escapeHtml(liker.profile_id)}">Passer</button></div></div>
     </article>`);
@@ -2147,7 +2367,7 @@ function renderAdminProfiles(box,result,pendingOnly){
       <strong>Privé après match :</strong> ${profile.private_unlock_on_match?'Activé':'Désactivé'} ·
       <strong>Demandes privées :</strong> ${profile.private_requests_enabled?'Activées':'Désactivées'}<br>
       <strong>⭐ Premium :</strong> ${phase5Available?(profile.is_premium?`Actif${profile.premium_until?` jusqu’au ${escapeHtml(formatDate(profile.premium_until))}`:''}`:`Non (${escapeHtml(profile.subscription_status||'free')})`):'Pas encore activé (phase5.sql)'}<br>
-      <strong>Recherche :</strong> ${profile.identity_visible&&profile.identity_tags?.length?escapeHtml(profile.identity_tags.map(tag=>identityLabels[tag]||tag).join(', ')):'Orientation masquée'} · cherche ${escapeHtml((profile.sought_identity_tags||[]).map(tag=>identityLabels[tag]||tag).join(', ')||'toutes')} · ${Number(profile.sought_age_min??18)} à ${Number(profile.sought_age_max??99)} ans · déplacement ${profile.travel_radius_km===null?'illimité':`jusqu’à ${Number(profile.travel_radius_km??50)} km`}</p>
+      <strong>Recherche :</strong> ${profile.identity_visible&&profile.identity_tags?.length?escapeHtml(profile.identity_tags.map(tag=>identityLabels[tag]||tag).join(', ')):'Orientation masquée'} · ${profile.position_visible&&positionLabels[profile.sexual_position]?escapeHtml(positionLabels[profile.sexual_position]):'Position masquée'} · ${profile.domination_visible&&dominationLabels[profile.domination_role]?escapeHtml(dominationLabels[profile.domination_role]):'Rôle masqué'} · ${profile.practice_visible&&practiceLabels[profile.sexual_practice]?escapeHtml(practiceLabels[profile.sexual_practice]):'Pratique masquée'} · cherche ${escapeHtml((profile.sought_identity_tags||[]).map(tag=>identityLabels[tag]||tag).join(', ')||'toutes')} · positions recherchées ${escapeHtml((profile.sought_positions||[]).map(tag=>positionLabels[tag]||tag).join(', ')||'toutes')} · rôles recherchés ${escapeHtml((profile.sought_domination_roles||[]).map(tag=>dominationLabels[tag]||tag).join(', ')||'tous')} · pratiques recherchées ${escapeHtml((profile.sought_practices||[]).map(tag=>practiceLabels[tag]||tag).join(', ')||'toutes')} · ${Number(profile.sought_age_min??18)} à ${Number(profile.sought_age_max??99)} ans · déplacement ${profile.travel_radius_km===null?'illimité':`jusqu’à ${Number(profile.travel_radius_km??50)} km`}</p>
       ${profile.bio?`<h3>Présentation</h3><p class="bio">${escapeHtml(profile.bio)}</p>`:''}
       <h3>🔥 Envies</h3>${chips(profile.desires,'Aucune envie précisée.')}
       <h3>🛑 Limites</h3><p class="bio">${escapeHtml(profile.limits_text||'Aucune limite précisée.')}</p>
