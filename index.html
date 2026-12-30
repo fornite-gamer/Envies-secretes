@@ -234,7 +234,7 @@ button:disabled{opacity:.55;cursor:wait}
 <p><span class="badge">18+</span></p>
 <h2>Mon profil</h2>
 <p id="profileStatus" class="status"></p>
-<form id="profileForm">
+<form id="profileForm" novalidate>
 <label for="pseudo">Pseudo</label>
 <input id="pseudo" maxlength="30" required>
 <label for="age">Âge</label>
@@ -319,8 +319,8 @@ button:disabled{opacity:.55;cursor:wait}
 <option value="profil">Sur mon profil</option>
 </select>
 <p class="rules">🚫 <strong>Aucune prostitution ne sera acceptée :</strong> n’écris aucune offre ou demande de services sexuels payants ou d’escorte dans ton profil. Tout compte qui le fait sera exclu automatiquement.</p>
-<button type="submit">Enregistrer mon profil</button>
-<div id="profileMsg" class="msg"></div>
+<button id="saveProfileButton" type="submit">Enregistrer mon profil</button>
+<div id="profileMsg" class="msg" role="status" aria-live="polite"></div>
 </form>
 
 
@@ -1211,9 +1211,49 @@ function fillProfileForm(){
   const labels={pending:'⏳ Profil en attente d’approbation',approved:'✅ Profil approuvé',rejected:'❌ Profil refusé',suspended:'🚫 Profil suspendu'};
   $('profileStatus').textContent=labels[data.status]||data.status;
 }
+function showProfileMsg(text,ok,scroll=true){
+  showMsg('profileMsg',text,ok);
+  if(scroll){
+    requestAnimationFrame(()=>{
+      $('profileMsg')?.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  }
+}
+function profileSaveError(error,partial=false){
+  const prefix=partial?'⚠️ Enregistrement incomplet':'❌ Profil non enregistré';
+  const friendly=friendlyError(error);
+  if(friendly!=='Une erreur est arrivée. Réessaie dans un moment.'){
+    return prefix+' : '+friendly;
+  }
+  const {code,message}=cleanErrorDetail(error);
+  return `${prefix}${code?` (${code})`:''} : ${message||friendly}`;
+}
 $('profileForm').onsubmit=async e=>{
   e.preventDefault();
-  if(!currentUser)return;
+  const button=$('saveProfileButton');
+  if(button?.disabled) return;
+  const originalButtonText=button?.textContent||'Enregistrer mon profil';
+  if(button){
+    button.disabled=true;
+    button.textContent='Enregistrement…';
+  }
+  showProfileMsg('⏳ Enregistrement de ton profil…',true,false);
+  let profileWritten=false;
+  const fail=(message,targetId)=>{
+    showProfileMsg(message,false,false);
+    const target=targetId?$(targetId):null;
+    if(target){
+      target.scrollIntoView({behavior:'smooth',block:'center'});
+      if(typeof target.focus==='function'){
+        setTimeout(()=>target.focus({preventScroll:true}),350);
+      }
+    }
+  };
+  try{
+  if(!currentUser){
+    fail('❌ Profil non enregistré : reconnecte-toi, puis réessaie.');
+    return;
+  }
   const fields={
     pseudo:$('pseudo').value.trim(),
     age:Number($('age').value),
@@ -1228,43 +1268,52 @@ $('profileForm').onsubmit=async e=>{
   const identityTags=checkedValues('identityTags').filter(value=>value!=='none');
   const soughtIdentityTags=checkedValues('soughtIdentityTags');
   const sexualPosition=document.querySelector('input[name="sexualPosition"]:checked')?.value||'none';
+  const showPosition=$('positionVisible').checked;
   const soughtPositions=checkedValues('soughtPositionTags');
   const dominationRole=document.querySelector('input[name="dominationRole"]:checked')?.value||'none';
+  const showDomination=$('dominationVisible').checked;
   const soughtDominationRoles=checkedValues('soughtDominationTags');
   const sexualPractice=document.querySelector('input[name="sexualPractice"]:checked')?.value||'none';
+  const showPractice=$('practiceVisible').checked;
   const soughtPractices=checkedValues('soughtPracticeTags');
   const soughtAge=syncAgeRange('soughtAgeMin','soughtAgeMax','soughtAgeMinValue','soughtAgeMaxValue');
   const travelRadiusKm=syncDistanceRange('travelRadius','travelRadiusUnlimited','travelRadiusValue');
   const postalPrefix=$('postalPrefix').value.trim().toUpperCase();
+  if(!fields.pseudo){
+    fail('⚠️ Écris ton pseudo avant d’enregistrer.','pseudo');return;
+  }
+  if(!Number.isInteger(fields.age)||fields.age<18||fields.age>99){
+    fail('⚠️ Ton âge doit être entre 18 et 99 ans.','age');return;
+  }
+  if(!fields.city){
+    fail('⚠️ Écris ta ville approximative avant d’enregistrer.','city');return;
+  }
   if(!soughtIdentityTags.length){
-    showMsg('profileMsg','Choisis au moins une orientation / identité dans « Je recherche ».',false);return;
+    fail('⚠️ Choisis au moins une orientation / identité dans « Je recherche ».','soughtIdentityTags');return;
   }
   if(showPosition&&sexualPosition==='none'){
-    showMsg('profileMsg','⚠️ Choisis Top, Versatile ou Bottom, ou décoche l’affichage pour rester en mode Discrétion.',false);
-    $('sexualPosition').scrollIntoView({behavior:'smooth',block:'center'});
+    fail('⚠️ Choisis Top, Versatile ou Bottom, ou décoche l’affichage pour rester en mode Discrétion.','sexualPosition');
     return;
   }
   if(showDomination&&dominationRole==='none'){
-    showMsg('profileMsg','⚠️ Choisis Dom, Soumis ou Switch, ou décoche l’affichage pour rester en mode Discrétion.',false);
-    $('dominationRole').scrollIntoView({behavior:'smooth',block:'center'});
+    fail('⚠️ Choisis Dom, Soumis ou Switch, ou décoche l’affichage pour rester en mode Discrétion.','dominationRole');
     return;
   }
   if(showPractice&&sexualPractice==='none'){
-    showMsg('profileMsg','⚠️ Choisis Safe, Bareback ou Les deux, ou décoche l’affichage pour rester en mode Discrétion.',false);
-    $('sexualPractice').scrollIntoView({behavior:'smooth',block:'center'});
+    fail('⚠️ Choisis Safe, Bareback ou Les deux, ou décoche l’affichage pour rester en mode Discrétion.','sexualPractice');
     return;
   }
   if(!soughtPositions.length){
-    showMsg('profileMsg','Choisis au moins une position dans « Position que je recherche ».',false);return;
+    fail('⚠️ Choisis au moins une position dans « Position que je recherche ».','soughtPositionTags');return;
   }
   if(!soughtDominationRoles.length){
-    showMsg('profileMsg','Choisis au moins un rôle dans « Rôle que je recherche ».',false);return;
+    fail('⚠️ Choisis au moins un rôle dans « Rôle que je recherche ».','soughtDominationTags');return;
   }
   if(!soughtPractices.length){
-    showMsg('profileMsg','Choisis au moins une pratique dans « Pratique sexuelle que je recherche ».',false);return;
+    fail('⚠️ Choisis au moins une pratique dans « Pratique sexuelle que je recherche ».','soughtPracticeTags');return;
   }
   if(postalPrefix&&!/^[A-Z][0-9][A-Z]$/.test(postalPrefix)){
-    showMsg('profileMsg','Le secteur postal doit contenir seulement les 3 premiers caractères, par exemple H2X.',false);return;
+    fail('⚠️ Le secteur postal doit contenir seulement les 3 premiers caractères, par exemple H2X.','postalPrefix');return;
   }
   const phase2Ready=await ensurePhase2();
   const phase6Ready=await ensurePhase6();
@@ -1273,7 +1322,6 @@ $('profileForm').onsubmit=async e=>{
     fields.private_unlock_on_match=$('privateUnlockOnMatch').checked;
     fields.private_requests_enabled=$('privateRequestsEnabled').checked;
   }
-  try{
     // Relire l’état réel avant d’écrire : une modification ne doit jamais
     // rétrograder le rôle ou le statut déjà accordés par la modération.
     const {data:existing,error:readError}=await client.from('member_profiles')
@@ -1286,6 +1334,7 @@ $('profileForm').onsubmit=async e=>{
       result=await client.from('member_profiles').insert({id:currentUser.id,...fields,status:'pending',role:'member'});
     }
     if(result.error) throw result.error;
+    profileWritten=true;
     if(phase6Ready){
       const coords=pendingLocation.mode==='set'
         ? {approx_lat:pendingLocation.lat,approx_lng:pendingLocation.lng}
@@ -1310,29 +1359,37 @@ $('profileForm').onsubmit=async e=>{
     if(positionReady){
       const positionResult=await client.rpc('set_my_position_preferences',{
         p_sexual_position:sexualPosition==='none'?null:sexualPosition,
-        p_position_visible:sexualPosition!=='none'&&$('positionVisible').checked,
+        p_position_visible:sexualPosition!=='none'&&showPosition,
         p_sought_positions:soughtPositions,
         p_domination_role:dominationRole==='none'?null:dominationRole,
-        p_domination_visible:dominationRole!=='none'&&$('dominationVisible').checked,
+        p_domination_visible:dominationRole!=='none'&&showDomination,
         p_sought_domination_roles:soughtDominationRoles,
         p_sexual_practice:sexualPractice==='none'?null:sexualPractice,
-        p_practice_visible:sexualPractice!=='none'&&$('practiceVisible').checked,
+        p_practice_visible:sexualPractice!=='none'&&showPractice,
         p_sought_practices:soughtPractices
       });
       if(positionResult.error) throw positionResult.error;
       searchDefaultsApplied=false;
     }
     discoveryLoaded=false;matchesLoaded=false;conversationsLoaded=false;
-    await loadApp();
+    try{ await loadApp(); }catch(refreshError){ console.error('Profil enregistré, actualisation impossible',refreshError); }
     showView('profile');
     const status=currentProfile?.status;
     const message=status==='approved'
-      ? 'Profil enregistré. Il reste approuvé.'
+      ? '✅ Profil enregistré. Il reste approuvé.'
       : status==='pending'
-        ? 'Profil enregistré. Il est en attente d’approbation par la modération.'
-        : 'Profil enregistré. Ton statut actuel est conservé.';
-    showMsg('profileMsg',message+(!phase2Ready?' Tes choix d’accès privé seront enregistrés après l’activation de la phase 2 dans Supabase.':'')+(!phase6Ready?' Ta recherche par orientation, âge et distance sera enregistrée après l’activation du script phase6-recherche.sql dans Supabase.':'')+(!positionReady?' Tes choix Top / Versatile / Bottom, Dom / Soumis / Switch et Safe / Bareback / Les deux seront enregistrés après l’activation du script position-profil.sql dans Supabase.':''),true);
-  }catch(err){showMsg('profileMsg',friendlyError(err),false);}
+        ? '✅ Profil enregistré. Il est en attente d’approbation par la modération.'
+        : '✅ Profil enregistré. Ton statut actuel est conservé.';
+    showProfileMsg(message+(!phase2Ready?' Tes choix d’accès privé seront enregistrés après l’activation de la phase 2 dans Supabase.':'')+(!phase6Ready?' Ta recherche par orientation, âge et distance sera enregistrée après l’activation du script phase6-recherche.sql dans Supabase.':'')+(!positionReady?' Tes choix Top / Versatile / Bottom, Dom / Soumis / Switch et Safe / Bareback / Les deux seront enregistrés après l’activation du script position-profil.sql dans Supabase.':''),true,true);
+  }catch(err){
+    console.error('Enregistrement du profil impossible',err);
+    showProfileMsg(profileSaveError(err,profileWritten),false,true);
+  }finally{
+    if(button){
+      button.disabled=false;
+      button.textContent=originalButtonText;
+    }
+  }
 };
 $('logout').onclick=async()=>{await client.auth.signOut();await loadApp();};
 
