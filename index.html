@@ -23,12 +23,13 @@ button{width:100%;padding:14px;border:0;border-radius:14px;margin-top:16px;font-
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.35}.check input{width:auto;margin-top:3px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chip{display:flex;gap:8px;align-items:center;background:#29292f;border:1px solid #555;border-radius:999px;padding:10px;font-weight:400;margin:0}.chip input{width:auto}
 .msg{padding:12px;border-radius:12px;margin-top:14px;display:none;line-height:1.4}.msg.ok{display:block;background:#123d22;border:1px solid #2ecc71}.msg.err{display:block;background:#4a1116;border:1px solid #ff2a2a}.small{color:#c9c9c9;font-size:14px;line-height:1.45}.hidden{display:none!important}.status{font-size:18px;font-weight:800}.badge{display:inline-block;padding:5px 10px;border-radius:999px;background:#ff2a2a;font-weight:800}
 
-main{padding-bottom:118px}
+main{padding-bottom:calc(152px + env(safe-area-inset-bottom))}
 button:disabled{opacity:.55;cursor:wait}
-#appNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;width:min(520px,calc(100% - 20px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:8px;background:#17171bd9;border:1px solid #ff2a2a66;border-radius:20px;box-shadow:0 14px 38px #000c;backdrop-filter:blur(12px)}
+#appNav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;width:min(820px,calc(100% - 12px));display:flex;gap:8px;padding:10px;background:#17171bd9;border:1px solid #ff2a2a66;border-radius:20px;box-shadow:0 14px 38px #000c;backdrop-filter:blur(12px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+#appNav::-webkit-scrollbar{display:none}
 #appNav.hidden{display:none!important}
-#appNav button{position:relative;margin:0;padding:11px 3px;background:#2a2a2f;font-size:13px;white-space:nowrap;overflow:hidden}
-#appNav.hasAdmin button{font-size:12px;padding:11px 2px}
+#appNav button{position:relative;flex:1 0 auto;width:auto;min-width:max-content;min-height:58px;margin:0;padding:16px 20px;background:#2a2a2f;font-size:16px;line-height:1.15;white-space:nowrap;scroll-snap-align:center;border-radius:16px}
+#appNav.hasAdmin button{font-size:16px;padding:16px 20px}
 .navBadge{position:absolute;top:3px;right:3px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#fff;color:#d90416;font-size:12px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 2px 8px #0009}
 #appNav button.active{background:linear-gradient(90deg,#d90416,#ff5a1f)}
 .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -50,7 +51,7 @@ button:disabled{opacity:.55;cursor:wait}
 .photoMissing{aspect-ratio:1/1;display:grid;place-items:center;background:#29292f;border-radius:14px;color:#bbb;text-align:center;padding:10px}
 .fileButton{display:block;text-align:center;padding:14px;border-radius:14px;margin-top:12px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,#d90416,#ff5a1f);cursor:pointer}
 .fileButton input{display:none}.rules{font-size:14px;line-height:1.5;color:#ddd}
-@media(max-width:380px){#appNav button{font-size:11px}#appNav.hasAdmin button{font-size:10px}.candidateName{font-size:24px}}
+@media(max-width:380px){#appNav button,#appNav.hasAdmin button{font-size:15px;padding:15px 17px;min-height:56px}.candidateName{font-size:24px}}
 .adminStats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .adminStat{background:#29292f;border:1px solid #ff2a2a66;border-radius:16px;padding:14px;text-align:center}
 .adminStat strong{display:block;font-size:30px;color:#ff8a5c}.adminStat span{font-size:14px;color:#ddd}
@@ -1102,6 +1103,8 @@ function showView(view){
   $('profileCard').classList.toggle('hidden',!loggedIn||view!=='profile');
   $('adminCard').classList.toggle('hidden',!loggedIn||view!=='admin'||!isTeamMember());
   document.querySelectorAll('#appNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===view));
+  const activeNavBtn=document.querySelector('#appNav button.active');
+  if(activeNavBtn)activeNavBtn.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
   if(loggedIn&&view==='discovery'&&!discoveryLoaded) loadDiscovery();
   // Toujours relire Matchs/Qui m’a aimé : un J’aime peut arriver depuis un
   // autre appareil pendant que cette page reste ouverte.

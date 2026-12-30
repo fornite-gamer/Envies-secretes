@@ -165,7 +165,7 @@ function showPlus(){
   var n=el(id);if(n)n.classList.add('hidden');});
  el('domPlusCard').classList.remove('hidden');
  document.querySelectorAll('#appNav button').forEach(function(x){x.classList.remove('active');});
- var nb=el('domPlusNavButton');if(nb)nb.classList.add('active');
+ var nb=el('domPlusNavButton');if(nb){nb.classList.add('active');nb.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
  var active=document.querySelector('[data-plus-tab].active');
  renderTab(active?active.dataset.plusTab:'compat');
  window.scrollTo({top:0,behavior:'smooth'});

@@ -167,7 +167,7 @@ function showCommunity(){
   var n=el(id);if(n)n.classList.add('hidden');});
  el('communityCard').classList.remove('hidden');
  document.querySelectorAll('#appNav button').forEach(function(x){x.classList.remove('active');});
- var nb=el('communityNavButton');if(nb)nb.classList.add('active');
+ var nb=el('communityNavButton');if(nb){nb.classList.add('active');nb.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
  var active=document.querySelector('[data-comm-tab].active');
  renderTab(active?active.dataset.commTab:'map');
  window.scrollTo({top:0,behavior:'smooth'});
