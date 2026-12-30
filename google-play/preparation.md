@@ -283,8 +283,8 @@ attendant.
 - [ ] Exécuter dans Supabase, dans l'ordre : distance-exacte.sql (si pas
   fait), phase7-carte-proches.sql, phase8-stories-fil.sql,
   phase9-groupes.sql, phase10-appels-video.sql,
-  phase11-international-pride.sql, position-profil.sql, puis
-  verification.sql.
+  phase11-international-pride.sql, position-profil.sql,
+  phase12-differenciation-domvibe.sql, puis verification.sql.
 - [ ] Tester avec Gayboy (admin) et Gayboyx : carte réciproque, story/fil
   approuvés, groupe approuvé + message approuvé, appel caméra entre les
   deux comptes Premium, préférences/badge Pride, badges et filtres
@@ -294,3 +294,18 @@ attendant.
   réversible seulement pour le moment.
 - [ ] Live vidéo : décision + budget + fournisseur SFU/TURN avant tout
   développement; rien n'est actif.
+
+## DomVibe+ phase 12 (2026-12-29)
+- [ ] Tester compatibilité (rôle affiché vs Discrétion), carte de
+  sécurité partagée seulement aux matchs, confirmations de consentement,
+  check-in partagé/non partagé et en retard.
+- [ ] Tester soirée VIP : organisateur VIP/Premium + photo publique
+  approuvée obligatoires; inscription avec photo approuvée obligatoire;
+  modération avant publication; ville/quartier publics; adresse exacte
+  invisible avant approbation de l’invité, visible après; capacité;
+  refus/annulation/signalement escorte.
+- [ ] Déclarer dans Sécurité des données : préférences/compatibilité,
+  limites et mot de sécurité partagés selon choix, check-ins sans GPS,
+  événements et adresse exacte d’événement réservée aux invités approuvés,
+  badges masqués par défaut. Aucune prostitution ni paiement pour
+  services sexuels.

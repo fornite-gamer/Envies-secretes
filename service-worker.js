@@ -1,9 +1,10 @@
-const CACHE_NAME = 'envies-secretes-v29';
+const CACHE_NAME = 'envies-secretes-v30';
 const APP_SHELL = [
   './',
   './index.html',
   './i18n.js',
   './communaute.js',
+  './domvibe-plus.js',
   './brand/domvibe-fond.svg',
   './brand/domvibe-logo.svg',
   './brand/flammes.svg',

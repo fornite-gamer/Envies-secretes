@@ -327,3 +327,16 @@ Solo per maggiorenni. Per scoperta, match e chat servono un account e un profilo
 - DomVibe : nom en préparation seulement, aucun renommage; ne pas
   l'utiliser dans la fiche tant que le responsable n'a pas décidé et acheté le
   domaine.
+
+## 13. DomVibe+ phase 12 — à déclarer si activée avant envoi
+- Compatibilité Dom/Soumis en % seulement depuis les rôles/préférences
+  affichés par les deux membres; Discrétion = aucun pourcentage.
+- Carte de sécurité privée par défaut, partagée seulement aux matchs si
+  activée; confirmations de consentement; check-ins sans GPS ni adresse
+  exacte, partage seulement avec le match choisi.
+- Soirées VIP organisées par VIP/Premium avec photo publique approuvée
+  obligatoire (visage visible, aucun nu), modérées avant publication.
+  Inscription avec photo approuvée obligatoire et approbation de
+  l’organisateur. Ville/quartier publics; adresse exacte seulement pour
+  invités approuvés. Aucune prostitution ni paiement pour services sexuels.
+- Défis/badges non explicites, masqués par défaut.

@@ -1,6 +1,6 @@
 -- Envies secrètes — Vérification Supabase en lecture seule
 -- À exécuter dans une nouvelle requête du SQL Editor du projet
--- Envies-secretes, après les phases 1 à 11, la distance exacte, les préférences DomVibe et les scripts correctifs.
+-- Envies-secretes, après les phases 1 à 12, la distance exacte, les préférences DomVibe et les scripts correctifs.
 --
 -- IMPORTANT : ce script vérifie les objets réellement installés dans la
 -- base (tables, colonnes, fonctions, protections et droits). Il ne peut pas
@@ -40,7 +40,16 @@ with expected_tables(ord, table_name, label) as (
     (23, 'video_calls', 'Appels caméra Premium'),
     (24, 'call_signals', 'Signalisation des appels'),
     (25, 'member_preferences', 'International et Pride'),
-    (26, 'member_position_preferences', 'Préférences DomVibe du profil')
+    (26, 'member_position_preferences', 'Préférences DomVibe du profil'),
+    (27, 'member_safety_cards', 'Cartes de sécurité DomVibe+'),
+    (28, 'safety_checkins', 'Check-ins de sécurité'),
+    (29, 'safety_acknowledgements', 'Confirmations de consentement'),
+    (30, 'domvibe_events', 'Soirées VIP DomVibe'),
+    (31, 'domvibe_event_rsvps', 'Inscriptions aux soirées'),
+    (32, 'domvibe_event_reports', 'Signalements de soirées'),
+    (33, 'domvibe_challenges', 'Défis DomVibe'),
+    (34, 'member_badges', 'Badges des membres'),
+    (35, 'member_badge_visibility', 'Visibilité des badges')
 ),
 table_checks as (
   select
@@ -214,7 +223,45 @@ expected_columns(table_name, column_name) as (
     ('member_position_preferences', 'sought_domination_roles'),
     ('member_position_preferences', 'sexual_practice'),
     ('member_position_preferences', 'practice_visible'),
-    ('member_position_preferences', 'sought_practices')
+    ('member_position_preferences', 'sought_practices'),
+    ('member_safety_cards', 'member_id'),
+    ('member_safety_cards', 'hard_limits'),
+    ('member_safety_cards', 'soft_limits'),
+    ('member_safety_cards', 'safe_word'),
+    ('member_safety_cards', 'safe_signal'),
+    ('member_safety_cards', 'aftercare'),
+    ('member_safety_cards', 'share_with_matches'),
+    ('safety_checkins', 'id'), ('safety_checkins', 'owner_id'),
+    ('safety_checkins', 'match_id'), ('safety_checkins', 'starts_at'),
+    ('safety_checkins', 'expected_end_at'),
+    ('safety_checkins', 'share_with_match'),
+    ('safety_checkins', 'status'),
+    ('safety_acknowledgements', 'actor_id'),
+    ('safety_acknowledgements', 'target_id'),
+    ('safety_acknowledgements', 'limits_read'),
+    ('safety_acknowledgements', 'safe_word_agreed'),
+    ('safety_acknowledgements', 'checkin_agreed'),
+    ('domvibe_events', 'id'), ('domvibe_events', 'organizer_id'),
+    ('domvibe_events', 'title'), ('domvibe_events', 'city'),
+    ('domvibe_events', 'neighborhood'),
+    ('domvibe_events', 'exact_address'),
+    ('domvibe_events', 'starts_at'), ('domvibe_events', 'ends_at'),
+    ('domvibe_events', 'capacity'), ('domvibe_events', 'rules_text'),
+    ('domvibe_events', 'status'),
+    ('domvibe_event_rsvps', 'event_id'),
+    ('domvibe_event_rsvps', 'member_id'),
+    ('domvibe_event_rsvps', 'status'),
+    ('domvibe_event_reports', 'id'),
+    ('domvibe_event_reports', 'reporter_id'),
+    ('domvibe_event_reports', 'event_id'),
+    ('domvibe_event_reports', 'reason'),
+    ('domvibe_event_reports', 'status'),
+    ('domvibe_challenges', 'code'), ('domvibe_challenges', 'points'),
+    ('domvibe_challenges', 'active'),
+    ('member_badges', 'member_id'),
+    ('member_badges', 'challenge_code'),
+    ('member_badge_visibility', 'member_id'),
+    ('member_badge_visibility', 'badges_visible')
 ),
 column_checks as (
   select
@@ -416,7 +463,35 @@ expected_functions(category, signature, security_definer_expected) as (
     ('Fonctions internes', 'public.require_approved_member()', true),
     ('Fonctions internes', 'public.approx_sector(numeric,numeric,numeric,numeric)', false),
     ('Fonctions internes', 'public.can_video_call(uuid,uuid)', true),
-    ('Fonctions internes', 'public.cleanup_video_calls()', true)
+    ('Fonctions internes', 'public.cleanup_video_calls()', true),
+    ('RPC membres', 'public.phase12_ready()', true),
+    ('RPC membres', 'public.my_domvibe_event_eligibility()', true),
+    ('RPC membres', 'public.list_domvibe_compatibility(integer)', true),
+    ('RPC membres', 'public.my_safety_card()', true),
+    ('RPC membres', 'public.set_my_safety_card(text,text,text,text,text,boolean)', true),
+    ('RPC membres', 'public.list_match_safety_cards()', true),
+    ('RPC membres', 'public.set_safety_acknowledgement(uuid,boolean,boolean,boolean)', true),
+    ('RPC membres', 'public.create_safety_checkin(text,text,timestamptz,timestamptz,uuid,boolean,text)', true),
+    ('RPC membres', 'public.list_safety_checkins()', true),
+    ('RPC membres', 'public.update_safety_checkin_status(uuid,text)', true),
+    ('RPC membres', 'public.list_domvibe_events(integer)', true),
+    ('RPC membres', 'public.propose_domvibe_event(text,text,text,text,text,text,text,timestamptz,timestamptz,integer,text)', true),
+    ('RPC membres', 'public.set_domvibe_event_rsvp(uuid,boolean)', true),
+    ('RPC membres', 'public.list_my_event_registrations(uuid)', true),
+    ('RPC membres', 'public.review_domvibe_event_registration(uuid,uuid,text)', true),
+    ('RPC membres', 'public.cancel_my_domvibe_event(uuid)', true),
+    ('RPC membres', 'public.report_domvibe_event(uuid,text,text)', true),
+    ('RPC membres', 'public.refresh_my_domvibe_badges()', true),
+    ('RPC membres', 'public.set_my_badge_visibility(boolean)', true),
+    ('RPC membres', 'public.domvibe_badges_for_members(uuid[])', true),
+    ('RPC Admin', 'public.admin_list_pending_domvibe_events(integer)', true),
+    ('RPC Admin', 'public.admin_review_domvibe_event(uuid,text,text)', true),
+    ('RPC Admin', 'public.admin_list_domvibe_event_reports(integer)', true),
+    ('RPC Admin', 'public.admin_review_domvibe_event_report(uuid,text,text)', true),
+    ('Fonctions internes', 'public.domvibe_is_match(uuid,uuid)', true),
+    ('Fonctions internes', 'public.domvibe_blocked_between(uuid,uuid)', true),
+    ('Fonctions internes', 'public.domvibe_has_approved_public_photo(uuid)', true),
+    ('Fonctions internes', 'public.domvibe_challenge_done(uuid,text)', true)
 ),
 function_rows as (
   select
@@ -654,7 +729,13 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Pratique DomVibe permise', 'member_position_preferences', 'safe.*bareback.*both', ''),
     ('Affichage position exige un choix', 'member_position_preferences', 'position_visible.*sexual_position is not null', ''),
     ('Affichage rôle exige un choix', 'member_position_preferences', 'domination_visible.*domination_role is not null', ''),
-    ('Affichage pratique exige un choix', 'member_position_preferences', 'practice_visible.*sexual_practice is not null', '')
+    ('Affichage pratique exige un choix', 'member_position_preferences', 'practice_visible.*sexual_practice is not null', ''),
+    ('Statuts des check-ins', 'safety_checkins', 'planned.*active.*completed.*cancelled', ''),
+    ('Check-in partagé exige un match', 'safety_checkins', 'share_with_match', 'match_id is not null'),
+    ('Statuts des soirées VIP', 'domvibe_events', 'pending.*approved.*rejected.*hidden.*cancelled', ''),
+    ('Capacité des soirées bornée', 'domvibe_events', 'capacity\s+between\s+2\s+and\s+500', ''),
+    ('Statuts des inscriptions aux soirées', 'domvibe_event_rsvps', 'pending.*approved.*rejected.*going.*cancelled', ''),
+    ('Raisons de signalement de soirée', 'domvibe_event_reports', 'prostitution-escorte', 'faux-profil')
 ),
 constraint_checks as (
   select
