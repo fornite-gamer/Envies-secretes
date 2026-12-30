@@ -145,7 +145,7 @@ function buildUI(){
  +'.rewardBadge img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #f5c542}';
  document.head.appendChild(style);
  var card=document.createElement('section');
- card.id='domPlusCard';card.className='card hidden';card.setAttribute('data-no-i18n','');
+ card.id='domPlusCard';card.className='card hidden';card.setAttribute('data-no-i18n','');card.setAttribute('data-nosnippet','');
  card.innerHTML='<h2>'+tr('title')+'</h2><div class="prideBar" aria-hidden="true"></div>'
  +'<div class="plusTabs">'+['compat','safety','events','challenges'].map(function(k,i){
    return '<button type="button" data-plus-tab="'+k+'"'+(i===0?' class="active"':'')+'>'+tr(k)+'</button>';}).join('')

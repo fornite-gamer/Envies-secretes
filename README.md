@@ -152,3 +152,15 @@ activé » tant que le script SQL de chaque phase n'a pas été exécuté :
   plan domaine/migration/Play). Aperçu réversible `?brand=domvibe`
   seulement; **aucun renommage définitif, aucun domaine acheté**,
   Envies secrètes et enviessecretes.app restent actuels.
+
+## Google / SEO
+
+- Page publique de présentation : `domvibe.html`.
+- `robots.txt` autorise les pages publiques et bloque les dossiers techniques.
+- `sitemap.xml` liste seulement l’accueil, la présentation, la confidentialité,
+  les conditions et la suppression de compte.
+- Les écrans privés des membres restent derrière la connexion et sont marqués
+  `data-nosnippet` dans l’application monopage.
+- Guide Search Console et vérification DNS Porkbun :
+  `docs/google-search-console-guide.md`. L’indexation et le classement restent
+  décidés par Google; aucun classement n’est garanti.

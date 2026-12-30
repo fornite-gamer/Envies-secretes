@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# Fichiers techniques et documents internes : pas des pages publiques.
+Disallow: /supabase/
+Disallow: /docs/
+Disallow: /google-play/
+Disallow: /android/
+Disallow: /brand/apercu.html
+
+Sitemap: https://enviessecretes.app/sitemap.xml

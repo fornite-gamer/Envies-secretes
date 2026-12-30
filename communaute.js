@@ -133,7 +133,7 @@ function buildUI(){
  document.head.appendChild(style);
 
  var card=document.createElement('section');
- card.id='communityCard';card.className='card hidden';card.setAttribute('data-no-i18n','');
+ card.id='communityCard';card.className='card hidden';card.setAttribute('data-no-i18n','');card.setAttribute('data-nosnippet','');
  card.innerHTML='<h2>'+tr('community')+'</h2><div class="prideBar" aria-hidden="true"></div>'
  +'<div class="commTabs" role="tablist">'
  +['map','feed','groups','calls','intl','live'].map(function(k,i){
