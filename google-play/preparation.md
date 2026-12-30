@@ -307,5 +307,5 @@ attendant.
 - [ ] Déclarer dans Sécurité des données : préférences/compatibilité,
   limites et mot de sécurité partagés selon choix, check-ins sans GPS,
   événements et adresse exacte d’événement réservée aux invités approuvés,
-  badges masqués par défaut. Aucune prostitution ni paiement pour
+  badges masqués par défaut; tous les défis terminés = 1 semaine VIP/Premium gratuite unique. Aucune prostitution ni paiement pour
   services sexuels.

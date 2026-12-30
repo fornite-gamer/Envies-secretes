@@ -49,7 +49,8 @@ with expected_tables(ord, table_name, label) as (
     (32, 'domvibe_event_reports', 'Signalements de soirées'),
     (33, 'domvibe_challenges', 'Défis DomVibe'),
     (34, 'member_badges', 'Badges des membres'),
-    (35, 'member_badge_visibility', 'Visibilité des badges')
+    (35, 'member_badge_visibility', 'Visibilité des badges'),
+    (36, 'member_challenge_rewards', 'Récompense défis VIP 7 jours')
 ),
 table_checks as (
   select
@@ -261,7 +262,15 @@ expected_columns(table_name, column_name) as (
     ('member_badges', 'member_id'),
     ('member_badges', 'challenge_code'),
     ('member_badge_visibility', 'member_id'),
-    ('member_badge_visibility', 'badges_visible')
+    ('member_badge_visibility', 'badges_visible'),
+    ('member_challenge_rewards', 'member_id'),
+    ('member_challenge_rewards', 'reward_code'),
+    ('member_challenge_rewards', 'cycle'),
+    ('member_challenge_rewards', 'granted_at'),
+    ('member_challenge_rewards', 'premium_starts_at'),
+    ('member_challenge_rewards', 'premium_ends_at'),
+    ('member_challenge_rewards', 'challenge_count'),
+    ('member_challenge_rewards', 'total_points')
 ),
 column_checks as (
   select
@@ -491,7 +500,8 @@ expected_functions(category, signature, security_definer_expected) as (
     ('Fonctions internes', 'public.domvibe_is_match(uuid,uuid)', true),
     ('Fonctions internes', 'public.domvibe_blocked_between(uuid,uuid)', true),
     ('Fonctions internes', 'public.domvibe_has_approved_public_photo(uuid)', true),
-    ('Fonctions internes', 'public.domvibe_challenge_done(uuid,text)', true)
+    ('Fonctions internes', 'public.domvibe_challenge_done(uuid,text)', true),
+    ('Fonctions internes', 'public.grant_domvibe_challenge_reward(uuid)', true)
 ),
 function_rows as (
   select
@@ -731,7 +741,9 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Check-in partagé exige un match', 'safety_checkins', 'share_with_match', 'match_id is not null'),
     ('Statuts des soirées VIP', 'domvibe_events', 'pending.*approved.*rejected.*hidden.*cancelled', ''),
     ('Statuts des inscriptions aux soirées', 'domvibe_event_rsvps', 'pending.*approved.*rejected.*going.*cancelled', ''),
-    ('Raisons de signalement de soirée', 'domvibe_event_reports', 'prostitution-escorte', 'faux-profil')
+    ('Raisons de signalement de soirée', 'domvibe_event_reports', 'prostitution-escorte', 'faux-profil'),
+    ('Récompense défis unique cycle 1', 'member_challenge_rewards', 'all_challenges_vip_7d', 'cycle\s*=\s*\(?1\)?'),
+    ('Récompense défis dates ordonnées', 'member_challenge_rewards', 'premium_ends_at\s*>\s*premium_starts_at', '')
 ),
 constraint_checks as (
   select

@@ -91,6 +91,12 @@ points:['points','points','puntos','pontos','Punkte','punti','punten','分','ポ
 doneBadge:['✅ Badge obtenu','✅ Badge earned','✅ Insignia obtenida','✅ Selo obtido','✅ Badge erhalten','✅ Badge ottenuto','✅ Badge behaald','✅ 已获得徽章','✅ バッジ獲得','✅ 배지 획득','✅ شارة مكتسبة','✅ बैज मिला'],
 showBadges:['Afficher mes badges aux membres','Show my badges to members','Mostrar mis insignias','Mostrar meus selos','Badges Mitgliedern zeigen','Mostra badge ai membri','Badges aan leden tonen','向会员显示徽章','会員にバッジを表示','회원에게 배지 표시','إظهار شاراتي للأعضاء','सदस्यों को बैज दिखाएँ'],
 adminEvents:['🎭 Soirées VIP en attente','🎭 Pending VIP parties','🎭 Fiestas VIP pendientes','🎭 Festas VIP pendentes','🎭 VIP-Partys ausstehend','🎭 Feste VIP in attesa','🎭 VIP-feesten in behandeling','🎭 待审 VIP 聚会','🎭 審査待ちVIPパーティー','🎭 검수 대기 VIP 파티','🎭 حفلات VIP بانتظار المراجعة','🎭 लंबित VIP पार्टियाँ'],
+rewardTitle:['🎁 Récompense : 1 semaine VIP gratuite','🎁 Reward: 1 free VIP week','🎁 Recompensa: 1 semana VIP gratis','🎁 Recompensa: 1 semana VIP grátis','🎁 Belohnung: 1 Woche VIP gratis','🎁 Premio: 1 settimana VIP gratuita','🎁 Beloning: 1 week gratis VIP','🎁 奖励：免费 VIP 一周','🎁 特典：VIP 1週間無料','🎁 보상: VIP 1주 무료','🎁 مكافأة: أسبوع VIP مجاني','🎁 इनाम: 1 सप्ताह VIP मुफ़्त'],
+rewardProgress:['Termine tous les défis ({done}/{total}) pour recevoir 1 semaine VIP/Premium gratuite, une seule fois. Si tu es déjà Premium, elle s’ajoute après ta date de fin.','Complete every challenge ({done}/{total}) to receive 1 free VIP/Premium week, once only. If you are already Premium, it is added after your current end date.','Completa todos los desafíos ({done}/{total}) para recibir 1 semana VIP/Premium gratis, una sola vez. Si ya eres Premium, se añade después de tu fecha de fin.','Complete todos os desafios ({done}/{total}) para receber 1 semana VIP/Premium grátis, uma única vez. Se já for Premium, ela é adicionada após a data final atual.','Schließe alle Herausforderungen ab ({done}/{total}) und erhalte einmalig 1 Woche VIP/Premium gratis. Bist du schon Premium, wird sie an dein aktuelles Enddatum angehängt.','Completa tutte le sfide ({done}/{total}) per ricevere 1 settimana VIP/Premium gratuita, una sola volta. Se sei già Premium, si aggiunge dopo la data di fine attuale.','Voltooi alle uitdagingen ({done}/{total}) en ontvang eenmalig 1 week gratis VIP/Premium. Ben je al Premium, dan komt ze na je huidige einddatum.','完成全部挑战（{done}/{total}），即可获得一次免费 VIP/Premium 一周。已是 Premium 时，将加在当前到期日之后。','すべてのチャレンジ（{done}/{total}）を完了すると、VIP/Premium 1週間無料を1回受け取れます。すでにPremiumの場合は現在の終了日の後に追加されます。','모든 도전을 완료하면({done}/{total}) VIP/Premium 1주 무료를 한 번 받습니다. 이미 Premium이면 현재 종료일 뒤에 추가됩니다.','أكمل كل التحديات ({done}/{total}) لتحصل مرة واحدة على أسبوع VIP/Premium مجاني. إذا كنت Premium بالفعل، يُضاف بعد تاريخ انتهائك الحالي.','सभी चुनौतियाँ पूरी करें ({done}/{total}) और एक बार 1 सप्ताह VIP/Premium मुफ़्त पाएँ। यदि आप पहले से Premium हैं, तो यह आपकी वर्तमान समाप्ति तिथि के बाद जुड़ेगा।'],
+rewardGrantedNow:['🎉 Bravo ! Tous les défis sont terminés : ta semaine VIP/Premium gratuite est activée.','🎉 Well done! Every challenge is complete: your free VIP/Premium week is active.','🎉 ¡Enhorabuena! Todos los desafíos están completos: tu semana VIP/Premium gratis está activa.','🎉 Parabéns! Todos os desafios estão completos: sua semana VIP/Premium grátis está ativa.','🎉 Glückwunsch! Alle Herausforderungen sind geschafft: deine kostenlose VIP/Premium-Woche ist aktiv.','🎉 Complimenti! Tutte le sfide sono complete: la tua settimana VIP/Premium gratuita è attiva.','🎉 Gefeliciteerd! Alle uitdagingen zijn voltooid: je gratis VIP/Premium-week is actief.','🎉 太棒了！全部挑战已完成：免费 VIP/Premium 一周已激活。','🎉 おめでとう！すべてのチャレンジ完了：VIP/Premium 1週間無料が有効になりました。','🎉 축하합니다! 모든 도전 완료: 무료 VIP/Premium 1주가 활성화되었습니다.','🎉 أحسنت! اكتملت كل التحديات: أسبوع VIP/Premium المجاني مفعّل.','🎉 बधाई हो! सभी चुनौतियाँ पूरी: आपका मुफ़्त VIP/Premium सप्ताह सक्रिय है।'],
+rewardGranted:['👑 Badge Récompense VIP obtenu : semaine gratuite déjà accordée.','👑 VIP Reward badge earned: free week already granted.','👑 Insignia Recompensa VIP obtenida: semana gratis ya concedida.','👑 Selo Recompensa VIP obtido: semana grátis já concedida.','👑 VIP-Belohnungsbadge erhalten: kostenlose Woche bereits gewährt.','👑 Badge Premio VIP ottenuto: settimana gratuita già concessa.','👑 VIP-beloningbadge behaald: gratis week al toegekend.','👑 已获得 VIP 奖励徽章：免费一周已发放。','👑 VIP特典バッジ獲得：無料1週間は付与済みです。','👑 VIP 보상 배지 획득: 무료 1주가 이미 지급되었습니다.','👑 شارة مكافأة VIP مكتسبة: الأسبوع المجاني مُنح بالفعل.','👑 VIP इनाम बैज मिला: मुफ़्त सप्ताह पहले ही दिया गया है।'],
+rewardUntil:['Premium/VIP jusqu’au','Premium/VIP until','Premium/VIP hasta','Premium/VIP até','Premium/VIP bis','Premium/VIP fino al','Premium/VIP tot','Premium/VIP 至','Premium/VIP 期限','Premium/VIP 종료일','Premium/VIP حتى','Premium/VIP तक'],
+rewardPending:['La récompense d’1 semaine VIP gratuite pour tous les défis terminés doit encore être activée côté serveur.','The 1 free VIP week reward for completing every challenge still needs server activation.','La recompensa de 1 semana VIP gratis por completar todos los desafíos aún debe activarse en el servidor.','A recompensa de 1 semana VIP grátis por completar todos os desafios ainda precisa ser ativada no servidor.','Die Belohnung von 1 Woche VIP gratis für alle Herausforderungen muss noch serverseitig aktiviert werden.','Il premio di 1 settimana VIP gratuita per tutte le sfide deve ancora essere attivato sul server.','De beloning van 1 week gratis VIP voor alle uitdagingen moet nog op de server worden geactiveerd.','完成全部挑战奖励免费 VIP 一周仍需在服务器端激活。','すべてのチャレンジ完了でVIP 1週間無料の特典は、サーバー側の有効化がまだ必要です。','모든 도전 완료 시 VIP 1주 무료 보상은 아직 서버 활성화가 필요합니다.','مكافأة أسبوع VIP المجاني لإكمال كل التحديات ما زالت تحتاج إلى تفعيل على الخادم.','सभी चुनौतियाँ पूरी करने पर 1 सप्ताह VIP मुफ़्त इनाम अभी सर्वर पर सक्रिय करना बाकी है।'],
 adminReports:['🚨 Signalements soirées','🚨 Party reports','🚨 Denuncias de fiestas','🚨 Denúncias de festas','🚨 Party-Meldungen','🚨 Segnalazioni feste','🚨 Feestmeldingen','🚨 聚会举报','🎭 パーティー通報','🚨 파티 신고','🚨 بلاغات الحفلات','🚨 पार्टी रिपोर्ट']
 };
 function tr(k){var a=T[k];if(!a)return k;var i=LANGS.indexOf(lang());return a[i]||a[0];}
@@ -131,7 +137,12 @@ function buildUI(){
  +'.plusTabs button.active{background:linear-gradient(90deg,#d90416,#ff5a1f)}'
  +'.compatScore{font-size:42px;font-weight:900;color:#f5c542;line-height:1}.compatBar{height:12px;border-radius:99px;background:#333;overflow:hidden;margin:10px 0}.compatBar i{display:block;height:100%;background:linear-gradient(90deg,#d90416,#f5c542)}'
  +'.plusGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.plusCard{border:1px solid #f5c54266;border-radius:16px;padding:12px;background:#111014cc}'
- +'.plusPhoto{width:76px;height:76px;object-fit:cover;border-radius:50%;border:3px solid #f5c542}';
+ +'.plusPhoto{width:76px;height:76px;object-fit:cover;border-radius:50%;border:3px solid #f5c542}'
+ +'.rewardBanner{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid #f5c542;border-radius:18px;padding:14px;margin:12px 0;background:linear-gradient(135deg,#1a0b2e,#111014 55%,#3a0505);box-shadow:0 0 22px #f5c54255}'
+ +'.rewardLogo{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:18px;border:2px solid #f5c542;background:#111}'
+ +'.rewardWordmark{font-size:24px;font-weight:900;letter-spacing:.5px;color:#fff}.rewardWordmark b{color:#f5c542}'
+ +'.rewardBadge{display:inline-flex;gap:8px;align-items:center;border:1px solid #f5c542;border-radius:999px;padding:5px 12px 5px 5px;margin-top:8px;background:#0008;font-weight:800}'
+ +'.rewardBadge img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #f5c542}';
  document.head.appendChild(style);
  var card=document.createElement('section');
  card.id='domPlusCard';card.className='card hidden';card.setAttribute('data-no-i18n','');
@@ -424,7 +435,23 @@ function renderChallenges(body){
   if(r.error){box.innerHTML='<div class="lockedBox">'+esc(errText(r.error))+'</div>';return;}
   var rows=r.data||[],total=rows.length?Number(rows[0].total_points)||0:0;
   var visible=rows.length&&rows[0].badges_visible;
-  box.innerHTML='<p><strong>🏆 '+total+' '+esc(tr('points'))+'</strong></p>'
+  var first=rows[0]||{},rewardReady=first.reward_granted!==undefined;
+  var doneCount=Number(first.completed_count)||0,totalCount=Number(first.total_count)||rows.length;
+  var rewardLogo='<img class="rewardLogo" src="./icon.svg" alt="DomVibe">';
+  var rewardHead='<div>'+rewardLogo+'</div><div><div class="rewardWordmark">Dom<b>Vibe</b></div>';
+  var rewardHtml='';
+  if(!rewardReady){
+   rewardHtml='<div class="rewardBanner">'+rewardHead+'<strong>'+esc(tr('rewardTitle'))+'</strong><p class="small">'+esc(tr('rewardPending'))+'</p></div></div>';
+  }else if(first.reward_granted){
+   rewardHtml='<div class="rewardBanner">'+rewardHead+'<strong>'+esc(tr(first.reward_granted_now?'rewardGrantedNow':'rewardGranted'))+'</strong>'
+    +'<div><span class="rewardBadge"><img src="./icon.svg" alt="DomVibe">DomVibe VIP</span></div>'
+    +(first.reward_premium_until?'<p class="small">👑 '+esc(tr('rewardUntil'))+' '+esc(fmtDate(first.reward_premium_until))+'</p>':'')+'</div></div>';
+   if(first.reward_granted_now)msg('👑 DomVibe — '+tr('rewardGrantedNow'),true);
+  }else{
+   rewardHtml='<div class="rewardBanner">'+rewardHead+'<strong>'+esc(tr('rewardTitle'))+'</strong><p class="small">'
+    +esc(tr('rewardProgress').replace('{done}',doneCount).replace('{total}',totalCount))+'</p></div></div>';
+  }
+  box.innerHTML='<p><strong>🏆 '+total+' '+esc(tr('points'))+'</strong></p>'+rewardHtml
   +'<label class="check"><input type="checkbox" id="badgeVisible"'+(visible?' checked':'')+'> '+esc(tr('showBadges'))+'</label>'
   +'<div class="plusGrid">'+rows.map(function(c){
     var title=lang()==='fr'?c.title_fr:c.title_en;

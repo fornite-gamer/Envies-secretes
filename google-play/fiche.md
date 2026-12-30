@@ -339,4 +339,4 @@ Solo per maggiorenni. Per scoperta, match e chat servono un account e un profilo
   Inscription avec photo approuvée obligatoire et approbation de
   l’organisateur. Ville/quartier publics; adresse exacte seulement pour
   invités approuvés. Aucune prostitution ni paiement pour services sexuels.
-- Défis/badges non explicites, masqués par défaut.
+- Défis/badges non explicites, masqués par défaut; tous les défis terminés = 1 semaine VIP/Premium gratuite unique, ajoutée après la fin Premium actuelle si déjà Premium.
