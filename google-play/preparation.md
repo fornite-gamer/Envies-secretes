@@ -276,3 +276,16 @@ attendant.
 - [ ] Demande d'accès à la production approuvée par Google
 - [ ] Décision Premium appliquée (sans achat ou Play Billing)
 - [ ] Soumission production, puis suivi de l'examen et des éventuelles corrections
+
+## Communauté phases 7 à 11 (2026-12-29)
+- [ ] Exécuter dans Supabase, dans l'ordre : distance-exacte.sql (si pas
+  fait), phase7-carte-proches.sql, phase8-stories-fil.sql,
+  phase9-groupes.sql, phase10-appels-video.sql,
+  phase11-international-pride.sql, puis verification.sql.
+- [ ] Tester avec Gayboy (admin) et Gayboyx : carte réciproque, story/fil
+  approuvés, groupe approuvé + message approuvé, appel caméra entre les
+  deux comptes Premium, préférences/badge Pride.
+- [ ] Décider DomVibe (domaine, marques) avant tout renommage; aperçu
+  réversible seulement pour le moment.
+- [ ] Live vidéo : décision + budget + fournisseur SFU/TURN avant tout
+  développement; rien n'est actif.

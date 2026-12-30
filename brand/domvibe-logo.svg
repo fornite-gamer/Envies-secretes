@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DomVibe — logo original couronne et flamme (aperçu, nom non définitif)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a0b2e"/><stop offset="1" stop-color="#0d0d12"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#f5c542"/><stop offset="1" stop-color="#b8860b"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#d90416"/><stop offset=".55" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffb703"/>
+    </linearGradient>
+    <linearGradient id="pride" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e40303"/><stop offset=".2" stop-color="#ff8c00"/>
+      <stop offset=".4" stop-color="#ffed00"/><stop offset=".6" stop-color="#008026"/>
+      <stop offset=".8" stop-color="#244ee0"/><stop offset="1" stop-color="#732982"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Flamme originale -->
+  <path d="M256 96c14 44 62 66 62 122 0 40-28 66-62 66s-62-26-62-66c0-24 10-40 22-56 4 16 12 26 22 32-4-34 2-70 18-98z" fill="url(#flame)"/>
+  <path d="M256 196c8 20 30 30 30 54 0 20-14 32-30 32s-30-12-30-32c0-20 18-32 30-54z" fill="#ffe29a" opacity=".9"/>
+  <!-- Couronne originale -->
+  <path d="M116 356l-18-92 78 52 80-96 80 96 78-52-18 92z" fill="url(#gold)"/>
+  <rect x="112" y="368" width="288" height="34" rx="14" fill="url(#gold)"/>
+  <circle cx="98" cy="252" r="16" fill="url(#gold)"/>
+  <circle cx="256" cy="208" r="18" fill="url(#gold)"/>
+  <circle cx="414" cy="252" r="16" fill="url(#gold)"/>
+  <circle cx="186" cy="385" r="10" fill="#7b2ff7"/>
+  <circle cx="256" cy="385" r="12" fill="#d90416"/>
+  <circle cx="326" cy="385" r="10" fill="#7b2ff7"/>
+  <rect x="112" y="424" width="288" height="10" rx="5" fill="url(#pride)"/>
+</svg>

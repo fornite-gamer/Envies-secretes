@@ -301,3 +301,28 @@ La sicurezza è integrata: segnalazione, blocco e rimozione del match sono dispo
 Envies secrètes è per adulti che desiderano incontri onesti, discreti e rispettosi. Leggi desideri e limiti degli altri, dichiara chiaramente i tuoi e interrompi qualsiasi conversazione che non ti convince.
 
 Solo per maggiorenni. Per scoperta, match e chat servono un account e un profilo approvato.
+
+## 12. Communauté (phases 7 à 11, 2026-12-29) — à déclarer si activées avant envoi
+
+- Carte des proches : zones approximatives seulement, opt-in réciproque
+  désactivé par défaut, aucune coordonnée envoyée aux membres, aucun
+  service de carte externe. Déclarer comme localisation approximative
+  optionnelle (déjà couverte par la recherche/distance).
+- Stories (24 h après approbation), fil social, commentaires et groupes
+  thématiques : contenu généré par les utilisateurs, **modéré avant
+  visibilité**, signalement et blocage dans l'application. À déclarer dans
+  le questionnaire contenu utilisateur; photo jointe = photo publique déjà
+  approuvée seulement (visage visible, aucun nu).
+- Appels caméra 1-à-1 Premium/VIP entre matchs consentants : audio/vidéo
+  en temps réel, **aucun enregistrement**, signalisation éphémère supprimée
+  après l'appel, STUN public, pas de TURN pour le moment. Déclarer
+  microphone/caméra comme fonctions en temps réel sans collecte
+  d'enregistrement, selon le questionnaire au moment de l'envoi.
+- Préférences : pays/ville d'affichage approximative, fuseau horaire,
+  devise d'affichage (conversion indicative, aucun paiement), badge Pride
+  opt-in. Interface en 12 langues (fr/en/es/pt/de/it/nl/zh/ja/ko/ar/hi,
+  arabe RTL; nouvelles langues partielles hors Communauté).
+- Live vidéo public : **non actif**, ne pas le déclarer ni le promettre.
+- DomVibe : nom en préparation seulement, aucun renommage; ne pas
+  l'utiliser dans la fiche tant que le responsable n'a pas décidé et acheté le
+  domaine.

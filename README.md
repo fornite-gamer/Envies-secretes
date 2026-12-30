@@ -41,6 +41,12 @@ Exécuter les scripts dans l’ordre dans le SQL Editor du projet Supabase sépa
 12. `supabase/suppression-compte.sql` (demandes de suppression de compte; idempotent, à exécuter après les phases précédentes; résultat attendu : « Envies secretes suppression compte prete »)
 13. `supabase/correction-jaime.sql` (corrige l’ambiguïté PL/pgSQL `target_id` qui bloquait J’aime/Passer; idempotent, à exécuter après la phase 5 sur une installation existante; résultat attendu : « Envies secretes correction Jaime prete »)
 14. `supabase/distance-exacte.sql` (distance exacte en mètres/km avec consentement des deux membres, position précise temporaire de 1 heure et calcul serveur; idempotent, à exécuter après les phases précédentes; résultat attendu : « Envies secretes distance exacte prete »)
+15. `supabase/phase7-carte-proches.sql` (carte des proches en zones approximatives, opt-in réciproque; résultat attendu : « Envies secretes phase 7 carte proches prete »)
+16. `supabase/phase8-stories-fil.sql` (stories 24 h et fil social modérés; résultat attendu : « Envies secretes phase 8 stories fil prete »)
+17. `supabase/phase9-groupes.sql` (groupes thématiques modérés; résultat attendu : « Envies secretes phase 9 groupes prete »)
+18. `supabase/phase10-appels-video.sql` (appels caméra Premium/VIP WebRTC entre matchs; résultat attendu : « Envies secretes phase 10 appels video prete »)
+19. `supabase/phase11-international-pride.sql` (pays/ville/fuseau/devise d'affichage et badge Pride opt-in; résultat attendu : « Envies secretes phase 11 international pride prete »)
+20. `supabase/verification.sql` à nouveau, après les phases 7 à 11
 
 La phase 2 ajoute la découverte, les J’aime, les matchs, les blocages et les médias. Les nouvelles photos et vidéos restent en attente jusqu’à leur approbation par l’administration ou la modération.
 
@@ -84,3 +90,55 @@ Décisions du responsable : nom du développeur affiché **Envies secrètes** et
 ## Multilingue
 
 L'interface est disponible en français (défaut), anglais, espagnol, portugais, allemand et italien. Le sélecteur 🌐 est visible avant et après connexion, aussi sur les pages de confidentialité, conditions et suppression de compte. La langue du navigateur est détectée au premier passage, le choix est sauvegardé localement et peut être forcé avec `?lang=en` (ou `fr`, `es`, `pt`, `de`, `it`). Les dates suivent la langue choisie. Le dictionnaire local est dans `i18n.js`; aucun service de traduction externe n'est appelé. Les valeurs envoyées à Supabase restent inchangées : seule l'affichage est traduit. Les textes écrits par les membres (présentation, limites, messages) ne sont pas traduits automatiquement.
+
+
+## Communauté (phases 7 à 11, publiées 2026-12-29, activation SQL par le responsable)
+
+Onglet **🌈 Communauté** (`communaute.js`), avec repli clair « pas encore
+activé » tant que le script SQL de chaque phase n'a pas été exécuté :
+
+- **🗺️ Proches (phase 7)** : carte en zones/anneaux approximatifs, aucun
+  point exact, aucune coordonnée envoyée au navigateur, aucune carte
+  externe (donc aucune attribution/licence de tuiles et aucune position
+  partagée avec un tiers). Opt-in réciproque désactivé par défaut, rayon
+  5-500 km, secteur cardinal grossier, distance approximative ou exacte
+  seulement selon les consentements existants, blocage/signalement
+  (dont escorte/prostitution) sur chaque carte.
+- **📸 Fil & stories (phase 8)** : publication texte et/ou photo publique
+  **déjà approuvée** du membre (visage visible, aucun nu), story visible
+  24 h après approbation, likes, commentaires modérés avant visibilité,
+  anti-spam serveur, signalement de contenu (escorte = contenu masqué
+  immédiatement + signalement membre enchaîné, sourdine immédiate),
+  files Admin stories/fil/commentaires et signalements, journalisés.
+- **👥 Groupes (phase 9)** : groupes thématiques proposés par les membres,
+  approuvés par l'équipe avant d'apparaître; adhésion, rôles
+  propriétaire/modérateur/membre, messages modérés avant visibilité
+  (propriétaire/modérateur du groupe ou équipe), signalement/blocage,
+  files Admin groupes et signalements. Séparés du chat privé 1-à-1, qui
+  reste entre matchs sans lecture de routine par l'équipe.
+- **📹 Appels VIP (phase 10)** : WebRTC 1-à-1 entre matchs réciproques
+  seulement si les deux sont Premium/VIP, sonnerie avec acceptation
+  explicite, micro/caméra, raccrocher, blocage/signalement, aucun
+  enregistrement. Signalisation éphémère par RPC + polling, supprimée
+  après l'appel. STUN public seulement, **aucun TURN configuré** :
+  certains réseaux (NAT strict) empêcheront la connexion — limite
+  affichée dans l'interface.
+- **🌍 International / Pride (phase 11)** : interface en 12 langues
+  (fr/en/es/pt/de/it complètes; nl/zh/ja/ko/ar/hi ajoutées — Communauté
+  traduite au complet, écrans principaux traduits, repli français
+  ailleurs; arabe en RTL), pays/ville d'affichage, fuseau horaire avec
+  horloge, devise d'affichage Premium (CAD/USD/EUR/GBP/AUD/JPY/CHF/MXN/
+  BRL/INR/KRW, conversion indicative datée, prix de référence
+  14,99 $ CAD, aucun paiement branché), badge Pride arc-en-ciel opt-in
+  (rainbow/bi/trans/queer) qui ne révèle jamais une orientation masquée,
+  barre Pride dans l'interface. Aucune conformité mondiale n'est
+  prétendue : les règles par pays restent à valider avant ouverture.
+- **🔴 Live** : préparé mais **désactivé honnêtement**, aucun faux live.
+  Plan technique/coûts/modération dans `docs/live-video-plan.md`
+  (SFU type LiveKit/Cloudflare Calls, TURN, modération en direct, 18+,
+  nudité, prostitution, chargebacks).
+- **👑 DomVibe** : marque en préparation dans `brand/` (logo SVG original
+  couronne/flamme, palette, maquettes `brand/apercu.html`, textes FR/EN,
+  plan domaine/migration/Play). Aperçu réversible `?brand=domvibe`
+  seulement; **aucun renommage définitif, aucun domaine acheté**,
+  Envies secrètes et enviessecretes.app restent actuels.
