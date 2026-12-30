@@ -978,13 +978,21 @@ function defaultSearchPrefs(){
   };
 }
 const CCBILL_PREMIUM_CONFIG={enabled:false,provider:'CCBill',priceCents:1499,currency:'CAD',periodDays:30,checkoutFunction:'ccbill-checkout'};
+const VEROTEL_PREMIUM_CONFIG={enabled:false,provider:'Verotel',priceCents:1499,currency:'CAD',periodDays:30,checkoutFunction:'verotel-checkout'};
 function isPremiumMember(){return currentSubscription?.is_premium===true;}
-async function startCcbillCheckout(){
-  if(!CCBILL_PREMIUM_CONFIG.enabled||currentSubscription?.payment_enabled!==true){
-    throw new Error('Le paiement CCBill n’est pas encore activé.');
+function providerEnabledInDb(provider){
+  const sub=currentSubscription;
+  if(!sub) return false;
+  if(provider==='verotel') return sub.verotel_enabled===true;
+  if(provider==='ccbill') return (sub.ccbill_enabled??sub.payment_enabled)===true;
+  return false;
+}
+async function startProviderCheckout(config,provider){
+  if(!config.enabled||!providerEnabledInDb(provider)){
+    throw new Error(`Le paiement ${config.provider} n’est pas encore activé.`);
   }
-  const {data,error}=await client.functions.invoke(CCBILL_PREMIUM_CONFIG.checkoutFunction,{body:{}});
-  if(error||!data?.checkout_url) throw new Error('Le paiement CCBill n’est pas encore activé.');
+  const {data,error}=await client.functions.invoke(config.checkoutFunction,{body:{}});
+  if(error||!data?.checkout_url) throw new Error(`Le paiement ${config.provider} n’est pas encore activé.`);
   window.location.assign(data.checkout_url);
 }
 function premiumBadge(profile){
@@ -1018,7 +1026,7 @@ function renderPremium(){
       <li>Demandes d’accès privé affichées en priorité</li></ul></div>
   </div>`;
   if(phase5Available===false){
-    box.innerHTML=`<div class="lockedBox"><strong>Premium pas encore activé.</strong><br>La section est publiée, mais le script phase5.sql doit encore être exécuté dans Supabase. Aucun paiement n’est demandé et aucune carte n’est collectée.</div>${benefits}<button type="button" disabled aria-disabled="true">💳 Paiement CCBill bientôt disponible</button>`;
+    box.innerHTML=`<div class="lockedBox"><strong>Premium pas encore activé.</strong><br>La section est publiée, mais le script phase5.sql doit encore être exécuté dans Supabase. Aucun paiement n’est demandé et aucune carte n’est collectée.</div>${benefits}<button type="button" disabled aria-disabled="true">💳 Paiement Verotel bientôt disponible</button><button type="button" disabled aria-disabled="true">💳 Paiement CCBill bientôt disponible</button>`;
     updateMediaLimitTexts(); return;
   }
   const sub=currentSubscription;
@@ -1028,12 +1036,16 @@ function renderPremium(){
       ?'Activé par l’administration pour les tests. Aucun paiement n’a été pris.'
       :sub.source==='ccbill'&&sub.cancel_at_period_end
         ?'Abonnement CCBill annulé : il ne se renouvellera pas et Premium reste actif jusqu’à la fin de la période payée.'
-        :sub.source==='ccbill'
-          ?'Abonnement CCBill actif.'
-          :'Abonnement actif.';
+        :sub.source==='verotel'&&sub.cancel_at_period_end
+          ?'Abonnement Verotel annulé : il ne se renouvellera pas et Premium reste actif jusqu’à la fin de la période payée.'
+          :sub.source==='ccbill'
+            ?'Abonnement CCBill actif.'
+            :sub.source==='verotel'
+              ?'Abonnement Verotel actif.'
+              :'Abonnement actif.';
     statusHtml=`<p class="status">⭐ Premium actif${sub.current_period_end?` jusqu’au ${escapeHtml(formatDate(sub.current_period_end))}`:''}</p>
       <p class="small">${sourceNote}</p>`;
-  }else if(sub?.subscription_status==='past_due'||sub?.provider_subscription_status==='past_due'){
+  }else if(sub?.subscription_status==='past_due'||sub?.provider_subscription_status==='past_due'||sub?.ccbill_subscription_status==='past_due'||sub?.verotel_subscription_status==='past_due'){
     statusHtml='<p class="status">⚠️ Premium en attente de paiement</p><p class="small">Les avantages Premium sont en pause.</p>';
   }else if(sub?.current_period_end&&['expired','cancelled'].includes(sub.subscription_status)){
     statusHtml=`<p class="small">Statut actuel : <strong>Gratuit</strong>. Ton Premium s’est terminé le ${escapeHtml(formatDate(sub.current_period_end))}.</p>`;
@@ -1041,18 +1053,25 @@ function renderPremium(){
   if(currentProfile?.status&&currentProfile.status!=='approved'){
     statusHtml+='<p class="small">Ton profil doit être approuvé pour utiliser les avantages Premium.</p>';
   }
-  const ccbillReady=CCBILL_PREMIUM_CONFIG.enabled&&sub?.payment_enabled===true;
+  const verotelReady=VEROTEL_PREMIUM_CONFIG.enabled&&providerEnabledInDb('verotel');
+  const ccbillReady=CCBILL_PREMIUM_CONFIG.enabled&&providerEnabledInDb('ccbill');
   box.innerHTML=`${statusHtml}${benefits}
+    <p class="small"><strong>Choisis ton fournisseur de paiement</strong></p>
+    <button type="button" id="verotelPremiumButton" ${verotelReady&&!sub?.is_premium?'':'disabled aria-disabled="true"'}>${sub?.is_premium?'⭐ Premium actif':'💳 Paiement Verotel bientôt disponible'}</button>
     <button type="button" id="ccbillPremiumButton" ${ccbillReady&&!sub?.is_premium?'':'disabled aria-disabled="true"'}>${sub?.is_premium?'⭐ Premium actif':'💳 Paiement CCBill bientôt disponible'}</button>
-    <p class="small">CCBill est préparé pour Premium à 14,99 $ CAD / 30 jours, mais le compte marchand, la configuration et le webhook ne sont pas encore activés. Aucune carte n’est collectée ici et aucun renouvellement automatique n’est actif. La devise, les taxes et les conditions seront confirmées avant l’ouverture des paiements.</p>`;
-  const ccbillButton=$('ccbillPremiumButton');
-  if(ccbillButton&&ccbillReady&&!sub?.is_premium){
-    ccbillButton.onclick=async()=>{
-      ccbillButton.disabled=true;
-      try{await startCcbillCheckout();}
-      catch(error){ccbillButton.disabled=false;alert(error?.message||'Le paiement CCBill n’est pas encore activé.');}
-    };
-  }
+    <p class="small">Verotel et CCBill sont préparés pour Premium à 14,99 $ CAD / 30 jours, mais aucun compte marchand, aucune configuration et aucun webhook ou postback ne sont encore activés. Aucun paiement n’est actif, aucune carte n’est collectée ici et aucun renouvellement automatique n’est actif. La devise, les taxes et les conditions seront confirmées avant l’ouverture des paiements.</p>`;
+  const bindProviderButton=(buttonId,ready,config,provider)=>{
+    const button=$(buttonId);
+    if(button&&ready&&!sub?.is_premium){
+      button.onclick=async()=>{
+        button.disabled=true;
+        try{await startProviderCheckout(config,provider);}
+        catch(error){button.disabled=false;alert(error?.message||`Le paiement ${config.provider} n’est pas encore activé.`);}
+      };
+    }
+  };
+  bindProviderButton('verotelPremiumButton',verotelReady,VEROTEL_PREMIUM_CONFIG,'verotel');
+  bindProviderButton('ccbillPremiumButton',ccbillReady,CCBILL_PREMIUM_CONFIG,'ccbill');
   const note=$('premiumFilterNote');
   if(note) note.textContent=isPremiumMember()
     ? 'Tes filtres Premium sont actifs : ville approximative et envie affichée sur le profil. Les envies privées restent cachées.'

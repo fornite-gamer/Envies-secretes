@@ -13,6 +13,11 @@
 -- Prix préparé : 1499 cents / 30 jours. La devise CAD est une valeur
 -- de configuration à confirmer avec CCBill, ainsi que les taxes
 -- (incluses ou ajoutées), le descripteur bancaire et les remboursements.
+--
+-- Verotel est aussi préparé, désactivé, dans verotel.sql. Ordre :
+-- ccbill.sql d'abord, puis verotel.sql. Si ccbill.sql est réexécuté
+-- après verotel.sql, relancer ensuite verotel.sql pour restaurer les
+-- fonctions multi-fournisseurs et my_subscription() complète.
 
 create extension if not exists pgcrypto;
 
@@ -48,14 +53,14 @@ alter table public.member_subscriptions
   drop constraint if exists member_subscriptions_source_check;
 alter table public.member_subscriptions
   add constraint member_subscriptions_source_check
-  check (source in ('manual', 'payment_provider', 'ccbill'));
+  check (source in ('manual', 'payment_provider', 'ccbill', 'verotel'));
 
 -- Configuration publique non secrète. enabled=false est la protection
 -- principale côté base : même si l'interface était modifiée par erreur,
 -- aucune session de paiement ne peut être créée tant qu'un administrateur
 -- n'a pas terminé l'activation documentée.
 create table if not exists public.payment_provider_config (
-  provider text primary key check (provider = 'ccbill'),
+  provider text primary key check (provider in ('ccbill', 'verotel')),
   enabled boolean not null default false,
   price_cents integer not null default 1499 check (price_cents = 1499),
   currency text not null default 'CAD' check (currency ~ '^[A-Z]{3}$'),
@@ -80,7 +85,7 @@ on conflict (provider) do update set
 create table if not exists public.payment_checkout_sessions (
   id uuid primary key default gen_random_uuid(),
   member_id uuid not null references public.member_profiles(id) on delete cascade,
-  provider text not null default 'ccbill' check (provider = 'ccbill'),
+  provider text not null default 'ccbill' check (provider in ('ccbill', 'verotel')),
   status text not null default 'pending'
     check (status in ('pending', 'completed', 'failed', 'expired', 'cancelled')),
   price_cents integer not null default 1499 check (price_cents = 1499),
@@ -110,7 +115,7 @@ create index if not exists payment_checkout_sessions_status_idx
 create table if not exists public.payment_subscriptions (
   id uuid primary key default gen_random_uuid(),
   member_id uuid not null references public.member_profiles(id) on delete cascade,
-  provider text not null default 'ccbill' check (provider = 'ccbill'),
+  provider text not null default 'ccbill' check (provider in ('ccbill', 'verotel')),
   provider_subscription_id text not null,
   checkout_session_id uuid references public.payment_checkout_sessions(id) on delete set null,
   status text not null default 'active'
@@ -130,7 +135,7 @@ create table if not exists public.payment_subscriptions (
   preserved_entitlement_source text
     check (
       preserved_entitlement_source is null
-      or preserved_entitlement_source in ('manual', 'payment_provider')
+      or preserved_entitlement_source in ('manual', 'payment_provider', 'ccbill', 'verotel')
     ),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -152,7 +157,7 @@ create table if not exists public.payment_transactions (
   member_id uuid references public.member_profiles(id) on delete set null,
   payment_subscription_id uuid references public.payment_subscriptions(id) on delete set null,
   checkout_session_id uuid references public.payment_checkout_sessions(id) on delete set null,
-  provider text not null default 'ccbill' check (provider = 'ccbill'),
+  provider text not null default 'ccbill' check (provider in ('ccbill', 'verotel')),
   provider_transaction_id text,
   provider_subscription_id text,
   transaction_type text not null
@@ -179,7 +184,7 @@ create index if not exists payment_transactions_member_idx
 -- informations personnelles de facturation.
 create table if not exists public.payment_webhook_events (
   id uuid primary key default gen_random_uuid(),
-  provider text not null default 'ccbill' check (provider = 'ccbill'),
+  provider text not null default 'ccbill' check (provider in ('ccbill', 'verotel')),
   event_key text not null,
   event_type text not null,
   provider_subscription_id text,

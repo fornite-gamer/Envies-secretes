@@ -1,12 +1,20 @@
-# DomVibe — Edge Functions préparées, paiement CCBill désactivé.
+# DomVibe — Edge Functions préparées, paiements CCBill et Verotel désactivés.
 # verify_jwt=false ne veut pas dire public sans contrôle :
-# - ccbill-checkout valide le JWT membre dans le code;
+# - ccbill-checkout et verotel-checkout valident le JWT membre dans le code;
 # - ccbill-webhook valide un secret serveur, le compte CCBill et les
-#   champs métier avant tout appel SQL.
+#   champs métier avant tout appel SQL;
+# - verotel-postback valide la signature FlexPay SHA-256, le shopID et
+#   les champs métier avant tout appel SQL.
 # Ne jamais écrire de secret dans ce fichier.
 
 [functions.ccbill-checkout]
 verify_jwt = false
 
 [functions.ccbill-webhook]
+verify_jwt = false
+
+[functions.verotel-checkout]
+verify_jwt = false
+
+[functions.verotel-postback]
 verify_jwt = false

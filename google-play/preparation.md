@@ -311,4 +311,4 @@ attendant.
   services sexuels.
 
 
-> CCBill est préparé seulement pour le site web et reste désactivé. Il ne doit pas être utilisé comme paiement externe dans l'application Android; Premium vendu dans Android utilisera Google Play Billing.
+> Verotel et CCBill sont préparés seulement pour le site web et restent désactivés. Ils ne doivent pas être utilisés comme paiement externe dans l'application Android; Premium vendu dans Android utilisera Google Play Billing.
