@@ -1176,6 +1176,7 @@ returns table (
 )
 language plpgsql security definer set search_path = ''
 as $$
+#variable_conflict use_column
 declare v_uid uuid := public.require_approved_member();
 begin
   insert into public.member_badges as badge (member_id, challenge_code)
@@ -1183,7 +1184,7 @@ begin
   from public.domvibe_challenges as challenge
   where challenge.active
     and public.domvibe_challenge_done(v_uid, challenge.code)
-  on conflict (member_id, challenge_code) do nothing;
+  on conflict do nothing;
 
   return query
   select challenge.code, challenge.icon, challenge.title_fr,
@@ -1234,6 +1235,7 @@ returns table (
 )
 language plpgsql stable security definer set search_path = ''
 as $$
+#variable_conflict use_column
 declare v_uid uuid := public.require_approved_member();
 begin
   return query

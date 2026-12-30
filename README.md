@@ -48,7 +48,8 @@ Exécuter les scripts dans l’ordre dans le SQL Editor du projet Supabase sépa
 19. `supabase/phase11-international-pride.sql` (pays/ville/fuseau/devise d'affichage et badge Pride opt-in; résultat attendu : « Envies secretes phase 11 international pride prete »)
 20. `supabase/position-profil.sql` (préférences DomVibe Top/Versatile/Bottom, Dom/Soumis/Switch et Safe/Bareback/Les deux; résultat attendu : « DomVibe preferences profil pretes »)
 21. `supabase/phase12-differenciation-domvibe.sql` (compatibilité Dom/Soumis %, sécurité limites/mot de sécurité/check-in/consentement, soirées VIP modérées, défis/badges non explicites; résultat attendu : « DomVibe phase 12 differenciation prete »)
-22. `supabase/verification.sql` à nouveau, après les phases 7 à 12 et les préférences DomVibe
+22. `supabase/correction-defis-badges.sql` (corrige l’ambiguïté PL/pgSQL `challenge_code` 42702 qui bloquait l’onglet Défis; idempotent, à exécuter après la phase 12 sur une installation existante; résultat attendu : « DomVibe correction defis prete »)
+23. `supabase/verification.sql` à nouveau, après les phases 7 à 12 et les préférences DomVibe
 
 La phase 2 ajoute la découverte, les J’aime, les matchs, les blocages et les médias. Les nouvelles photos et vidéos restent en attente jusqu’à leur approbation par l’administration ou la modération.
 
