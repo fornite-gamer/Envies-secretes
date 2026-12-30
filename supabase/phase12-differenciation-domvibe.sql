@@ -111,7 +111,9 @@ create table if not exists public.domvibe_events (
     check (char_length(exact_address) <= 240),
   starts_at timestamptz not null,
   ends_at timestamptz not null,
-  capacity integer not null default 30 check (capacity between 2 and 500),
+  capacity integer not null default 30
+    constraint domvibe_events_capacity_range
+    check (capacity between 2 and 500),
   rules_text text not null default ''
     check (char_length(rules_text) <= 800),
   status text not null default 'pending'

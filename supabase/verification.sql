@@ -719,9 +719,6 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Latitude approximative bornée', 'member_search_profiles', '(approx_lat\s*>=\s*\(?''?41(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?approx_lat\s*<=\s*\(?''?84(\.0+)?''?\)?(::numeric)?|approx_lat\s+between\s+\(?''?41(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?''?84(\.0+)?''?\)?(::numeric)?\)?)', ''),
     ('Longitude approximative bornée', 'member_search_profiles', '(approx_lng\s*>=\s*\(?''?-142(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?approx_lng\s*<=\s*\(?''?-52(\.0+)?''?\)?(::numeric)?|approx_lng\s+between\s+\(?''?-142(\.0+)?''?\)?(::numeric)?\)?\s+and\s+\(?''?-52(\.0+)?''?\)?(::numeric)?\)?)', ''),
     ('Coordonnées arrondies à 1 décimale', 'member_search_profiles', 'round\(\s*approx_lat\s*,\s*1\s*\)', 'round\(\s*approx_lng\s*,\s*1\s*\)'),
-    ('Latitude précise bornée', 'member_precise_locations', '(precise_lat\s*>=\s*\(?''?-90''?\)?(::numeric)?\)*\s+and\s+\(?precise_lat\s*<=\s*\(?''?90''?\)?(::numeric)?\)*|precise_lat\s+between\s+\(?''?-90''?\)?(::numeric)?\)*\s+and\s+\(?''?90''?\)?(::numeric)?\)*)', ''),
-    ('Longitude précise bornée', 'member_precise_locations', '(precise_lng\s*>=\s*\(?''?-180''?\)?(::numeric)?\)*\s+and\s+\(?precise_lng\s*<=\s*\(?''?180''?\)?(::numeric)?\)*|precise_lng\s+between\s+\(?''?-180''?\)?(::numeric)?\)*\s+and\s+\(?''?180''?\)?(::numeric)?\)*)', ''),
-    ('Précision GPS bornée', 'member_precise_locations', '(accuracy_m\s*>=\s*\(?''?0''?\)?(::numeric)?\)*\s+and\s+\(?accuracy_m\s*<=\s*\(?''?1000''?\)?(::numeric)?\)*|accuracy_m\s+between\s+\(?''?0''?\)?(::numeric)?\)*\s+and\s+\(?''?1000''?\)?(::numeric)?\)*)', ''),
     ('Position précise seulement avec consentement', 'member_precise_locations', 'enabled', 'precise_lat is not null'),
     ('Expiration position précise 1 heure maximum', 'member_precise_locations', 'expires_at > shared_at', 'expires_at <= \(?shared_at \+ ''01:00:00''::interval\)?'),
     ('Position DomVibe permise', 'member_position_preferences', 'top.*versatile.*bottom', ''),
@@ -733,7 +730,6 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Statuts des check-ins', 'safety_checkins', 'planned.*active.*completed.*cancelled', ''),
     ('Check-in partagé exige un match', 'safety_checkins', 'share_with_match', 'match_id is not null'),
     ('Statuts des soirées VIP', 'domvibe_events', 'pending.*approved.*rejected.*hidden.*cancelled', ''),
-    ('Capacité des soirées bornée', 'domvibe_events', 'capacity\s+between\s+2\s+and\s+500', ''),
     ('Statuts des inscriptions aux soirées', 'domvibe_event_rsvps', 'pending.*approved.*rejected.*going.*cancelled', ''),
     ('Raisons de signalement de soirée', 'domvibe_event_reports', 'prostitution-escorte', 'faux-profil')
 ),
@@ -765,6 +761,71 @@ constraint_checks as (
     )) then 'Présente sur public.' || e.table_name
     else 'Introuvable ou différente sur public.' || e.table_name end as detail
   from expected_constraints e
+),
+expected_range_constraints(label, table_name, column_name, constraint_name, low_value, high_value) as (
+  values
+    ('Latitude précise bornée', 'member_precise_locations', 'precise_lat', 'member_precise_locations_precise_lat_range', '-90', '90'),
+    ('Longitude précise bornée', 'member_precise_locations', 'precise_lng', 'member_precise_locations_precise_lng_range', '-180', '180'),
+    ('Précision GPS bornée', 'member_precise_locations', 'accuracy_m', 'member_precise_locations_accuracy_m_range', '0', '1000'),
+    ('Capacité des soirées bornée', 'domvibe_events', 'capacity', 'domvibe_events_capacity_range', '2', '500')
+),
+range_constraint_checks as (
+  select
+    430 + row_number() over (order by e.label) as ord,
+    'Contrainte : ' || e.label as verification,
+    case when exists (
+      select 1
+      from pg_catalog.pg_constraint c
+      join pg_catalog.pg_attribute a
+        on a.attrelid = c.conrelid
+       and a.attname = e.column_name
+       and a.attnum = any (c.conkey)
+      where c.conrelid = to_regclass('public.' || e.table_name)
+        and c.contype = 'c'
+        and c.convalidated
+        and (
+          -- Forme canonique attendue après correction/installation neuve.
+          c.conname = e.constraint_name
+          -- Repli robuste pour une contrainte équivalente sans nom :
+          -- pg_get_constraintdef() développe BETWEEN en >= / <= et peut
+          -- ajouter parenthèses, apostrophes et casts numeric/integer.
+          -- On normalise donc la définition avant de comparer colonne+bornes.
+          or regexp_replace(
+               regexp_replace(lower(pg_get_constraintdef(c.oid)), '::(numeric|integer|bigint|smallint|double precision|real)(\([0-9, ]+\))?', '', 'g'),
+               '[\s()''"]', '', 'g'
+             ) ~ (
+               '(^|check|or|and|[^a-z0-9_])' || e.column_name ||
+               '(>=' || e.low_value || '(\.0+)?and' || e.column_name || '<=' || e.high_value || '(\.0+)?' ||
+               '|between' || e.low_value || '(\.0+)?and' || e.high_value || '(\.0+)?)([^0-9.]|$)'
+             )
+        )
+    ) then '✅ OK' else '❌ MANQUANT' end as statut,
+    case when exists (
+      select 1
+      from pg_catalog.pg_constraint c
+      join pg_catalog.pg_attribute a
+        on a.attrelid = c.conrelid
+       and a.attname = e.column_name
+       and a.attnum = any (c.conkey)
+      where c.conrelid = to_regclass('public.' || e.table_name)
+        and c.contype = 'c'
+        and c.convalidated
+        and (
+          c.conname = e.constraint_name
+          or regexp_replace(
+               regexp_replace(lower(pg_get_constraintdef(c.oid)), '::(numeric|integer|bigint|smallint|double precision|real)(\([0-9, ]+\))?', '', 'g'),
+               '[\s()''"]', '', 'g'
+             ) ~ (
+               '(^|check|or|and|[^a-z0-9_])' || e.column_name ||
+               '(>=' || e.low_value || '(\.0+)?and' || e.column_name || '<=' || e.high_value || '(\.0+)?' ||
+               '|between' || e.low_value || '(\.0+)?and' || e.high_value || '(\.0+)?)([^0-9.]|$)'
+             )
+        )
+    ) then 'Présente sur public.' || e.table_name || '.' || e.column_name ||
+           ' (' || e.low_value || ' à ' || e.high_value || ')'
+    else 'Introuvable sur public.' || e.table_name || '.' || e.column_name ||
+         '; exécuter correction-contraintes-bornes.sql' end as detail
+  from expected_range_constraints e
 ),
 precise_privacy_check as (
   select
@@ -820,6 +881,7 @@ all_checks as (
   union all select ord, verification, statut, detail from swipe_check
   union all select ord, verification, statut, detail from precise_privacy_check
   union all select ord, verification, statut, detail from constraint_checks
+  union all select ord, verification, statut, detail from range_constraint_checks
 ),
 summary as (
   select
