@@ -1,6 +1,6 @@
 -- Envies secrètes — Vérification Supabase en lecture seule
 -- À exécuter dans une nouvelle requête du SQL Editor du projet
--- Envies-secretes, après les phases 1 à 12, la distance exacte, les préférences DomVibe et les scripts correctifs.
+-- Envies-secretes, après les phases 1 à 12, la distance exacte, les préférences DomVibe, la préparation CCBill désactivée et les scripts correctifs.
 --
 -- IMPORTANT : ce script vérifie les objets réellement installés dans la
 -- base (tables, colonnes, fonctions, protections et droits). Il ne peut pas
@@ -50,7 +50,12 @@ with expected_tables(ord, table_name, label) as (
     (33, 'domvibe_challenges', 'Défis DomVibe'),
     (34, 'member_badges', 'Badges des membres'),
     (35, 'member_badge_visibility', 'Visibilité des badges'),
-    (36, 'member_challenge_rewards', 'Récompense défis VIP 7 jours')
+    (36, 'member_challenge_rewards', 'Récompense défis VIP 7 jours'),
+    (37, 'payment_provider_config', 'Configuration CCBill désactivée'),
+    (38, 'payment_checkout_sessions', 'Sessions de paiement CCBill'),
+    (39, 'payment_subscriptions', 'Abonnements CCBill'),
+    (40, 'payment_transactions', 'Transactions CCBill'),
+    (41, 'payment_webhook_events', 'Webhooks CCBill idempotents')
 ),
 table_checks as (
   select
@@ -270,7 +275,35 @@ expected_columns(table_name, column_name) as (
     ('member_challenge_rewards', 'premium_starts_at'),
     ('member_challenge_rewards', 'premium_ends_at'),
     ('member_challenge_rewards', 'challenge_count'),
-    ('member_challenge_rewards', 'total_points')
+    ('member_challenge_rewards', 'total_points'),
+    ('payment_provider_config', 'provider'),
+    ('payment_provider_config', 'enabled'),
+    ('payment_provider_config', 'price_cents'),
+    ('payment_provider_config', 'currency'),
+    ('payment_provider_config', 'period_days'),
+    ('payment_checkout_sessions', 'id'),
+    ('payment_checkout_sessions', 'member_id'),
+    ('payment_checkout_sessions', 'status'),
+    ('payment_checkout_sessions', 'price_cents'),
+    ('payment_checkout_sessions', 'currency'),
+    ('payment_checkout_sessions', 'expires_at'),
+    ('payment_subscriptions', 'member_id'),
+    ('payment_subscriptions', 'provider_subscription_id'),
+    ('payment_subscriptions', 'status'),
+    ('payment_subscriptions', 'current_period_end'),
+    ('payment_subscriptions', 'cancel_at_period_end'),
+    ('payment_subscriptions', 'preserved_entitlement_end'),
+    ('payment_transactions', 'member_id'),
+    ('payment_transactions', 'provider_transaction_id'),
+    ('payment_transactions', 'transaction_type'),
+    ('payment_transactions', 'status'),
+    ('payment_transactions', 'amount_cents'),
+    ('payment_transactions', 'currency'),
+    ('payment_webhook_events', 'event_key'),
+    ('payment_webhook_events', 'event_type'),
+    ('payment_webhook_events', 'payload_hash'),
+    ('payment_webhook_events', 'processing_status'),
+    ('payment_webhook_events', 'received_at')
 ),
 column_checks as (
   select
@@ -303,7 +336,7 @@ default_checks as (
     'Valeurs par défaut sensibles' as verification,
     case when count(*) filter (where not ok) = 0 then '✅ OK' else '⚠️ À VÉRIFIER' end as statut,
     case when count(*) filter (where not ok) = 0
-      then 'Profil en attente/membre, privé et distance exacte désactivés, Premium 1499, recherche 18-99 et rayon 50'
+      then 'Profil en attente/membre, privé, distance exacte et CCBill désactivés, Premium 1499, recherche 18-99 et rayon 50'
       else 'À revoir : ' || string_agg(label, ', ' order by label) filter (where not ok)
     end as detail
   from (
@@ -355,6 +388,18 @@ default_checks as (
           and d.adnum = (select attnum from pg_catalog.pg_attribute
             where attrelid = to_regclass('public.member_precise_locations') and attname = 'enabled')), '')
         like '%false%'
+    union all select 'CCBill désactivé par défaut',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.payment_provider_config')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.payment_provider_config') and attname = 'enabled')), '')
+        like '%false%'
+    union all select 'prix CCBill préparé',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.payment_provider_config')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.payment_provider_config') and attname = 'price_cents')), '')
+        like '%1499%'
     union all select 'rayon par défaut',
       coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
         where d.adrelid = to_regclass('public.member_search_profiles')
@@ -501,7 +546,11 @@ expected_functions(category, signature, security_definer_expected) as (
     ('Fonctions internes', 'public.domvibe_blocked_between(uuid,uuid)', true),
     ('Fonctions internes', 'public.domvibe_has_approved_public_photo(uuid)', true),
     ('Fonctions internes', 'public.domvibe_challenge_done(uuid,text)', true),
-    ('Fonctions internes', 'public.grant_domvibe_challenge_reward(uuid)', true)
+    ('Fonctions internes', 'public.grant_domvibe_challenge_reward(uuid)', true),
+    ('RPC membres', 'public.ccbill_payment_status()', true),
+    ('RPC Admin', 'public.admin_list_ccbill_payments(integer)', true),
+    ('Fonctions internes', 'public.create_ccbill_checkout_session(uuid)', true),
+    ('Fonctions internes', 'public.apply_ccbill_webhook_event(text,text,text,timestamptz,uuid,text,text,integer,text,timestamptz,timestamptz)', true)
 ),
 function_rows as (
   select
@@ -743,7 +792,14 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Statuts des inscriptions aux soirées', 'domvibe_event_rsvps', 'pending.*approved.*rejected.*going.*cancelled', ''),
     ('Raisons de signalement de soirée', 'domvibe_event_reports', 'prostitution-escorte', 'faux-profil'),
     ('Récompense défis unique cycle 1', 'member_challenge_rewards', 'all_challenges_vip_7d', 'cycle\s*=\s*\(?1\)?'),
-    ('Récompense défis dates ordonnées', 'member_challenge_rewards', 'premium_ends_at\s*>\s*premium_starts_at', '')
+    ('Récompense défis dates ordonnées', 'member_challenge_rewards', 'premium_ends_at\s*>\s*premium_starts_at', ''),
+    ('Source Premium CCBill permise', 'member_subscriptions', 'manual.*payment_provider.*ccbill', ''),
+    ('CCBill prix préparé 1499', 'payment_provider_config', 'price_cents\s*=\s*\(?1499\)?', ''),
+    ('CCBill période préparée 30 jours', 'payment_provider_config', 'period_days\s*=\s*\(?30\)?', ''),
+    ('Statuts sessions CCBill', 'payment_checkout_sessions', 'pending.*completed.*failed.*expired.*cancelled', ''),
+    ('Statuts abonnements CCBill', 'payment_subscriptions', 'active.*cancelled.*expired.*past_due.*refunded.*chargeback.*voided.*returned', ''),
+    ('Types transactions CCBill', 'payment_transactions', 'sale.*renewal.*renewal_failure.*refund.*chargeback.*void.*return', ''),
+    ('Empreinte webhook CCBill SHA-256', 'payment_webhook_events', 'payload_hash', '0-9a-f')
 ),
 constraint_checks as (
   select

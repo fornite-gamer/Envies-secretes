@@ -309,3 +309,6 @@ attendant.
   événements et adresse exacte d’événement réservée aux invités approuvés,
   badges masqués par défaut; tous les défis terminés = 1 semaine VIP/Premium gratuite unique. Aucune prostitution ni paiement pour
   services sexuels.
+
+
+> CCBill est préparé seulement pour le site web et reste désactivé. Il ne doit pas être utilisé comme paiement externe dans l'application Android; Premium vendu dans Android utilisera Google Play Billing.

@@ -1,0 +1,12 @@
+# DomVibe — Edge Functions préparées, paiement CCBill désactivé.
+# verify_jwt=false ne veut pas dire public sans contrôle :
+# - ccbill-checkout valide le JWT membre dans le code;
+# - ccbill-webhook valide un secret serveur, le compte CCBill et les
+#   champs métier avant tout appel SQL.
+# Ne jamais écrire de secret dans ce fichier.
+
+[functions.ccbill-checkout]
+verify_jwt = false
+
+[functions.ccbill-webhook]
+verify_jwt = false
