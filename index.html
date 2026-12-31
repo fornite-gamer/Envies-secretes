@@ -129,12 +129,47 @@ button:disabled{opacity:.55;cursor:wait}
 .legalLinks{text-align:center;margin:22px 0 6px;line-height:1.9}.legalLinks a{color:#ff8a5c;font-weight:700}
 .deletionBox{border:2px solid #ff2a2a;background:linear-gradient(160deg,#351116,#17171b 62%);border-radius:16px;padding:16px;margin:22px 0}
 .deletionBox h3{margin:0 0 8px}.storagePaths{background:#111;border:1px solid #555;border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+
+/* DomVibe social large — deux mecs, noir/rouge/or, moins de scroll */
+body{background:radial-gradient(circle at 12% 0,#7a071288,transparent 38%),radial-gradient(circle at 92% 8%,#f5c54233,transparent 34%),#050203}
+main{max-width:1280px;padding:14px 18px calc(118px + env(safe-area-inset-bottom))}
+.domvibeHero{position:relative;overflow:hidden;border:2px solid #f5c54288;border-radius:28px;min-height:230px;margin:8px 0 14px;background:#120006;box-shadow:0 24px 60px #000c,0 0 38px #ff2d5533}
+.domvibeHero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:brightness(1.12) saturate(1.08)}
+.domvibeHero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#000d 0%,#0008 34%,transparent 68%),linear-gradient(180deg,transparent 55%,#000c)}
+.domvibeHeroCopy{position:relative;z-index:2;max-width:620px;padding:26px}
+.domvibeHeroCopy h1{text-align:left;font-size:clamp(42px,7vw,76px);margin:0;line-height:.92;text-shadow:0 4px 28px #000}
+.domvibeHeroCopy h1 span{color:#f5c542}
+.domvibeHeroCopy .slogan{text-align:left;font-size:clamp(18px,3vw,27px);font-weight:900;color:#fff;margin:8px 0}
+.heroRules{display:flex;gap:7px;flex-wrap:wrap}.heroRules span{border:1px solid #f5c54299;background:#000b;border-radius:999px;padding:6px 10px;font-weight:900;font-size:13px}
+.card{border-color:#f5c54266;background:linear-gradient(160deg,#1a050bd9,#090407e8);backdrop-filter:blur(10px)}
+#discoveryCard{padding:16px}.discoveryTop{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.storyStrip{display:flex;gap:14px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}.storyStrip::-webkit-scrollbar{display:none}
+.storyTop{flex:0 0 auto;width:82px;text-align:center;font-size:12px;font-weight:900}.storyTop .ring{width:68px;height:68px;margin:auto;border-radius:50%;padding:3px;background:conic-gradient(#ff2d55,#f5c542,#2b000d,#ff2d55);box-shadow:0 0 18px #ff2d5566}.storyTop .ring>*{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#21030d;font-size:27px}
+.quickBar{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.quickBar::-webkit-scrollbar{display:none}
+.quickChip{flex:0 0 auto;width:auto;margin:0;padding:11px 15px;border-radius:999px;background:#160812;border:1px solid #ffffff44;font-size:15px}.quickChip.active{background:linear-gradient(90deg,#d80032,#8f0023);border-color:#f5c542;box-shadow:0 0 18px #ff2d5555}.quickChip.gold{border-color:#f5c542;color:#f5c542}
+.discoveryTools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.discoveryTools button{margin:0}
+details.socialFilters{border:1px solid #f5c54255;border-radius:18px;padding:12px 14px;margin:10px 0;background:#12000699}details.socialFilters>summary{cursor:pointer;font-weight:1000;font-size:18px;color:#f5c542}
+.candidate{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(300px,.85fr);gap:0;padding:0;overflow:hidden;border:2px solid #f5c54288;border-radius:28px;background:#120006;box-shadow:0 24px 60px #000c}
+.candidateMedia{position:relative;min-height:560px;background:#21030d}.candidatePhoto{height:100%;max-height:none;border-radius:0;object-position:center}.candidateAvatar{height:100%;min-height:560px;border-radius:0}
+.candidateBody{padding:22px;align-self:center}.candidateName{font-size:clamp(30px,4vw,46px);margin-top:0}.candidate .swipeActions{grid-template-columns:1fr auto 1fr;align-items:center}.candidate .swipeActions button{margin-top:10px;min-height:58px}.superLikeButton{width:64px;height:64px;border-radius:50%;background:#1c1000;border:2px solid #f5c542;color:#f5c542;font-size:28px}
+.verifiedBadge,.boostBadge,.incognitoBadge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:13px;font-weight:900;vertical-align:middle}.verifiedBadge{background:#073b2a;border:1px solid #2ecc71;color:#b8ffd2}.boostBadge{background:#3a2400;border:1px solid #f5c542;color:#f5c542}.incognitoBadge{background:#111;border:1px solid #aaa;color:#fff}
+.socialGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.socialTile{border:1px solid #f5c54255;background:#160812;border-radius:18px;padding:15px}.socialTile h3{margin-top:0}.socialTile button{margin-top:10px}
+#appNav{width:min(1120px,calc(100% - 12px));border-color:#f5c54288;background:#0b0708e8}#appNav button.active{background:linear-gradient(90deg,#d80032,#8f0023);border:1px solid #f5c542}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}#profileCard .profileSearchSection .grid{grid-template-columns:repeat(4,1fr)}.premiumGrid{grid-template-columns:1fr 1fr}.adminStats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:820px){main{padding:10px 10px calc(112px + env(safe-area-inset-bottom))}.domvibeHero{min-height:205px}.domvibeHeroCopy{padding:20px;max-width:78%}.candidate{grid-template-columns:1fr}.candidateMedia{min-height:360px;max-height:52vh}.candidatePhoto{height:52vh}.candidateAvatar{min-height:360px}.candidateBody{padding:16px}.socialGrid{grid-template-columns:1fr}.discoveryTools{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.domvibeHeroCopy{max-width:88%}.heroRules span{font-size:11px;padding:5px 7px}.candidateMedia{min-height:320px}.candidateAvatar{min-height:320px}.discoveryTools{grid-template-columns:1fr}.candidate .swipeActions{grid-template-columns:1fr 56px 1fr}.superLikeButton{width:56px;height:56px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Dom<span>Vibe</span></h1>
-<p class="slogan">Domine la vibe, entre mecs consentants</p>
+<header class="domvibeHero">
+<img src="brand/domvibe-fond.svg" alt="Les deux mecs DomVibe, fond noir rouge et or avec couronne et flammes">
+<div class="domvibeHeroCopy">
+<h1>Dom<span>Vibe</span> 👑</h1>
+<p class="slogan">Domine la vibe, entre adultes consentants</p>
+<div class="heroRules"><span>18+</span><span>Consentement</span><span>Limites respectées</span><span>Mot de sécurité</span><span>🚫 Aucune prostitution</span></div>
+</div>
+</header>
 <div aria-hidden="true" style="height:6px;border-radius:99px;background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#008026,#244ee0,#732982);margin:10px 0"></div>
 
 <section class="noProstitutionRule" aria-label="Règle importante : aucune prostitution ne sera acceptée">
@@ -169,7 +204,28 @@ button:disabled{opacity:.55;cursor:wait}
 
 
 <section id="discoveryCard" data-nosnippet class="card hidden">
-<div class="sectionHead"><h2>🔥 Découverte</h2><button id="refreshDiscovery" class="secondary" type="button">Actualiser</button></div>
+<div class="discoveryTop"><div><h2 style="margin:0">🔥 Découverte</h2><p class="small" style="margin:4px 0">Profils modérés • identité affichée seulement avec accord • aucun courriel partagé</p></div><button id="refreshDiscovery" class="secondary" type="button" style="width:auto;margin:0">Actualiser</button></div>
+<div id="discoveryStories" class="storyStrip" aria-label="Stories approuvées"><div class="storyTop"><div class="ring"><div>👑</div></div><div>DomVibe</div></div></div>
+<div class="quickBar" id="roleQuickBar" aria-label="Rôle recherché">
+<button type="button" class="quickChip active" data-role-quick="all">Tous les rôles</button>
+<button type="button" class="quickChip" data-role-quick="dom">👑 Maître / Dom</button>
+<button type="button" class="quickChip" data-role-quick="soumis">⛓️ Soumis</button>
+<button type="button" class="quickChip" data-role-quick="switch">🔥 Switch</button>
+</div>
+<div class="quickBar" id="identityQuickBar" aria-label="Identité recherchée">
+<button type="button" class="quickChip active" data-identity-quick="all">Tous</button>
+<button type="button" class="quickChip" data-identity-quick="homme">♂ Hommes sexy</button>
+<button type="button" class="quickChip" data-identity-quick="femme-trans">⚧ Femmes trans</button>
+<button type="button" class="quickChip" data-identity-quick="non-binaire">Non-binaires</button>
+<button type="button" class="quickChip" data-identity-quick="queer">Queer</button>
+<button type="button" class="quickChip gold" id="exploreCityQuick">🌍 Explorer une ville</button>
+</div>
+<div class="discoveryTools">
+<button type="button" class="secondary hidden" id="undoPassButton">↩️ Annuler mon dernier Passer</button>
+<button type="button" class="secondary" id="boostQuickButton">🚀 Boost du trône</button>
+</div>
+<details class="socialFilters" id="discoveryFilters">
+<summary>🔎 Filtres et recherche</summary>
 <label class="filterBox"><input id="sameDesiresFilter" type="checkbox"><span><strong>🔥 Mêmes envies</strong><span class="small">Montre seulement les profils qui affichent leurs envies et en partagent au moins une avec toi, pour protéger les envies privées.</span></span></label>
 <div class="searchBox" id="memberSearchBox">
 <strong>🔎 Recherche des membres</strong>
@@ -203,6 +259,7 @@ button:disabled{opacity:.55;cursor:wait}
 <select id="premiumDesireFilter"><option value="">Toutes les envies affichées</option></select>
 <div class="filterActions"><button id="applyPremiumFilters" type="button">⭐ Appliquer les filtres</button><button id="clearPremiumFilters" type="button" class="secondary">Effacer</button></div>
 </div>
+</details>
 <button type="button" class="premiumBanner" data-open-premium>⭐ Premium 14,99 $/mois — J’aime illimités et voir qui t’a aimé</button>
 <div id="discoveryMsg" class="msg"></div>
 <div id="discoveryContent"></div>
@@ -213,6 +270,7 @@ button:disabled{opacity:.55;cursor:wait}
 <p class="small">Un match existe seulement si vous vous êtes aimés tous les deux. Ses envies et ses limites deviennent alors visibles. Ses photos et vidéos privées approuvées se débloquent seulement si le propriétaire a activé le choix correspondant : après un match, ou sans match après acceptation d’une demande d’accès privé.</p>
 <div id="matchesMsg" class="msg"></div>
 <div class="subSection"><h3>❤️ Qui m’a aimé</h3><div id="whoLikedContent"><p class="small">Chargement…</p></div></div>
+<div class="subSection"><h3>👀 Visiteurs de mon profil</h3><p class="small">Premium voit les visiteurs approuvés. Le mode discret ne laisse pas de visite. Aucun courriel n’est montré.</p><div id="profileVisitorsContent"><p class="small">Chargement…</p></div></div>
 <button type="button" class="premiumBanner" data-open-premium>⭐ Voir Premium — 14,99 $/mois</button>
 <div class="subSection"><h3>🔒 Demandes d’accès privé</h3><p class="small">Ces membres demandent à voir tes photos et vidéos privées approuvées. Rien ne se débloque avant ton acceptation, et tu peux retirer l’accès en tout temps.</p><div id="privateRequestsContent"></div></div>
 <div class="subSection"><h3>🔓 Accès privés débloqués</h3><p class="small">Albums privés approuvés que le propriétaire t’a permis de voir, même sans match.</p><div id="privateAlbumsContent"></div></div>
@@ -342,6 +400,16 @@ button:disabled{opacity:.55;cursor:wait}
 </form>
 
 
+<div class="photoSection" id="socialSettingsSection">
+<h3>👑 Mon pouvoir DomVibe</h3>
+<div class="socialGrid">
+<div class="socialTile"><h3>🕶️ Mode discret / incognito</h3><p class="small">Quand il est actif, tu disparais de Découverte et tu ne laisses pas de visite. Tes matchs et conversations existants restent.</p><label class="check"><input id="incognitoEnabled" type="checkbox"> Activer le mode discret</label></div>
+<div class="socialTile"><h3>✓ Photo vérifiée</h3><p class="small" id="photoVerifiedStatus">Le badge apparaît quand au moins une photo publique avec visage clair est approuvée par la modération.</p></div>
+<div class="socialTile"><h3>🌍 Explorer une ville</h3><p class="small">Ville approximative seulement. Aucune adresse exacte.</p><input id="exploreCity" maxlength="60" placeholder="Ex. Montréal"><button type="button" class="secondary" id="saveExploreCity">Explorer cette ville</button><button type="button" class="secondary" id="clearExploreCity">Revenir près de moi</button></div>
+<div class="socialTile"><h3>🚀 Boost du trône</h3><p class="small" id="boostStatus">Premium : profil mis en avant pendant 30 minutes, une fois par 24 heures.</p><button type="button" id="activateBoostButton">🚀 Activer mon Boost</button></div>
+</div>
+<div id="socialSettingsMsg" class="msg"></div>
+</div>
 <div class="premiumBox" id="premiumSection">
 <h3>⭐ Membre Premium</h3>
 <div id="premiumContent"><p class="small">Chargement de ton statut Premium…</p></div>
@@ -475,6 +543,9 @@ let currentUser=null;
 let currentProfile=null;
 let currentView='discovery';
 let discoveryQueue=[];
+let lastPassedCandidate=null;
+let socialSettings={incognito:false,explore_city:null,boost_until:null,boost_available_at:null};
+let phase13Available=null;
 let discoveryLoaded=false;
 let matchesLoaded=false;
 let matchesLoading=null;
@@ -515,9 +586,17 @@ const mediaStatusLabels={pending:'⏳ En attente de modération',approved:'✅ A
 const profileStatusLabels={pending:'⏳ En attente',approved:'✅ Approuvé',rejected:'❌ Refusé',suspended:'🚫 Suspendu'};
 const roleLabels={member:'Membre',moderator:'🛡️ Modérateur',admin:'👑 Administrateur',system:'Système'};
 const identityOptions=[
-  {value:'gay',label:'Gay'},{value:'bi',label:'Bi'},{value:'trans',label:'Trans'},
+  {value:'homme',label:'♂ Homme'},{value:'femme-trans',label:'⚧ Femme trans'},
+  {value:'non-binaire',label:'Non-binaire'},{value:'gay',label:'Gay'},
+  {value:'bi',label:'Bi'},{value:'trans',label:'Trans'},
   {value:'queer',label:'Queer'},{value:'hetero',label:'Hétéro'}
 ];
+const legacyIdentityValues=['gay','bi','trans','queer','hetero'];
+function expandLegacyIdentity(values){
+  const list=values||[];
+  return list.length===legacyIdentityValues.length&&legacyIdentityValues.every(v=>list.includes(v))
+    ? identityOptions.map(item=>item.value) : list;
+}
 const identityLabels=Object.fromEntries(identityOptions.map(item=>[item.value,item.label]));
 const positionOptions=[
   {value:'top',label:'Top',badge:'👑 Top'},
@@ -1176,7 +1255,7 @@ function showView(view){
     else if(!conversationsLoaded) loadConversations();
     else refreshUnreadCount();
   }
-  if(loggedIn&&view==='profile'){loadSubscription();loadOwnMedia();loadMyDeletionRequest();}
+  if(loggedIn&&view==='profile'){loadSubscription();loadOwnMedia();loadMyDeletionRequest();loadSocialSettings();}
   if(loggedIn&&view==='admin'&&isTeamMember()&&!adminLoaded) loadAdmin();
 }
 document.querySelectorAll('#appNav button').forEach(btn=>btn.onclick=()=>showView(btn.dataset.view));
@@ -1228,7 +1307,7 @@ function fillProfileForm(){
   const identity=prefs.identity_tags||[];
   setCheckedValues('identityTags',identity.length?identity:['none']);
   $('identityVisible').checked=prefs.identity_visible===true&&identity.length>0;
-  setCheckedValues('soughtIdentityTags',prefs.sought_identity_tags?.length?prefs.sought_identity_tags:identityOptions.map(item=>item.value));
+  setCheckedValues('soughtIdentityTags',prefs.sought_identity_tags?.length?expandLegacyIdentity(prefs.sought_identity_tags):identityOptions.map(item=>item.value));
   const ownPosition=positionPrefs?.sexual_position||'none';
   document.querySelectorAll('input[name="sexualPosition"]').forEach(radio=>radio.checked=radio.value===ownPosition);
   $('positionVisible').checked=positionPrefs?.position_visible===true&&ownPosition!=='none';
@@ -1250,7 +1329,7 @@ function fillProfileForm(){
   updatePhoneLocationStatus();
   renderPreciseDistanceStatus();
   if(!searchDefaultsApplied){
-    setCheckedValues('searchIdentity',prefs.sought_identity_tags?.length?prefs.sought_identity_tags:identityOptions.map(item=>item.value));
+    setCheckedValues('searchIdentity',prefs.sought_identity_tags?.length?expandLegacyIdentity(prefs.sought_identity_tags):identityOptions.map(item=>item.value));
     setCheckedValues('searchPosition',positionPrefs?.sought_positions?.length?positionPrefs.sought_positions:positionOptions.map(item=>item.value));
     setCheckedValues('searchDomination',positionPrefs?.sought_domination_roles?.length?positionPrefs.sought_domination_roles:dominationOptions.map(item=>item.value));
     setCheckedValues('searchPractice',positionPrefs?.sought_practices?.length?positionPrefs.sought_practices:practiceOptions.map(item=>item.value));
@@ -1523,6 +1602,135 @@ function profileMeta(profile){
   </div>`;
 }
 
+function phase13Missing(error){
+  return isMissingFunction(error)||/phase13|member_social_settings|record_profile_view|my_profile_visitors|undo_last_pass|activate_my_boost|my_social_settings|set_my_social_settings/i.test(error?.message||'');
+}
+function renderSocialSettings(){
+  if($('incognitoEnabled')) $('incognitoEnabled').checked=socialSettings.incognito===true;
+  if($('exploreCity')) $('exploreCity').value=socialSettings.explore_city||'';
+  const boost=$('boostStatus');
+  if(boost){
+    const until=socialSettings.boost_until?new Date(socialSettings.boost_until):null;
+    const available=socialSettings.boost_available_at?new Date(socialSettings.boost_available_at):null;
+    boost.textContent=until&&until>new Date()
+      ? `🚀 Boost actif jusqu’à ${until.toLocaleTimeString(window.EnviesI18n?.locale||'fr-CA',{hour:'2-digit',minute:'2-digit'})}.`
+      : available&&available>new Date()
+        ? `Prochain Boost disponible le ${formatDate(socialSettings.boost_available_at)}.`
+        : 'Premium : profil mis en avant pendant 30 minutes, une fois par 24 heures.';
+  }
+  const quick=$('exploreCityQuick');
+  if(quick) quick.textContent=socialSettings.explore_city?`🌍 ${socialSettings.explore_city}`:'🌍 Explorer une ville';
+}
+async function loadSocialSettings(){
+  if(!currentUser||currentProfile?.status!=='approved') return;
+  const {data,error}=await client.rpc('my_social_settings');
+  if(error){
+    if(phase13Missing(error)) phase13Available=false;
+    renderSocialSettings();
+    return;
+  }
+  phase13Available=true;
+  socialSettings={...socialSettings,...(Array.isArray(data)?(data[0]||{}):(data||{}))};
+  renderSocialSettings();
+}
+async function saveSocialSettings(patch,successText){
+  const next={...socialSettings,...patch};
+  const {data,error}=await client.rpc('set_my_social_settings',{
+    p_incognito:next.incognito===true,
+    p_explore_city:next.explore_city||null,
+    p_clear_explore_city:!next.explore_city
+  });
+  if(error){
+    if(phase13Missing(error)){
+      phase13Available=false;
+      showMsg('socialSettingsMsg','⚠️ Cette fonction doit encore être activée par le script phase13-social-large.sql dans Supabase.',false);
+    }else showMsg('socialSettingsMsg',friendlyError(error),false);
+    renderSocialSettings();
+    return false;
+  }
+  phase13Available=true;
+  socialSettings={...next,...(Array.isArray(data)?(data[0]||{}):(data||{}))};
+  renderSocialSettings();
+  showMsg('socialSettingsMsg',successText,true);
+  discoveryLoaded=false;
+  return true;
+}
+async function activateBoost(){
+  const buttons=[$('activateBoostButton'),$('boostQuickButton')].filter(Boolean);
+  buttons.forEach(b=>b.disabled=true);
+  const {data,error}=await client.rpc('activate_my_boost');
+  buttons.forEach(b=>b.disabled=false);
+  if(error){
+    const text=phase13Missing(error)
+      ? '⚠️ Le Boost doit encore être activé par le script phase13-social-large.sql dans Supabase.'
+      : friendlyError(error);
+    showMsg('socialSettingsMsg',text,false);
+    showMsg('discoveryMsg',text,false);
+    return;
+  }
+  const row=Array.isArray(data)?(data[0]||{}):(data||{});
+  socialSettings={...socialSettings,...row};
+  renderSocialSettings();
+  showMsg('socialSettingsMsg','🚀 Boost du trône activé pour 30 minutes.',true);
+  showMsg('discoveryMsg','🚀 Boost du trône activé pour 30 minutes.',true);
+}
+async function loadDiscoveryStories(){
+  const box=$('discoveryStories'); if(!box||currentProfile?.status!=='approved') return;
+  const {data,error}=await client.rpc('list_social_feed',{p_kind:'story',p_limit:20});
+  if(error||!data?.length) return;
+  const cards=[];
+  for(const story of data){
+    const url=story.photo_path?await signedPhotoUrl(story.photo_path):'';
+    const initial=escapeHtml((story.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+    cards.push(`<button type="button" class="storyTop" data-open-stories style="background:none;border:0;color:#fff;margin:0;padding:0"><span class="ring">${url?`<img src="${escapeHtml(url)}" alt="">`:`<span>${initial}</span>`}</span><span>${escapeHtml(story.pseudo||'Story')}</span></button>`);
+  }
+  box.innerHTML=`<div class="storyTop"><div class="ring"><div>👑</div></div><div>DomVibe</div></div>`+cards.join('');
+  box.querySelectorAll('[data-open-stories]').forEach(btn=>btn.onclick=()=>{
+    const community=document.getElementById('communityNavButton');
+    if(community) community.click();
+    setTimeout(()=>document.querySelector('[data-comm-tab="feed"]')?.click(),80);
+  });
+}
+async function loadProfileVisitors(){
+  const box=$('profileVisitorsContent'); if(!box) return;
+  if(currentProfile?.status!=='approved'){box.innerHTML='';return;}
+  const {data,error}=await client.rpc('my_profile_visitors');
+  if(error){
+    box.innerHTML=phase13Missing(error)
+      ? '<div class="lockedBox">👀 Les visiteurs seront disponibles après l’activation du script phase13-social-large.sql dans Supabase.</div>'
+      : `<div class="lockedBox">${escapeHtml(friendlyError(error))}</div>`;
+    return;
+  }
+  const rows=data||[];
+  const first=rows[0]||{is_premium:isPremiumMember(),visitors_count:0};
+  const count=Number(first.visitors_count)||0;
+  if(!first.is_premium){
+    box.innerHTML=`<div class="lockedBox"><strong>${count} visite${count>1?'s':''} récente${count>1?'s':''}.</strong><br>Avec ⭐ Premium, tu verras qui a visité ton profil. Sans Premium, aucune identité n’est montrée.</div>`;
+    return;
+  }
+  const visitors=rows.filter(row=>row.profile_id);
+  if(!visitors.length){box.innerHTML='<div class="lockedBox">Aucun visiteur récent pour le moment.</div>';return;}
+  const cards=[];
+  for(const visitor of visitors){
+    const url=await signedPhotoUrl(visitor.public_photo_path);
+    const initial=escapeHtml((visitor.pseudo||'?').trim().charAt(0).toUpperCase()||'?');
+    const identity=visitor.identity_visible&&visitor.identity_display?.length
+      ? `<span class="tag">${visitor.identity_display.map(tag=>escapeHtml(identityLabels[tag]||tag)).join(', ')}</span>`:'';
+    cards.push(`<article class="requestCard">${url?`<img class="requestAvatar" src="${escapeHtml(url)}" alt="">`:`<div class="requestAvatar">${initial}</div>`}<div class="requestBody"><h3>${escapeHtml(visitor.pseudo)}, ${Number(visitor.age)} ans${visitor.photo_verified?' <span class="verifiedBadge">✓ Photo vérifiée</span>':''}${premiumBadge(visitor)}</h3><p class="small">📍 ${escapeHtml(visitor.city)} · ${escapeHtml(formatDate(visitor.viewed_at))}</p><div class="tagList">${identity}</div></div></article>`);
+  }
+  box.innerHTML=cards.join('');
+}
+function syncQuickBars(){
+  const roles=checkedValues('searchDomination');
+  document.querySelectorAll('[data-role-quick]').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.roleQuick==='all'?roles.length===3:roles.length===1&&roles[0]===btn.dataset.roleQuick);
+  });
+  const identities=checkedValues('searchIdentity');
+  document.querySelectorAll('[data-identity-quick]').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.identityQuick==='all'?identities.length===identityOptions.length:identities.length===1&&identities[0]===btn.dataset.identityQuick);
+  });
+}
+
 async function loadDiscovery(){
   const box=$('discoveryContent');
   hideMsg('discoveryMsg');
@@ -1532,6 +1740,7 @@ async function loadDiscovery(){
     return;
   }
   await ensurePositionProfile();
+  loadSocialSettings(); loadDiscoveryStories(); syncQuickBars();
   box.innerHTML='<p class="small">Chargement des profils…</p>';
   if(!(await ensurePhase2())){
     discoveryLoaded=true;
@@ -1549,7 +1758,7 @@ async function loadDiscovery(){
   const searchDistance=syncDistanceRange('searchDistance','searchDistanceUnlimited','searchDistanceValue');
   if(!searchIdentity.length){
     discoveryLoaded=true;
-    box.innerHTML='<div class="emptyState"><div class="emptyIcon">🔎</div><h3>Choisis au moins une orientation</h3><p>Coche Gay, Bi, Trans, Queer ou Hétéro, puis touche Rechercher.</p></div>';
+    box.innerHTML='<div class="emptyState"><div class="emptyIcon">🔎</div><h3>Choisis au moins une orientation</h3><p>Coche au moins une identité, puis touche Rechercher.</p></div>';
     return;
   }
   if(!searchPosition.length){
@@ -1576,9 +1785,19 @@ async function loadDiscovery(){
       discoveryResult=await client.rpc('discovery_profiles',{
         p_same_desires:sameDesires,p_limit:20,p_city:premiumCity,p_desire:premiumDesire,
         p_identity_tags:searchIdentity,p_age_min:searchAge.min,p_age_max:searchAge.max,
-        p_max_distance_km:searchDistance,p_position_tags:searchPosition,p_domination_tags:searchDomination,p_practice_tags:searchPractice
+        p_max_distance_km:searchDistance,p_position_tags:searchPosition,p_domination_tags:searchDomination,p_practice_tags:searchPractice,
+        p_explore_city:socialSettings.explore_city||''
       });
-      if(discoveryResult.error&&isMissingFunction(discoveryResult.error)){
+      if(discoveryResult.error&&(isMissingFunction(discoveryResult.error)||/p_explore_city|Orientation recherchée invalide/i.test(discoveryResult.error.message||''))){
+        phase13Available=false;
+        const legacyIdentity=searchIdentity.filter(value=>legacyIdentityValues.includes(value));
+        discoveryResult=await client.rpc('discovery_profiles',{
+          p_same_desires:sameDesires,p_limit:20,p_city:premiumCity||socialSettings.explore_city||'',p_desire:premiumDesire,
+          p_identity_tags:legacyIdentity.length?legacyIdentity:legacyIdentityValues,p_age_min:searchAge.min,p_age_max:searchAge.max,
+          p_max_distance_km:searchDistance,p_position_tags:searchPosition,p_domination_tags:searchDomination,p_practice_tags:searchPractice
+        });
+      }
+      if(discoveryResult?.error&&isMissingFunction(discoveryResult.error)){
         positionAvailable=false;positionWarning=true;discoveryResult=null;
       }
     }else{
@@ -1629,7 +1848,7 @@ async function renderCandidate(){
   const box=$('discoveryContent');
   const candidate=discoveryQueue[0];
   if(!candidate){
-    const filtered=$('sameDesiresFilter').checked||$('premiumCityFilter').value.trim()||$('premiumDesireFilter').value||checkedValues('searchIdentity').length<5||checkedValues('searchPosition').length<3||checkedValues('searchDomination').length<3||checkedValues('searchPractice').length<3||Number($('searchAgeMin').value)>18||Number($('searchAgeMax').value)<99||!$('searchDistanceUnlimited').checked;
+    const filtered=$('sameDesiresFilter').checked||$('premiumCityFilter').value.trim()||$('premiumDesireFilter').value||checkedValues('searchIdentity').length<identityOptions.length||checkedValues('searchPosition').length<3||checkedValues('searchDomination').length<3||checkedValues('searchPractice').length<3||Number($('searchAgeMin').value)>18||Number($('searchAgeMax').value)<99||!$('searchDistanceUnlimited').checked;
     box.innerHTML=`<div class="emptyState"><div class="emptyIcon">🔥</div><h3>${filtered?'Aucun profil avec ces filtres':'Tu as vu tous les profils disponibles'}</h3><p>${filtered?'Les filtres protègent les envies et les préférences masquées. Essaie une autre orientation, une autre position, un autre rôle, une autre pratique, une tranche d’âge plus large ou une distance plus grande. Si la distance est inconnue, complète ta ville approximative, ton secteur postal de 3 caractères ou ta position approximative dans Mon profil.':'Reviens plus tard : de nouveaux profils approuvés pourront apparaître ici.'}</p><button type="button" class="secondary" onclick="refreshDiscovery()">Actualiser</button></div>`;
     return;
   }
@@ -1649,23 +1868,30 @@ async function renderCandidate(){
   }
   box.innerHTML=`
     <article class="candidate">
-      ${photoUrl?`<img class="candidatePhoto" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(candidate.pseudo)}">`:`<div class="candidateAvatar" aria-hidden="true">${initial}</div>`}
-      <h3 class="candidateName">${escapeHtml(candidate.pseudo)}, ${Number(candidate.age)} ans${premiumBadge(candidate)}</h3>
+      <div class="candidateMedia">${photoUrl?`<img class="candidatePhoto" src="${escapeHtml(photoUrl)}" alt="Photo publique approuvée de ${escapeHtml(candidate.pseudo)}">`:`<div class="candidateAvatar" aria-hidden="true">${initial}</div>`}</div>
+      <div class="candidateBody">
+      <h3 class="candidateName">${escapeHtml(candidate.pseudo)}, ${Number(candidate.age)} ans${premiumBadge(candidate)}${candidate.photo_verified||candidate.public_photo_path?' <span class="verifiedBadge">✓ Photo vérifiée</span>':''}${candidate.is_boosted?' <span class="boostBadge">🚀 Boost</span>':''}</h3>
       <p class="candidateCity">📍 ${escapeHtml(candidate.city)} <span class="small">(ville approximative)</span></p>
       ${profileMeta(candidate)}
       ${candidate.bio?`<p class="bio">${escapeHtml(candidate.bio)}</p>`:'<p class="small">Aucune présentation pour le moment.</p>'}
       ${desiresHtml}
       <div class="swipeActions">
         <button type="button" class="secondary" id="passButton">✕ Passer</button>
+        <button type="button" class="superLikeButton" id="superLikeButton" aria-label="Super J’aime">★</button>
         <button type="button" id="likeButton">❤️ J’aime</button>
       </div>
       ${privateAccessButton(candidate)}
       <button type="button" class="dangerGhost" id="reportCandidateButton">🚨 Signaler ce profil</button>
       <button type="button" class="dangerGhost escortReportButton" id="reportEscortCandidateButton">🚨 Signaler escorte / prostitution</button>
       <button type="button" class="dangerGhost" id="blockCandidateButton">🚫 Bloquer ce profil</button>
+      </div>
     </article>`;
+  if(socialSettings.incognito!==true){
+    client.rpc('record_profile_view',{p_target_id:candidate.profile_id}).then(()=>{},()=>{});
+  }
   $('passButton').onclick=()=>swipeCandidate('pass');
   $('likeButton').onclick=()=>swipeCandidate('like');
+  $('superLikeButton').onclick=()=>swipeCandidate('superlike');
   const privateButton=$('privateAccessButton');
   if(privateButton) privateButton.onclick=()=>handlePrivateAccessButton(candidate);
   $('reportCandidateButton').onclick=()=>openReport(candidate,'discoveryMsg');
@@ -1718,21 +1944,70 @@ $('resetMemberSearch').onclick=async()=>{
   await refreshDiscovery();
 };
 
+document.querySelectorAll('[data-role-quick]').forEach(btn=>btn.onclick=async()=>{
+  setCheckedValues('searchDomination',btn.dataset.roleQuick==='all'?dominationOptions.map(item=>item.value):[btn.dataset.roleQuick]);
+  syncQuickBars(); await refreshDiscovery();
+});
+document.querySelectorAll('[data-identity-quick]').forEach(btn=>btn.onclick=async()=>{
+  setCheckedValues('searchIdentity',btn.dataset.identityQuick==='all'?identityOptions.map(item=>item.value):[btn.dataset.identityQuick]);
+  syncQuickBars(); await refreshDiscovery();
+});
+$('exploreCityQuick').onclick=()=>{showView('profile');setTimeout(()=>$('exploreCity')?.focus(),80);};
+$('boostQuickButton').onclick=activateBoost;
+$('activateBoostButton').onclick=activateBoost;
+$('incognitoEnabled').onchange=async event=>{
+  await saveSocialSettings({incognito:event.target.checked},event.target.checked?'🕶️ Mode discret activé. Tu es caché de Découverte.':'👑 Mode discret désactivé. Tu peux réapparaître en Découverte.');
+};
+$('saveExploreCity').onclick=async()=>{
+  const city=$('exploreCity').value.trim();
+  if(!city){showMsg('socialSettingsMsg','Écris une ville approximative à explorer.',false);return;}
+  if(await saveSocialSettings({explore_city:city},`🌍 Découverte réglée sur ${city} (ville approximative).`)) showView('discovery');
+};
+$('clearExploreCity').onclick=async()=>{
+  if(await saveSocialSettings({explore_city:null},'📍 Découverte revenue près de toi.')) showView('discovery');
+};
+$('undoPassButton').onclick=async()=>{
+  const button=$('undoPassButton');button.disabled=true;
+  const {data,error}=await client.rpc('undo_last_pass');
+  button.disabled=false;
+  if(error){
+    showMsg('discoveryMsg',phase13Missing(error)?'⚠️ Annuler un Passer doit encore être activé par le script phase13-social-large.sql dans Supabase.':friendlyError(error),false);
+    return;
+  }
+  const row=Array.isArray(data)?(data[0]||{}):(data||{});
+  if(lastPassedCandidate&&(!row.target_id||row.target_id===lastPassedCandidate.profile_id)){
+    discoveryQueue.unshift(lastPassedCandidate);
+  }
+  lastPassedCandidate=null;button.classList.add('hidden');
+  showMsg('discoveryMsg','↩️ Passer annulé. Le profil est revenu.',true);
+  if(discoveryQueue.length) await renderCandidate(); else await loadDiscovery();
+};
+
 async function swipeCandidate(action){
   const candidate=discoveryQueue[0];
   if(!candidate)return;
   document.querySelectorAll('#discoveryContent button').forEach(btn=>btn.disabled=true);
-  const {data,error}=await client.rpc('swipe_profile',{p_target_id:candidate.profile_id,p_action:action});
+  let {data,error}=await client.rpc('swipe_profile',{p_target_id:candidate.profile_id,p_action:action});
+  if(error&&action==='superlike'){
+    const fallback=await client.rpc('swipe_profile',{p_target_id:candidate.profile_id,p_action:'like'});
+    data=fallback.data;error=fallback.error;
+  }
   if(error){
     showMsg('discoveryMsg',swipeError(error),false);
     document.querySelectorAll('#discoveryContent button').forEach(btn=>btn.disabled=false);
     return;
   }
   discoveryQueue.shift();
+  if(action==='pass'){
+    lastPassedCandidate=candidate;
+    $('undoPassButton')?.classList.remove('hidden');
+  }
   const matched=Array.isArray(data)?data[0]?.matched:data?.matched;
-  if(action==='like'&&matched){
+  if((action==='like'||action==='superlike')&&matched){
     matchesLoaded=false;conversationsLoaded=false;
     showMsg('discoveryMsg',`❤️ C’est un match avec ${candidate.pseudo}! Vous vous êtes aimés tous les deux. Va voir tes matchs pour découvrir ses envies et ses limites.`,true);
+  }else if(action==='superlike'){
+    showMsg('discoveryMsg','⭐ Super J’aime envoyé. Si cette personne t’aime aussi, ce sera un match.',true);
   }else if(action==='like'){
     showMsg('discoveryMsg','❤️ J’aime envoyé. Si cette personne t’aime aussi, ce sera un match.',true);
   }else{
@@ -1796,7 +2071,7 @@ async function loadMatchesInternal(){
     client.rpc('list_private_access_requests'),
     client.rpc('list_private_albums')
   ]);
-  await loadWhoLiked();
+  await Promise.all([loadWhoLiked(),loadProfileVisitors()]);
   const {data,error}=matchesResult;
   matchesLoaded=true;
   await renderPrivateRequests(requestsResult);
@@ -2760,6 +3035,10 @@ async function loadOwnMedia(){
     privateVideos:(data||[]).filter(media=>media.media_type==='video'&&media.visibility==='private').length
   };
   updateMediaLimitTexts();
+  const approvedPublic=(data||[]).some(media=>media.media_type==='photo'&&media.visibility==='public'&&media.status==='approved');
+  if($('photoVerifiedStatus')) $('photoVerifiedStatus').innerHTML=approvedPublic
+    ? '<span class="verifiedBadge">✓ Photo vérifiée</span> Ta photo publique approuvée montre ton visage clair, sans nudité.'
+    : 'Le badge apparaît quand au moins une photo publique avec visage clair est approuvée par la modération.';
   await renderOwnMediaSection(publicBox,(data||[]).filter(media=>media.media_type==='photo'&&media.visibility==='public'),'photo publique');
   await renderOwnMediaSection(privateBox,(data||[]).filter(media=>media.media_type==='photo'&&media.visibility==='private'),'photo privée');
   await renderOwnMediaSection(videoBox,(data||[]).filter(media=>media.media_type==='video'&&media.visibility==='private'),'vidéo privée');

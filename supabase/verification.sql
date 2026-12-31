@@ -1,6 +1,6 @@
 -- Envies secrètes — Vérification Supabase en lecture seule
 -- À exécuter dans une nouvelle requête du SQL Editor du projet
--- Envies-secretes, après les phases 1 à 12, la distance exacte, les préférences DomVibe, les préparations CCBill et Verotel désactivées et les scripts correctifs.
+-- Envies-secretes, après les phases 1 à 13, la distance exacte, les préférences DomVibe, le social large, les préparations CCBill et Verotel désactivées et les scripts correctifs.
 --
 -- IMPORTANT : ce script vérifie les objets réellement installés dans la
 -- base (tables, colonnes, fonctions, protections et droits). Il ne peut pas
@@ -55,7 +55,9 @@ with expected_tables(ord, table_name, label) as (
     (38, 'payment_checkout_sessions', 'Sessions de paiement CCBill/Verotel'),
     (39, 'payment_subscriptions', 'Abonnements CCBill/Verotel'),
     (40, 'payment_transactions', 'Transactions CCBill/Verotel'),
-    (41, 'payment_webhook_events', 'Webhooks/postbacks CCBill/Verotel idempotents')
+    (41, 'payment_webhook_events', 'Webhooks/postbacks CCBill/Verotel idempotents'),
+    (42, 'member_social_settings', 'Incognito, ville à explorer et boost'),
+    (43, 'profile_views', 'Visiteurs du profil')
 ),
 table_checks as (
   select
@@ -303,7 +305,17 @@ expected_columns(table_name, column_name) as (
     ('payment_webhook_events', 'event_type'),
     ('payment_webhook_events', 'payload_hash'),
     ('payment_webhook_events', 'processing_status'),
-    ('payment_webhook_events', 'received_at')
+    ('payment_webhook_events', 'received_at'),
+    ('member_social_settings', 'member_id'),
+    ('member_social_settings', 'incognito'),
+    ('member_social_settings', 'explore_city'),
+    ('member_social_settings', 'boost_until'),
+    ('member_social_settings', 'boost_last_activated_at'),
+    ('member_social_settings', 'created_at'),
+    ('member_social_settings', 'updated_at'),
+    ('profile_views', 'viewer_id'),
+    ('profile_views', 'target_id'),
+    ('profile_views', 'viewed_at')
 ),
 column_checks as (
   select
@@ -336,7 +348,7 @@ default_checks as (
     'Valeurs par défaut sensibles' as verification,
     case when count(*) filter (where not ok) = 0 then '✅ OK' else '⚠️ À VÉRIFIER' end as statut,
     case when count(*) filter (where not ok) = 0
-      then 'Profil en attente/membre, privé, distance exacte et paiements CCBill/Verotel désactivés, Premium 1499, recherche 18-99 et rayon 50'
+      then 'Profil en attente/membre, privé, incognito, distance exacte et paiements CCBill/Verotel désactivés, Premium 1499, recherche 18-99 et rayon 50'
       else 'À revoir : ' || string_agg(label, ', ' order by label) filter (where not ok)
     end as detail
   from (
@@ -400,6 +412,18 @@ default_checks as (
           and d.adnum = (select attnum from pg_catalog.pg_attribute
             where attrelid = to_regclass('public.payment_provider_config') and attname = 'price_cents')), '')
         like '%1499%'
+    union all select 'incognito désactivé par défaut',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_social_settings')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_social_settings') and attname = 'incognito')), '')
+        like '%false%'
+    union all select 'boost absent par défaut',
+      coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
+        where d.adrelid = to_regclass('public.member_social_settings')
+          and d.adnum = (select attnum from pg_catalog.pg_attribute
+            where attrelid = to_regclass('public.member_social_settings') and attname = 'boost_until')), 'null')
+        ilike '%null%'
     union all select 'rayon par défaut',
       coalesce((select pg_get_expr(d.adbin, d.adrelid) from pg_catalog.pg_attrdef d
         where d.adrelid = to_regclass('public.member_search_profiles')
@@ -411,7 +435,7 @@ default_checks as (
 expected_functions(category, signature, security_definer_expected) as (
   values
     ('RPC membres', 'public.phase2_ready()', true),
-    ('RPC membres', 'public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[])', true),
+    ('RPC membres', 'public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[],text)', true),
     ('RPC membres', 'public.swipe_profile(uuid,text)', true),
     ('RPC membres', 'public.list_matches()', true),
     ('RPC membres', 'public.block_profile(uuid)', true),
@@ -547,6 +571,14 @@ expected_functions(category, signature, security_definer_expected) as (
     ('Fonctions internes', 'public.domvibe_has_approved_public_photo(uuid)', true),
     ('Fonctions internes', 'public.domvibe_challenge_done(uuid,text)', true),
     ('Fonctions internes', 'public.grant_domvibe_challenge_reward(uuid)', true),
+    ('RPC membres', 'public.phase13_ready()', true),
+    ('RPC membres', 'public.my_social_settings()', true),
+    ('RPC membres', 'public.set_my_social_settings(boolean,text,boolean)', true),
+    ('RPC membres', 'public.activate_my_boost()', true),
+    ('RPC membres', 'public.record_profile_view(uuid)', true),
+    ('RPC membres', 'public.my_profile_visitors()', true),
+    ('RPC membres', 'public.undo_last_pass()', true),
+    ('Fonctions internes', 'public.domvibe_photo_verified(uuid)', true),
     ('RPC membres', 'public.ccbill_payment_status()', true),
     ('RPC membres', 'public.verotel_payment_status()', true),
     ('RPC membres', 'public.payment_provider_status(text)', true),
@@ -742,7 +774,7 @@ bucket_check as (
 swipe_check as (
   select
     330 as ord,
-    'J’aime / Passer sans ambiguïté target_id' as verification,
+    'J’aime / Super J’aime / Passer sans ambiguïté target_id' as verification,
     case
       when to_regprocedure('public.swipe_profile(uuid,text)') is null then '❌ MANQUANT'
       when pg_get_functiondef(to_regprocedure('public.swipe_profile(uuid,text)'))
@@ -764,7 +796,7 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Âge du profil 18 à 99', 'member_profiles', '(age\s*>=\s*\(?18\)?\s+and\s+\(?age\s*<=\s*\(?99\)?|age\s+between\s+18\s+and\s+99)', ''),
     ('Statuts du profil', 'member_profiles', 'pending.*approved.*rejected.*suspended', ''),
     ('Rôles du profil', 'member_profiles', 'member.*moderator.*admin', ''),
-    ('Actions J’aime / Passer', 'member_swipes', 'pass.*like', ''),
+    ('Actions J’aime / Super J’aime / Passer', 'member_swipes', 'pass.*like.*superlike', ''),
     ('Statuts des demandes privées', 'private_access_requests', 'pending.*approved.*declined.*revoked', ''),
     ('Types et visibilités des médias', 'member_media', 'photo.*video', 'public.*private'),
     ('Statuts des médias', 'member_media', 'pending.*approved.*rejected', ''),
@@ -778,7 +810,9 @@ expected_constraints(label, table_name, pattern1, pattern2) as (
     ('Expéditeur membre de la paire', 'member_messages', 'sender_id = user_low_id', 'sender_id = user_high_id'),
     ('Statuts Premium', 'member_subscriptions', 'free.*active.*cancelled.*expired.*past_due', ''),
     ('Prix Premium non négatif', 'member_subscriptions', 'price_cents\s*>=\s*\(?0\)?', ''),
-    ('Orientation / identité permises', 'member_search_profiles', 'gay.*bi.*trans.*queer.*hetero', ''),
+    ('Orientation / identité permises phase 13', 'member_search_profiles', 'gay.*bi.*trans.*queer.*hetero.*homme.*femme-trans.*non-binaire', ''),
+    ('Ville à explorer bornée', 'member_social_settings', 'explore_city', 'char_length.*explore_city.*2.*60'),
+    ('Visite jamais sur soi-même', 'profile_views', 'viewer_id <> target_id', ''),
     ('Âge recherché minimum 18 à 99 et ordre', 'member_search_profiles', '(sought_age_min\s*>=\s*\(?18\)?\s+and\s+\(?sought_age_min\s*<=\s*\(?99\)?|sought_age_min\s+between\s+18\s+and\s+99)', 'sought_age_min\s*<=\s*sought_age_max'),
     ('Âge recherché maximum 18 à 99', 'member_search_profiles', '(sought_age_max\s*>=\s*\(?18\)?\s+and\s+\(?sought_age_max\s*<=\s*\(?99\)?|sought_age_max\s+between\s+18\s+and\s+99)', ''),
     ('Rayon de déplacement 5 à 500 km', 'member_search_profiles', '(travel_radius_km\s*>=\s*\(?5\)?\s+and\s+\(?travel_radius_km\s*<=\s*\(?500\)?|travel_radius_km\s+between\s+5\s+and\s+500)', ''),
@@ -932,7 +966,7 @@ precise_privacy_check as (
             ('public.set_precise_distance_consent(boolean)'),
             ('public.share_precise_position(numeric,numeric,numeric)'),
             ('public.clear_precise_position()'),
-            ('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[])'),
+            ('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[],text)'),
             ('public.who_liked_me()'),
             ('public.list_matches()'),
             ('public.list_private_albums()')
@@ -950,6 +984,67 @@ precise_privacy_check as (
       else 'Aucun accès direct navigateur, aucune policy et aucun champ de coordonnée précise dans les résultats RPC'
     end as detail
 ),
+phase13_checks as (
+  select
+    350 as ord,
+    'Phase 13 social large : incognito, explore, visiteurs, boost, superlike' as verification,
+    case
+      when to_regclass('public.member_social_settings') is null
+        or to_regclass('public.profile_views') is null
+        or to_regprocedure('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[],text)') is null
+        or to_regprocedure('public.nearby_members(integer,integer,integer,text[])') is null
+        or to_regprocedure('public.record_profile_view(uuid)') is null
+        or to_regprocedure('public.my_profile_visitors()') is null
+        or to_regprocedure('public.swipe_profile(uuid,text)') is null
+        or to_regprocedure('public.who_liked_me()') is null
+        then '❌ MANQUANT'
+      when has_table_privilege('anon', 'public.member_social_settings', 'select')
+        or has_table_privilege('authenticated', 'public.member_social_settings', 'select')
+        or has_table_privilege('authenticated', 'public.member_social_settings', 'insert')
+        or has_table_privilege('authenticated', 'public.member_social_settings', 'update')
+        or has_table_privilege('authenticated', 'public.member_social_settings', 'delete')
+        or has_table_privilege('anon', 'public.profile_views', 'select')
+        or has_table_privilege('authenticated', 'public.profile_views', 'select')
+        or has_table_privilege('authenticated', 'public.profile_views', 'insert')
+        or has_table_privilege('authenticated', 'public.profile_views', 'update')
+        or has_table_privilege('authenticated', 'public.profile_views', 'delete')
+        or exists (
+          select 1 from pg_catalog.pg_policies policy_row
+          where policy_row.schemaname = 'public'
+            and policy_row.tablename in ('member_social_settings', 'profile_views')
+        )
+        or pg_get_function_arguments(to_regprocedure('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[],text)'))
+             not ilike '%p_explore_city%'
+        or pg_get_function_result(to_regprocedure('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[],text)'))
+             not ilike '%photo_verified boolean%'
+        or pg_get_function_result(to_regprocedure('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[],text)'))
+             not ilike '%is_boosted boolean%'
+        or pg_get_function_result(to_regprocedure('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[],text)'))
+             not ilike '%identity_display text[]%'
+        or pg_get_functiondef(to_regprocedure('public.discovery_profiles(boolean,integer,text,text,text[],integer,integer,integer,text[],text[],text[],text)'))
+             not ilike '%incognito%'
+        or pg_get_functiondef(to_regprocedure('public.nearby_members(integer,integer,integer,text[])'))
+             not ilike '%incognito%'
+        or pg_get_functiondef(to_regprocedure('public.record_profile_view(uuid)'))
+             not ilike '%incognito%'
+        or pg_get_function_result(to_regprocedure('public.my_profile_visitors()'))
+             not ilike '%identity_display text[]%'
+        or pg_get_function_result(to_regprocedure('public.my_profile_visitors()'))
+             not ilike '%photo_verified boolean%'
+        or pg_get_functiondef(to_regprocedure('public.swipe_profile(uuid,text)'))
+             not ilike '%superlike%'
+        or pg_get_function_result(to_regprocedure('public.who_liked_me()'))
+             not ilike '%is_superlike boolean%'
+        then '⚠️ À VÉRIFIER'
+      else '✅ OK'
+    end as statut,
+    case
+      when to_regclass('public.member_social_settings') is null
+        or to_regclass('public.profile_views') is null
+        then 'Tables phase 13 introuvables; exécuter phase13-social-large.sql'
+      else 'Aucun accès direct navigateur aux réglages/visites, Découverte expose explore/photo_verified/is_boosted/identity_display, incognito présent dans Découverte/proches/visites, Super J’aime présent dans swipe et Qui m’a aimé'
+    end as detail
+),
 all_checks as (
   select ord, verification, statut, detail from table_checks
   union all select ord, verification, statut, detail from column_checks
@@ -961,6 +1056,7 @@ all_checks as (
   union all select ord, verification, statut, detail from bucket_check
   union all select ord, verification, statut, detail from swipe_check
   union all select ord, verification, statut, detail from precise_privacy_check
+  union all select ord, verification, statut, detail from phase13_checks
   union all select ord, verification, statut, detail from constraint_checks
   union all select ord, verification, statut, detail from range_constraint_checks
 ),

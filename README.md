@@ -10,7 +10,7 @@ Application mobile française de rencontres entre hommes adultes (18 ans et plus
 - Consentement et respect des limites obligatoires
 - Comptes et profils dans un projet Supabase séparé
 - Découverte réservée aux profils approuvés
-- Recherche des membres pour tous les membres approuvés : orientation/identité recherchée (Gay, Bi, Trans, Queer, Hétéro), tranche d’âge et distance maximale; l’orientation masquée n’est jamais révélée par un filtre
+- Recherche des membres pour tous les membres approuvés : orientation/identité recherchée (Homme, Femme trans, Non-binaire, Gay, Bi, Trans, Queer, Hétéro), tranche d’âge et distance maximale; l’orientation masquée n’est jamais révélée par un filtre
 - Distance approximative avec 3 méthodes optionnelles et combinables : ville approximative, 3 premiers caractères du code postal canadien, et/ou position du téléphone arrondie à 1 décimale après un geste explicite; aucun service externe de géocodage, aucune adresse exacte, aucun code postal complet et aucune coordonnée montrés aux autres membres. Distance exacte optionnelle en mètres/km : interrupteur désactivé par défaut, position précise partagée seulement après activation et toucher du bouton, calcul serveur, affichage seulement si les deux membres ont consenti et partagé une position récente, expiration après 1 heure, retrait immédiat et avertissement de triangulation
 - Le courriel d’un membre n’est jamais montré aux autres membres, même en privé ou après un match, et n’est retourné par aucune RPC membre/Admin
 - Match seulement si les deux membres se sont aimés
@@ -52,7 +52,8 @@ Exécuter les scripts dans l’ordre dans le SQL Editor du projet Supabase sépa
 23. `supabase/recompense-defis-vip.sql` (tous les défis actifs complétés = 1 semaine VIP/Premium gratuite, une seule fois cycle 1, ajoutée après la fin Premium actuelle si déjà Premium; journal Admin; idempotent, à exécuter après la phase 12 et la correction Défis; résultat attendu : « DomVibe recompense defis VIP prete »)
 24. `supabase/ccbill.sql` (préparation CCBill Premium 14,99 $ / 30 jours, **paiement désactivé** : sessions, abonnements, transactions, webhooks idempotents, annulation/remboursement/chargeback; aucun secret; résultat attendu : « DomVibe CCBill prepare paiement desactive »)
 25. `supabase/verotel.sql` (préparation Verotel Premium 14,99 $ / 30 jours en plus de CCBill, **paiement désactivé** : modèle multi-fournisseurs, postbacks FlexPay idempotents, annulation/remboursement/chargeback; aucun secret; résultat attendu : « DomVibe Verotel prepare paiement desactive »)
-26. `supabase/verification.sql` à nouveau, après les phases 7 à 12, les préférences DomVibe, la récompense Défis et les préparations CCBill et Verotel
+26. `supabase/phase13-social-large.sql` (Découverte large sociale : identités Homme/Femme trans/Non-binaire choisies ou discrétion, mode discret/incognito, badge photo vérifiée par photo publique approuvée, Boost Premium, explorer une ville approximative, annuler un Passer, Super J’aime, visiteurs Premium; résultat attendu : « DomVibe phase 13 social large prete »)
+27. `supabase/verification.sql` à nouveau, après les phases 7 à 13, les préférences DomVibe, la récompense Défis et les préparations CCBill et Verotel
 
 La phase 2 ajoute la découverte, les J’aime, les matchs, les blocages et les médias. Les nouvelles photos et vidéos restent en attente jusqu’à leur approbation par l’administration ou la modération.
 
@@ -164,3 +165,8 @@ activé » tant que le script SQL de chaque phase n'a pas été exécuté :
 - Guide Search Console et vérification DNS Porkbun :
   `docs/google-search-console-guide.md`. L’indexation et le classement restent
   décidés par Google; aucun classement n’est garanti.
+
+
+## DomVibe social large (phase 13)
+
+L’interface garde les deux mecs DomVibe comme image principale, les couleurs noir/rouge/or et un format large avec moins de défilement : stories approuvées en haut de Découverte, filtres rapides Maître/Soumis/Switch et Hommes sexy/Femmes trans/Non-binaires/Queer, grande carte profil large, filtres détaillés repliables. Aucun personnage exemple nommé n’est utilisé. Les identités Homme, Femme trans et Non-binaire s’ajoutent aux choix existants; l’affichage reste optionnel et un filtre précis exclut les profils qui masquent leur identité. Le badge « Photo vérifiée » signifie seulement qu’une photo publique avec visage clair et sans nudité a été approuvée par la modération humaine, pas une vérification biométrique d’identité. Le mode discret retire le membre de Découverte et empêche l’enregistrement de visites, sans couper les matchs/conversations existants. Explorer une ville utilise une ville approximative seulement. Annuler un Passer vise le dernier Passer récent. Le Boost Premium met le profil en avant temporairement. Les visiteurs sont visibles seulement avec Premium; sans Premium, seul un nombre est montré. Aucun courriel membre n’est retourné. Avant l’exécution de `phase13-social-large.sql`, l’interface garde les fonctions existantes et affiche que les nouvelles fonctions doivent être activées.
