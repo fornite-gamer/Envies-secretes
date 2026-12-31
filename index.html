@@ -172,6 +172,11 @@ details.socialFilters{border:1px solid #f5c54255;border-radius:18px;padding:12px
 </header>
 <div aria-hidden="true" style="height:6px;border-radius:99px;background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#008026,#244ee0,#732982);margin:10px 0"></div>
 
+<section class="premiumBox" aria-label="Premium gratuit 6 mois" style="text-align:center">
+<h2>🎉 Premium GRATUIT pendant 6 mois !</h2>
+<p><strong>Free Premium for 6 months</strong> — pour tous les membres approuvés, jusqu'au <strong>30 juin 2027</strong> inclus. Aucun paiement, aucune carte. J'aime illimités, qui t'a aimé, filtres avancés, badge Premium et limites de médias augmentées.</p>
+</section>
+
 <section class="noProstitutionRule" aria-label="Règle importante : aucune prostitution ne sera acceptée">
 <h2>🚫 Aucune prostitution ne sera acceptée</h2>
 <p>Tout compte qui offre ou demande des services sexuels payants ou d’escorte sera exclu automatiquement.</p>
@@ -260,7 +265,7 @@ details.socialFilters{border:1px solid #f5c54255;border-radius:18px;padding:12px
 <div class="filterActions"><button id="applyPremiumFilters" type="button">⭐ Appliquer les filtres</button><button id="clearPremiumFilters" type="button" class="secondary">Effacer</button></div>
 </div>
 </details>
-<button type="button" class="premiumBanner" data-open-premium>⭐ Premium 14,99 $/mois — J’aime illimités et voir qui t’a aimé</button>
+<button type="button" class="premiumBanner" data-open-premium>🎉 Premium GRATUIT jusqu’au 30 juin 2027 — J’aime illimités et voir qui t’a aimé</button>
 <div id="discoveryMsg" class="msg"></div>
 <div id="discoveryContent"></div>
 </section>
@@ -271,7 +276,7 @@ details.socialFilters{border:1px solid #f5c54255;border-radius:18px;padding:12px
 <div id="matchesMsg" class="msg"></div>
 <div class="subSection"><h3>❤️ Qui m’a aimé</h3><div id="whoLikedContent"><p class="small">Chargement…</p></div></div>
 <div class="subSection"><h3>👀 Visiteurs de mon profil</h3><p class="small">Premium voit les visiteurs approuvés. Le mode discret ne laisse pas de visite. Aucun courriel n’est montré.</p><div id="profileVisitorsContent"><p class="small">Chargement…</p></div></div>
-<button type="button" class="premiumBanner" data-open-premium>⭐ Voir Premium — 14,99 $/mois</button>
+<button type="button" class="premiumBanner" data-open-premium>🎉 Premium GRATUIT 6 mois — jusqu’au 30 juin 2027</button>
 <div class="subSection"><h3>🔒 Demandes d’accès privé</h3><p class="small">Ces membres demandent à voir tes photos et vidéos privées approuvées. Rien ne se débloque avant ton acceptation, et tu peux retirer l’accès en tout temps.</p><div id="privateRequestsContent"></div></div>
 <div class="subSection"><h3>🔓 Accès privés débloqués</h3><p class="small">Albums privés approuvés que le propriétaire t’a permis de voir, même sans match.</p><div id="privateAlbumsContent"></div></div>
 <div class="subSection"><h3>❤️ Tes matchs</h3><div id="matchesContent"></div></div>
@@ -1115,7 +1120,7 @@ function renderPremium(){
       <li>Profil modéré et Découverte</li><li>20 J’aime par 24 heures</li>
       <li>Matchs et chat privé 1-à-1</li><li>Blocage et signalement</li>
       <li>1 photo publique, 3 privées, 3 vidéos privées</li></ul></div>
-    <div class="planCard premiumPlan"><h4>⭐ Premium</h4><div class="premiumPrice">14,99 $/mois</div><ul>
+    <div class="planCard premiumPlan"><h4>⭐ Premium</h4><div class="premiumPrice">GRATUIT 6 mois 🎉</div><p class="small">Pour tous les membres approuvés jusqu’au 30 juin 2027 inclus. Ensuite 14,99 $/mois si les paiements sont activés. Aucun paiement, aucune carte pendant la gratuité.</p><ul>
       <li><strong>J’aime illimités</strong></li><li>Voir qui t’a aimé</li>
       <li>Filtres avancés par ville approximative et envie affichée</li>
       <li>Profil mis en avant à compatibilité égale</li><li>Badge ⭐ Premium</li>
@@ -1130,7 +1135,7 @@ function renderPremium(){
   let statusHtml='<p class="small">Statut actuel : <strong>Gratuit</strong></p>';
   if(sub?.is_premium){
     const sourceNote=sub.source==='manual'
-      ?'Activé par l’administration pour les tests. Aucun paiement n’a été pris.'
+      ?'🎉 Premium GRATUIT pendant 6 mois pour tous les membres approuvés, jusqu’au 30 juin 2027 inclus. Aucun paiement, aucune carte.'
       :sub.source==='ccbill'&&sub.cancel_at_period_end
         ?'Abonnement CCBill annulé : il ne se renouvellera pas et Premium reste actif jusqu’à la fin de la période payée.'
         :sub.source==='verotel'&&sub.cancel_at_period_end
@@ -2257,7 +2262,7 @@ async function loadWhoLiked(){
   if(!first.is_premium){
     box.innerHTML=`<div class="lockedBox"><strong>${count} membre${count>1?'s':''} t’a${count>1?'ont':''} aimé.</strong><br>Avec ⭐ Premium, tu verras qui t’a aimé. Sans Premium, aucune identité n’est montrée.</div>
       ${count?'<div class="lockedLikes" aria-hidden="true"><div class="lockedLike">?</div><div class="lockedLike">?</div><div class="lockedLike">?</div></div>':''}
-      <button type="button" data-open-premium-dynamic>⭐ Découvrir Premium — 14,99 $/mois</button>`;
+      <button type="button" data-open-premium-dynamic>🎉 Premium GRATUIT jusqu’au 30 juin 2027</button>`;
     box.querySelector('[data-open-premium-dynamic]').onclick=openPremium;
     return;
   }
